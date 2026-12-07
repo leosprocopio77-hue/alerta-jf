@@ -8,8 +8,8 @@ const criarIconeMapa = (tipo, finalizado) => {
     return L.divIcon({
       className: '',
       html: `<div style="width:32px;height:32px;border-radius:9999px;background:#10b981;border:3px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,0.3);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:bold;font-size:14px;">✓</div>`,
-      iconSize: new Array(32, 32),
-      iconAnchor: new Array(16, 16),
+      iconSize: L.point(32, 32),
+      iconAnchor: L.point(16, 16),
     });
   }
 
@@ -30,8 +30,8 @@ const criarIconeMapa = (tipo, finalizado) => {
   return L.divIcon({
     className: '',
     html: `<div style="width:36px;height:36px;border-radius:9999px;background:${cor};border:3px solid #ffffff;box-shadow:0 4px 10px rgba(0,0,0,0.35);display:flex;align-items:center;justify-content:center;font-size:16px;">${simbolo}</div>`,
-    iconSize: new Array(36, 36),
-    iconAnchor: new Array(18, 18),
+    iconSize: L.point(36, 36),
+    iconAnchor: L.point(18, 18),
   });
 };
 
@@ -86,7 +86,7 @@ export default function Mapa({ relatos, relatoAtivo, setRelatoAtivo, setAba, ren
           </button>
         </div>
 
-        <MapContainer center={relatoAtivo?.coords || new Array(-21.7642, -43.3503)} zoom={13} className="h-full w-full z-0">
+        <MapContainer center={relatoAtivo?.coords || L.latLng(-21.7642, -43.3503)} zoom={13} className="h-full w-full z-0">
           <TileLayer attribution="OpenStreetMap" url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
           {relatosFiltrados.map((item) => {
             const itemFinalizado = item.status?.startsWith('Finalizado') || item.status?.startsWith('Encerrado');
