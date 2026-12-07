@@ -1,20 +1,16 @@
-  import React, { useState } from 'react';
-import { Shield, Bell, ChevronDown, CloudRain, AlertTriangle, PenTool, Droplets, Clock, X, CheckCircle2, ShieldCheck, Calendar } from 'lucide-react';
+ import React, { useState } from 'react';
+import { Shield, Bell, ChevronDown, CloudRain, AlertTriangle, PenTool, Droplets, Clock, X, CheckCircle2, ShieldCheck, Calendar, ChevronRight } from 'lucide-react';
 
 export default function Inicio({ regiaoSelecionada, setRegiaoSelecionada, clima, relatos, setAba, setRelatoAtivo, renderIcone }) {
   const [abrirClima, setAbrirClima] = useState(false);
   const [dataFiltro, setDataFiltro] = useState('');
 
   const handleDataChange = (e) => {
-    const apenasNumeros = e.target.value.replace(/\D/g, '').slice(0, 8);
-    let formatado = apenasNumeros;
-    if (apenasNumeros.length > 2) {
-      formatado = `${apenasNumeros.slice(0, 2)}/${apenasNumeros.slice(2)}`;
-    }
-    if (apenasNumeros.length > 4) {
-      formatado = `${apenasNumeros.slice(0, 2)}/${apenasNumeros.slice(2, 4)}/${apenasNumeros.slice(4)}`;
-    }
-    setDataFiltro(formatado);
+    const nums = e.target.value.replace(/\D/g, '').slice(0, 8);
+    let fmt = nums;
+    if (nums.length > 2) fmt = `${nums.slice(0, 2)}/${nums.slice(2)}`;
+    if (nums.length > 4) fmt = `${nums.slice(0, 2)}/${nums.slice(2, 4)}/${nums.slice(4)}`;
+    setDataFiltro(fmt);
   };
 
   const filtrarPorData = (lista) => {
@@ -80,10 +76,10 @@ export default function Inicio({ regiaoSelecionada, setRegiaoSelecionada, clima,
                 </span>
               </div>
             </div>
-            <span className="text-2xl font-bold">&rsaquo;</span>
+            <ChevronRight size={24} />
           </div>
 
-          {todosAtivos.length > 0 && (
+          {todosAtivos.length > 0 ? (
             <div className="bg-amber-50 border border-amber-200 rounded-2xl p-5 shadow-sm flex flex-col justify-between">
               <div className="flex items-center gap-3">
                 <div className="bg-amber-500 text-white p-2.5 rounded-xl"><AlertTriangle size={24} /></div>
@@ -98,9 +94,7 @@ export default function Inicio({ regiaoSelecionada, setRegiaoSelecionada, clima,
                 Ver detalhes no mapa
               </button>
             </div>
-          )}
-
-          {todosAtivos.length === 0 && (
+          ) : (
             <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-5 shadow-sm flex flex-col justify-between">
               <div className="flex items-center gap-3">
                 <div className="bg-emerald-600 text-white p-2.5 rounded-xl"><ShieldCheck size={24} /></div>
@@ -141,7 +135,7 @@ export default function Inicio({ regiaoSelecionada, setRegiaoSelecionada, clima,
               </div>
             </div>
 
-            {clima.proximasHoras && clima.proximasHoras.length > 0 && (
+            {clima.proximasHoras && clima.proximasHoras.length > 0 ? (
               <div>
                 <p className="text-xs font-bold text-slate-700 mb-2">Próximas horas em Juiz de Fora:</p>
                 <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
@@ -156,9 +150,7 @@ export default function Inicio({ regiaoSelecionada, setRegiaoSelecionada, clima,
                   ))}
                 </div>
               </div>
-            )}
-
-            {(!clima.proximasHoras || clima.proximasHoras.length === 0) && (
+            ) : (
               <p className="text-xs text-slate-500 text-center py-2">
                 A previsão hora a hora carrega automaticamente ao abrir no celular ou em rede sem bloqueio.
               </p>
@@ -166,12 +158,18 @@ export default function Inicio({ regiaoSelecionada, setRegiaoSelecionada, clima,
           </div>
         )}
 
-        <button onClick={() => setAba('relatar')} className="w-full bg-white border border-slate-200 rounded-2xl p-4 text-left shadow-sm hover:border-blue-400 transition cursor-pointer flex items-center gap-3.5">
-          <div className="w-11 h-11 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center shrink-0">
-            <PenTool size={20} />
+        <button onClick={() => setAba('relatar')} className="w-full bg-white border border-slate-200 rounded-2xl p-4 text-left shadow-sm hover:border-blue-400 transition cursor-pointer flex items-center justify-between">
+          <div className="flex items-center gap-3.5">
+            <div className="w-11 h-11 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center shrink-0">
+              <PenTool size={20} />
+            </div>
+            <div>
+              <p className="font-bold text-slate-900 text-sm md:text-base">Relatar ocorrência</p>
+              <p className="text-xs text-slate-500 mt-0.5">Ajude a sua comunidade informando pontos de alagamento ou risco</p>
+            </div>
           </div>
-          <div>
-            <p className="font-bold text-slate-900 text-sm md:text-base">Relatar ocorrência &rsaquo;</p>
-            <p className="text-xs text-slate-500 mt-0.5">Ajude a sua comunidade informando pontos de alagamento ou risco</p>
-          </div>
+          <ChevronRight size={20} className="text-slate-400" />
         </button>
+
+        <div className="space-y-3">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
