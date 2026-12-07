@@ -176,3 +176,5 @@ export default function Inicio({ regiaoSelecionada, setRegiaoSelecionada, clima,
               <p className="text-xs text-slate-500 mt-0.5">Ajude a sua comunidade informando pontos de alagamento ou risco</p>
             </div>
           </button>
+</div>
+        <div className="space-y-3">
