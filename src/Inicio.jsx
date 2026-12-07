@@ -1,11 +1,35 @@
 import React, { useState } from 'react';
-import { Shield, Bell, ChevronDown, CloudRain, AlertTriangle, Map as MapIcon, PenTool, Droplets, Clock, X, CheckCircle2, ShieldCheck } from 'lucide-react';
+import { Shield, Bell, ChevronDown, CloudRain, AlertTriangle, PenTool, Droplets, Clock, X, CheckCircle2, ShieldCheck, Calendar } from 'lucide-react';
 
 export default function Inicio({ regiaoSelecionada, setRegiaoSelecionada, clima, relatos, setAba, setRelatoAtivo, renderIcone }) {
   const [abrirClima, setAbrirClima] = useState(false);
+  const [dataFiltro, setDataFiltro] = useState('');
 
-  const ativos = relatos.filter((r) => !r.status?.startsWith('Finalizado') && !r.status?.startsWith('Encerrado'));
-  const encerrados = relatos.filter((r) => r.status?.startsWith('Finalizado') || r.status?.startsWith('Encerrado'));
+  const handleDataChange = (e) => {
+    const apenasNumeros = e.target.value.replace(/\D/g, '').slice(0, 8);
+    let formatado = apenasNumeros;
+    if (apenasNumeros.length > 2) {
+      formatado = `${apenasNumeros.slice(0, 2)}/${apenasNumeros.slice(2)}`;
+    }
+    if (apenasNumeros.length > 4) {
+      formatado = `${apenasNumeros.slice(0, 2)}/${apenasNumeros.slice(2, 4)}/${apenasNumeros.slice(4)}`;
+    }
+    setDataFiltro(formatado);
+  };
+
+  const filtrarPorData = (lista) => {
+    if (!dataFiltro) return lista;
+    return lista.filter((r) => {
+      if (r.data) return r.data.includes(dataFiltro);
+      const hoje = new Date();
+      const hojeBr = `${String(hoje.getDate()).padStart(2, '0')}/${String(hoje.getMonth() + 1).padStart(2, '0')}/${hoje.getFullYear()}`;
+      return hojeBr.includes(dataFiltro);
+    });
+  };
+
+  const todosAtivos = relatos.filter((r) => !r.status?.startsWith('Finalizado') && !r.status?.startsWith('Encerrado'));
+  const ativos = filtrarPorData(todosAtivos);
+  const encerrados = filtrarPorData(relatos.filter((r) => r.status?.startsWith('Finalizado') || r.status?.startsWith('Encerrado')));
 
   return (
     <div className="flex-1 overflow-y-auto pb-24 md:pb-8">
@@ -59,13 +83,13 @@ export default function Inicio({ regiaoSelecionada, setRegiaoSelecionada, clima,
             <span className="text-2xl font-bold">&rsaquo;</span>
           </div>
 
-          {ativos.length > 0 && (
+          {todosAtivos.length > 0 && (
             <div className="bg-amber-50 border border-amber-200 rounded-2xl p-5 shadow-sm flex flex-col justify-between">
               <div className="flex items-center gap-3">
                 <div className="bg-amber-500 text-white p-2.5 rounded-xl"><AlertTriangle size={24} /></div>
                 <div>
                   <h3 className="font-bold text-slate-900 text-base md:text-lg">
-                    {ativos.length} {ativos.length === 1 ? 'ocorrência ativa' : 'ocorrências ativas'} em JF
+                    {todosAtivos.length} {todosAtivos.length === 1 ? 'ocorrência ativa' : 'ocorrências ativas'} em JF
                   </h3>
                   <p className="text-xs md:text-sm text-slate-600">Monitoramento preventivo em andamento</p>
                 </div>
@@ -76,7 +100,7 @@ export default function Inicio({ regiaoSelecionada, setRegiaoSelecionada, clima,
             </div>
           )}
 
-          {ativos.length === 0 && (
+          {todosAtivos.length === 0 && (
             <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-5 shadow-sm flex flex-col justify-between">
               <div className="flex items-center gap-3">
                 <div className="bg-emerald-600 text-white p-2.5 rounded-xl"><ShieldCheck size={24} /></div>
@@ -142,67 +166,13 @@ export default function Inicio({ regiaoSelecionada, setRegiaoSelecionada, clima,
           </div>
         )}
 
-        <div className="grid grid-cols-2 gap-3 md:gap-4">
-          <button onClick={() => setAba('mapa')} className="bg-white border border-slate-200 rounded-2xl p-4 text-left shadow-sm hover:border-blue-400 transition cursor-pointer">
-            <div className="w-10 h-10 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center mb-2.5"><MapIcon size={20} /></div>
-            <p className="font-bold text-slate-900 text-sm md:text-base">Ver mapa &rsaquo;</p>
-            <p className="text-xs text-slate-500 mt-0.5">Acompanhe avisos e relatos na cidade</p>
-          </button>
-          <button onClick={() => setAba('relatar')} className="bg-white border border-slate-200 rounded-2xl p-4 text-left shadow-sm hover:border-blue-400 transition cursor-pointer">
-            <div className="w-10 h-10 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center mb-2.5"><PenTool size={20} /></div>
-            <p className="font-bold text-slate-900 text-sm md:text-base">Relatar ocorrência &rsaquo;</p>
-            <p className="text-xs text-slate-500 mt-0.5">Ajude a sua comunidade</p>
-          </button>
-        </div>
-
         <div>
-          <h3 className="font-bold text-slate-900 text-base md:text-lg mb-3 flex items-center gap-2">
-            <Clock size={18} className="text-amber-600" /> Ocorrências em andamento ({ativos.length})
-          </h3>
-
-          {ativos.length === 0 && (
-            <div className="bg-white border border-slate-200 rounded-2xl p-6 text-center text-sm text-slate-500">
-              Nenhuma ocorrência ativa registrada no momento. Se notar algum ponto de risco, toque em <strong>Relatar ocorrência</strong>.
+          <button onClick={() => setAba('relatar')} className="w-full bg-white border border-slate-200 rounded-2xl p-4 text-left shadow-sm hover:border-blue-400 transition cursor-pointer flex items-center gap-3.5">
+            <div className="w-11 h-11 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center shrink-0">
+              <PenTool size={20} />
             </div>
-          )}
-
-          {ativos.length > 0 && (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              {ativos.map((item) => (
-                <div key={item.id} onClick={() => { setRelatoAtivo(item); setAba('mapa'); }} className="bg-white border border-slate-200 rounded-xl p-3.5 flex items-center justify-between shadow-sm hover:border-blue-300 cursor-pointer">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-full bg-blue-50 flex items-center justify-center shrink-0">{renderIcone(item.tipo, 18)}</div>
-                    <div>
-                      <p className="font-bold text-slate-800 text-sm">{item.titulo} • {item.local}</p>
-                      <p className="text-xs text-slate-500">Início: {item.hora} • <span className="text-amber-700 font-semibold">{item.status}</span></p>
-                    </div>
-                  </div>
-                  <span className="text-slate-400 font-bold">&rsaquo;</span>
-                </div>
-              ))}
+            <div>
+              <p className="font-bold text-slate-900 text-sm md:text-base">Relatar ocorrência &rsaquo;</p>
+              <p className="text-xs text-slate-500 mt-0.5">Ajude a sua comunidade informando pontos de alagamento ou risco</p>
             </div>
-          )}
-        </div>
-
-        {encerrados.length > 0 && (
-          <div>
-            <h3 className="font-bold text-slate-600 text-sm md:text-base mb-2.5 flex items-center gap-2">
-              <CheckCircle2 size={17} className="text-emerald-600" /> Normalizadas recentemente ({encerrados.length})
-            </h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 opacity-85">
-              {encerrados.map((item) => (
-                <div key={item.id} onClick={() => { setRelatoAtivo(item); setAba('mapa'); }} className="bg-slate-100 border border-slate-200 rounded-xl p-3 flex items-center justify-between cursor-pointer">
-                  <div>
-                    <p className="font-bold text-slate-700 text-xs">{item.titulo} • {item.local}</p>
-                    <p className="text-[11px] text-emerald-700 font-semibold">Início: {item.hora} | {item.status}</p>
-                  </div>
-                  <span className="text-slate-400 text-xs">Ver</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-      </div>
-    </div>
-  );
-}
+          </button>
