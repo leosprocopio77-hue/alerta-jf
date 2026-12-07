@@ -6,7 +6,7 @@ import Inicio from './Inicio';
 import Mapa from './Mapa';
 import Relatar from './Relatar';
 import Perfil from './Perfil';
-import { buscarRelatosNuvem, salvarRelatoNuvem } from './supabase';
+import { buscarRelatosNuvem, salvarRelatoNuvem, atualizarStatusRelatoNuvem } from './supabase';
 
 delete L.Icon.Default.prototype._getIconUrl;
 L.Icon.Default.mergeOptions({
@@ -16,9 +16,9 @@ L.Icon.Default.mergeOptions({
 });
 
 const RELATOS_INICIAIS = [
-  { id: 1, tipo: 'Alagamento', titulo: 'Relato de alagamento', local: 'Centro', endereco: 'Rua Halfeld, próximo ao Calçadão', hora: 'Hoje • 07:28', status: 'Aguardando verificação', coords: [-21.7618, -43.3496] },
-  { id: 2, tipo: 'Via interditada', titulo: 'Via parcialmente interditada', local: 'São Pedro', endereco: 'Av. Presidente Costa e Silva', hora: 'Hoje • 07:45', status: 'Em monitoramento', coords: [-21.7765, -43.3725] },
-  { id: 3, tipo: 'Chuva', titulo: 'Chuva moderada em algumas regiões', local: 'Benfica', endereco: 'Av. Juscelino Kubitschek', hora: 'Hoje • 08:20', status: 'Aviso preventivo', coords: [-21.7254, -43.3752] },
+  { id: 1, tipo: 'Alagamento', titulo: 'Relato de alagamento', local: 'Centro', endereco: 'Rua Halfeld, próximo ao Calçadão', hora: '07:28', status: 'Ativo • Aguardando verificação', coords: [-21.7618, -43.3496] },
+  { id: 2, tipo: 'Via interditada', titulo: 'Via parcialmente interditada', local: 'São Pedro', endereco: 'Av. Presidente Costa e Silva', hora: '07:45', status: 'Em atendimento', coords: [-21.7765, -43.3725] },
+  { id: 3, tipo: 'Chuva', titulo: 'Chuva moderada em algumas regiões', local: 'Benfica', endereco: 'Av. Juscelino Kubitschek', hora: '08:20', status: 'Encerrado às 10:15', coords: [-21.7254, -43.3752] },
 ];
 
 export default function App() {
@@ -29,17 +29,50 @@ export default function App() {
 
   const [aba, setAba] = useState('inicio');
   const [regiaoSelecionada, setRegiaoSelecionada] = useState('Juiz de Fora • Centro');
-  const [clima, setClima] = useState({ temp: '24°C', desc: 'Previsão de chuva • Próximas 2 horas' });
+  const [clima, setClima] = useState({
+    titulo: 'Condições climáticas • JF',
+    temp: '24°C',
+    desc: 'Conectando previsão em tempo real...',
+    probChuva: '40%',
+    volume: '0.0 mm',
+    proximasHoras: [],
+  });
   const [relatos, setRelatos] = useState(RELATOS_INICIAIS);
   const [relatoAtivo, setRelatoAtivo] = useState(RELATOS_INICIAIS[0]);
 
   useEffect(() => {
+    // Busca previsão real hora a hora da Open-Meteo para Juiz de Fora
     fetch('https://open-meteo.com')
       .then((res) => res.json())
       .then((data) => {
-        if (data?.current) setClima({ temp: `${Math.round(data.current.temperature_2m)}°C`, desc: 'Monitoramento ativo • JF' });
+        if (data?.current && data?.hourly) {
+          const horaAtual = new Date().getHours();
+          const proximas = [];
+          for (let i = 0; i < 6; i++) {
+            const idx = (horaAtual + i) % 24;
+            proximas.push({
+              hora: `${String(idx).padStart(2, '0')}:00`,
+              temp: Math.round(data.hourly.temperature_2m[idx]),
+              prob: data.hourly.precipitation_probability[idx] ?? 0,
+            });
+          }
+          const probAgora = proximas[0]?.prob ?? 0;
+          setClima({
+            titulo: probAgora >= 50 ? 'Alerta de chuva em JF' : 'Tempo monitorado em JF',
+            temp: `${Math.round(data.current.temperature_2m)}°C`,
+            desc: `Chance de chuva agora: ${probAgora}% • Volume: ${data.current.precipitation} mm`,
+            probChuva: `${probAgora}%`,
+            volume: `${data.current.precipitation} mm`,
+            proximasHoras: proximas,
+          });
+        }
       })
-      .catch(() => {});
+      .catch(() => {
+        setClima((prev) => ({
+          ...prev,
+          desc: 'Previsão em tempo real disponível no celular (rede local restrita)',
+        }));
+      });
 
     const carregar = async () => {
       const nuvem = await buscarRelatosNuvem();
@@ -65,6 +98,15 @@ export default function App() {
       setRelatoAtivo(novo);
     }
     setAba('mapa');
+  };
+
+  const alterarStatusRelato = async (id, novoStatus) => {
+    await atualizarStatusRelatoNuvem(id, novoStatus);
+    const atualizados = relatos.map((r) => (r.id === id ? { ...r, status: novoStatus } : r));
+    setRelatos(atualizados);
+    if (relatoAtivo?.id === id) {
+      setRelatoAtivo({ ...relatoAtivo, status: novoStatus });
+    }
   };
 
   const sairDaConta = () => {
@@ -119,7 +161,7 @@ export default function App() {
 
       <div className="flex-1 flex flex-col h-full overflow-hidden relative">
         {aba === 'inicio' && <Inicio regiaoSelecionada={regiaoSelecionada} setRegiaoSelecionada={setRegiaoSelecionada} clima={clima} relatos={relatos} setAba={setAba} setRelatoAtivo={setRelatoAtivo} renderIcone={renderIcone} />}
-        {aba === 'mapa' && <Mapa relatos={relatos} relatoAtivo={relatoAtivo} setRelatoAtivo={setRelatoAtivo} setAba={setAba} renderIcone={renderIcone} />}
+        {aba === 'mapa' && <Mapa relatos={relatos} relatoAtivo={relatoAtivo} setRelatoAtivo={setRelatoAtivo} setAba={setAba} renderIcone={renderIcone} alterarStatusRelato={alterarStatusRelato} />}
         {aba === 'relatar' && <div className="flex-1 overflow-y-auto"><div className="max-w-2xl mx-auto"><Relatar regiaoSelecionada={regiaoSelecionada} aoVoltar={() => setAba('inicio')} aoEnviar={adicionarRelato} /></div></div>}
         {aba === 'perfil' && <Perfil usuario={usuario} sairDaConta={sairDaConta} />}
 
