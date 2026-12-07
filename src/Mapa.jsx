@@ -1,11 +1,10 @@
-```jsx
 import React, { useState } from 'react';
 import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
 import L from 'leaflet';
-import { CheckCircle2, ShieldAlert, AlertTriangle, MessageSquare } from 'lucide-react';
+import { CheckCircle2, Clock, AlertTriangle, MessageSquare } from 'lucide-react';
 
-const criarIconeMapa = (tipo, encerrado) => {
-  if (encerrado) {
+const criarIconeMapa = (tipo, finalizado) => {
+  if (finalizado) {
     return L.divIcon({
       className: '',
       html: `<div style="width:32px;height:32px;border-radius:9999px;background:#10b981;border:3px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,0.3);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:bold;font-size:14px;">✓</div>`,
@@ -45,12 +44,12 @@ export default function Mapa({ relatos, relatoAtivo, setRelatoAtivo, setAba, ren
     return true;
   });
 
-  const encerrado = relatoAtivo?.status?.startsWith('Encerrado');
+  const finalizado = relatoAtivo?.status?.startsWith('Finalizado') || relatoAtivo?.status?.startsWith('Encerrado');
 
-  const encerrarAgora = () => {
+  const marcarFinalizado = () => {
     const agora = new Date();
     const horaFim = `${String(agora.getHours()).padStart(2, '0')}:${String(agora.getMinutes()).padStart(2, '0')}`;
-    alterarStatusRelato(relatoAtivo.id, `Encerrado às ${horaFim}`);
+    alterarStatusRelato(relatoAtivo.id, `Finalizado às ${horaFim}`);
   };
 
   return (
@@ -59,7 +58,7 @@ export default function Mapa({ relatos, relatoAtivo, setRelatoAtivo, setAba, ren
         <button onClick={() => setAba('inicio')} className="text-slate-700 font-bold text-xl cursor-pointer px-2">&lsaquo;</button>
         <h2 className="font-bold text-slate-900 text-base">Mapa da cidade</h2>
         <span className="text-xs font-bold text-blue-600 bg-blue-50 px-2.5 py-1 rounded-full">
-          {relatos.filter((r) => !r.status?.startsWith('Encerrado')).length} ativos
+          {relatos.filter((r) => !r.status?.startsWith('Finalizado') && !r.status?.startsWith('Encerrado')).length} ativos
         </span>
       </header>
 
@@ -88,12 +87,12 @@ export default function Mapa({ relatos, relatoAtivo, setRelatoAtivo, setAba, ren
         <MapContainer center={relatoAtivo?.coords || [-21.7642, -43.3503]} zoom={13} className="h-full w-full z-0">
           <TileLayer attribution="OpenStreetMap" url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
           {relatosFiltrados.map((item) => {
-            const itemEncerrado = item.status?.startsWith('Encerrado');
+            const itemFinalizado = item.status?.startsWith('Finalizado') || item.status?.startsWith('Encerrado');
             return (
               <Marker
                 key={item.id}
                 position={item.coords}
-                icon={criarIconeMapa(item.tipo, itemEncerrado)}
+                icon={criarIconeMapa(item.tipo, itemFinalizado)}
                 eventHandlers={{ click: () => setRelatoAtivo(item) }}
               >
                 <Popup>
@@ -110,7 +109,7 @@ export default function Mapa({ relatos, relatoAtivo, setRelatoAtivo, setAba, ren
       {relatoAtivo ? (
         <div className="bg-white border-t border-slate-200 p-4 rounded-t-2xl shadow-lg z-10 max-w-2xl w-full mx-auto">
           <div className="flex items-start gap-3">
-            <div className={`w-11 h-11 rounded-full flex items-center justify-center shrink-0 ${encerrado ? 'bg-emerald-50' : 'bg-red-50'}`}>
+            <div className={`w-11 h-11 rounded-full flex items-center justify-center shrink-0 ${finalizado ? 'bg-emerald-50' : 'bg-red-50'}`}>
               {renderIcone(relatoAtivo.tipo, 22)}
             </div>
             <div className="flex-1">
@@ -120,25 +119,31 @@ export default function Mapa({ relatos, relatoAtivo, setRelatoAtivo, setAba, ren
               </div>
               <p className="text-xs font-semibold text-slate-700">{relatoAtivo.titulo}</p>
               <p className="text-xs text-slate-500">{relatoAtivo.endereco}</p>
-              <span className={`mt-1.5 inline-block border text-[11px] font-semibold px-2.5 py-0.5 rounded ${encerrado ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-amber-50 border-amber-200 text-amber-800'}`}>
+              <span className={`mt-1.5 inline-block border text-[11px] font-semibold px-2.5 py-0.5 rounded ${
+                finalizado
+                  ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+                  : relatoAtivo.status === 'Em andamento'
+                  ? 'bg-blue-50 border-blue-200 text-blue-800'
+                  : 'bg-amber-50 border-amber-200 text-amber-800'
+              }`}>
                 {relatoAtivo.status}
               </span>
             </div>
           </div>
 
-          {!encerrado && (
+          {!finalizado && (
             <div className="grid grid-cols-2 gap-2.5 mt-3.5">
               <button
-                onClick={() => alterarStatusRelato(relatoAtivo.id, 'Em atendimento • Equipe no local')}
-                className="bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 font-bold text-xs py-2.5 rounded-xl flex items-center justify-center gap-1.5 cursor-pointer"
+                onClick={() => alterarStatusRelato(relatoAtivo.id, 'Em andamento')}
+                className="bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs py-2.5 rounded-xl flex items-center justify-center gap-1.5 shadow-sm cursor-pointer"
               >
-                <ShieldAlert size={15} /> Em atendimento
+                <Clock size={15} /> Andamento
               </button>
               <button
-                onClick={encerrarAgora}
+                onClick={marcarFinalizado}
                 className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs py-2.5 rounded-xl flex items-center justify-center gap-1.5 shadow-sm cursor-pointer"
               >
-                <CheckCircle2 size={15} /> Marcar como encerrada
+                <CheckCircle2 size={15} /> Finalizado
               </button>
             </div>
           )}

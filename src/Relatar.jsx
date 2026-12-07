@@ -56,7 +56,7 @@ export default function Relatar({ regiaoSelecionada, aoVoltar, aoEnviar }) {
       endereco: endereco.trim(),
       descricao: descricao.trim(),
       hora: horaInicio,
-      status: 'Ativo • Aguardando verificação',
+      status: 'Aguardando verificação',
       coords,
     });
   };
