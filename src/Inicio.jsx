@@ -4,9 +4,8 @@ import { Shield, Bell, ChevronDown, CloudRain, AlertTriangle, Map as MapIcon, Pe
 export default function Inicio({ regiaoSelecionada, setRegiaoSelecionada, clima, relatos, setAba, setRelatoAtivo, renderIcone }) {
   const [abrirClima, setAbrirClima] = useState(false);
 
-  const listaRelatos = Array.isArray(relatos) ? relatos : [];
-  const ativos = listaRelatos.filter((r) => !r.status?.startsWith('Finalizado') && !r.status?.startsWith('Encerrado'));
-  const encerrados = listaRelatos.filter((r) => r.status?.startsWith('Finalizado') || r.status?.startsWith('Encerrado'));
+  const ativos = relatos.filter((r) => !r.status?.startsWith('Finalizado') && !r.status?.startsWith('Encerrado'));
+  const encerrados = relatos.filter((r) => r.status?.startsWith('Finalizado') || r.status?.startsWith('Encerrado'));
 
   return (
     <div className="flex-1 overflow-y-auto pb-24 md:pb-8">
@@ -160,3 +159,4 @@ export default function Inicio({ regiaoSelecionada, setRegiaoSelecionada, clima,
             <div className="bg-white border border-slate-200 rounded-2xl p-6 text-center text-sm text-slate-500">
               Nenhuma ocorrência ativa registrada no momento. Se notar algum ponto de risco, toque em <strong>Relatar ocorrência</strong>.
             </div>
+          ) : (
