@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
-import { Shield, Bell, ChevronDown, CloudRain, AlertTriangle, Map as MapIcon, PenTool, Droplets, Clock, X, CheckCircle2 } from 'lucide-react';
+import { Shield, Bell, ChevronDown, CloudRain, AlertTriangle, Map as MapIcon, PenTool, Droplets, Clock, X, CheckCircle2, ShieldCheck } from 'lucide-react';
 
 export default function Inicio({ regiaoSelecionada, setRegiaoSelecionada, clima, relatos, setAba, setRelatoAtivo, renderIcone }) {
   const [abrirClima, setAbrirClima] = useState(false);
 
-  const ativos = relatos.filter((r) => !r.status.startsWith('Encerrado'));
-  const encerrados = relatos.filter((r) => r.status.startsWith('Encerrado'));
+  const ativos = relatos.filter((r) => !r.status?.startsWith('Encerrado'));
+  const encerrados = relatos.filter((r) => r.status?.startsWith('Encerrado'));
 
   return (
     <div className="flex-1 overflow-y-auto pb-24 md:pb-8">
@@ -23,7 +23,7 @@ export default function Inicio({ regiaoSelecionada, setRegiaoSelecionada, clima,
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div>
             <h1 className="hidden md:block text-2xl font-extrabold text-blue-950">Painel de Monitoramento • Juiz de Fora</h1>
-            <p className="hidden md:block text-sm text-slate-500">Acompanhe condições climáticas e relatos da comunidade</p>
+            <p className="hidden md:block text-sm text-slate-500">Acompanhe condições climáticas e relatos reais da comunidade</p>
           </div>
 
           <div className="bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 flex items-center justify-between shadow-sm md:w-72">
@@ -60,20 +60,35 @@ export default function Inicio({ regiaoSelecionada, setRegiaoSelecionada, clima,
             <span className="text-2xl font-bold">&rsaquo;</span>
           </div>
 
-          <div className="bg-amber-50 border border-amber-200 rounded-2xl p-5 shadow-sm flex flex-col justify-between">
-            <div className="flex items-center gap-3">
-              <div className="bg-amber-500 text-white p-2.5 rounded-xl"><AlertTriangle size={24} /></div>
-              <div>
-                <h3 className="font-bold text-slate-900 text-base md:text-lg">
-                  {ativos.length} {ativos.length === 1 ? 'ocorrência ativa' : 'ocorrências ativas'} em JF
-                </h3>
-                <p className="text-xs md:text-sm text-slate-600">Monitoramento preventivo em áreas de risco</p>
+          {ativos.length > 0 ? (
+            <div className="bg-amber-50 border border-amber-200 rounded-2xl p-5 shadow-sm flex flex-col justify-between">
+              <div className="flex items-center gap-3">
+                <div className="bg-amber-500 text-white p-2.5 rounded-xl"><AlertTriangle size={24} /></div>
+                <div>
+                  <h3 className="font-bold text-slate-900 text-base md:text-lg">
+                    {ativos.length} {ativos.length === 1 ? 'ocorrência ativa' : 'ocorrências ativas'} em JF
+                  </h3>
+                  <p className="text-xs md:text-sm text-slate-600">Monitoramento preventivo em andamento</p>
+                </div>
               </div>
+              <button onClick={() => setAba('mapa')} className="mt-3 w-full bg-amber-400 hover:bg-amber-500 text-slate-950 font-bold text-sm py-2.5 rounded-xl cursor-pointer">
+                Ver detalhes no mapa
+              </button>
             </div>
-            <button onClick={() => setAba('mapa')} className="mt-3 w-full bg-amber-400 hover:bg-amber-500 text-slate-950 font-bold text-sm py-2.5 rounded-xl cursor-pointer">
-              Ver detalhes no mapa
-            </button>
-          </div>
+          ) : (
+            <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-5 shadow-sm flex flex-col justify-between">
+              <div className="flex items-center gap-3">
+                <div className="bg-emerald-600 text-white p-2.5 rounded-xl"><ShieldCheck size={24} /></div>
+                <div>
+                  <h3 className="font-bold text-slate-900 text-base md:text-lg">Nenhuma ocorrência ativa em Juiz de Fora no momento</h3>
+                  <p className="text-xs md:text-sm text-emerald-800">Situação normal nos bairros monitorados</p>
+                </div>
+              </div>
+              <button onClick={() => setAba('mapa')} className="mt-3 w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm py-2.5 rounded-xl cursor-pointer">
+                Abrir mapa da cidade
+              </button>
+            </div>
+          )}
         </div>
 
         {/* PAINEL EXPANDIDO DE PREVISÃO DO TEMPO REAL */}
@@ -102,7 +117,7 @@ export default function Inicio({ regiaoSelecionada, setRegiaoSelecionada, clima,
               </div>
             </div>
 
-            {clima.proximasHoras && clima.proximasHoras.length > 0 && (
+            {clima.proximasHoras && clima.proximasHoras.length > 0 ? (
               <div>
                 <p className="text-xs font-bold text-slate-700 mb-2">Próximas horas em Juiz de Fora:</p>
                 <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
@@ -117,6 +132,10 @@ export default function Inicio({ regiaoSelecionada, setRegiaoSelecionada, clima,
                   ))}
                 </div>
               </div>
+            ) : (
+              <p className="text-xs text-slate-500 text-center py-2">
+                A previsão hora a hora carrega automaticamente ao abrir no celular ou em rede sem bloqueio.
+              </p>
             )}
           </div>
         )}
@@ -139,27 +158,8 @@ export default function Inicio({ regiaoSelecionada, setRegiaoSelecionada, clima,
           <h3 className="font-bold text-slate-900 text-base md:text-lg mb-3 flex items-center gap-2">
             <Clock size={18} className="text-amber-600" /> Ocorrências em andamento ({ativos.length})
           </h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            {ativos.map((item) => (
-              <div key={item.id} onClick={() => { setRelatoAtivo(item); setAba('mapa'); }} className="bg-white border border-slate-200 rounded-xl p-3.5 flex items-center justify-between shadow-sm hover:border-blue-300 cursor-pointer">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-full bg-blue-50 flex items-center justify-center shrink-0">{renderIcone(item.tipo, 18)}</div>
-                  <div>
-                    <p className="font-bold text-slate-800 text-sm">{item.titulo} • {item.local}</p>
-                    <p className="text-xs text-slate-500">Início: {item.hora} • <span className="text-amber-700 font-semibold">{item.status}</span></p>
-                  </div>
-                </div>
-                <span className="text-slate-400 font-bold">&rsaquo;</span>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* HISTÓRICO DE OCORRÊNCIAS ENCERRADAS */}
-        {encerrados.length > 0 && (
-          <div>
-            <h3 className="font-bold text-slate-600 text-sm md:text-base mb-2.5 flex items-center gap-2">
-              <CheckCircle2 size={17} className="text-emerald-600" /> Normalizadas recentemente ({encerrados.length})
-            </h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 opacity-80">
-              {encerrados.map((item) => (
+          {ativos.length === 0 ? (
+            <div className="bg-white border border-slate-200 rounded-2xl p-6 text-center text-sm text-slate-500">
+              Nenhuma ocorrência ativa registrada no momento. Se notar algum ponto de risco, toque em <strong>Relatar ocorrência</strong>.
+            </div>
+          ) : (

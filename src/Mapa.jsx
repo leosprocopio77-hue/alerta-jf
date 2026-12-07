@@ -1,3 +1,4 @@
+```jsx
 import React, { useState } from 'react';
 import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
 import L from 'leaflet';
@@ -13,17 +14,17 @@ const criarIconeMapa = (tipo, encerrado) => {
     });
   }
 
-  let cor = '#2563eb'; // Azul (Alagamento / Chuva)
+  let cor = '#2563eb';
   let simbolo = '💧';
 
   if (tipo === 'Via interditada') {
-    cor = '#dc2626'; // Vermelho
+    cor = '#dc2626';
     simbolo = '⛔';
   } else if (tipo === 'Deslizamento') {
-    cor = '#f59e0b'; // Amarelo/Âmbar
+    cor = '#f59e0b';
     simbolo = '⚠️';
   } else if (tipo === 'Queda de árvore') {
-    cor = '#15803d'; // Verde
+    cor = '#15803d';
     simbolo = '🌳';
   }
 
@@ -36,7 +37,7 @@ const criarIconeMapa = (tipo, encerrado) => {
 };
 
 export default function Mapa({ relatos, relatoAtivo, setRelatoAtivo, setAba, renderIcone, alterarStatusRelato }) {
-  const [filtro, setFiltro] = useState('todos'); // 'todos' | 'avisos' | 'relatos'
+  const [filtro, setFiltro] = useState('todos');
 
   const relatosFiltrados = relatos.filter((item) => {
     if (filtro === 'avisos') return item.tipo === 'Chuva' || item.tipo === 'Via interditada';
@@ -58,12 +59,11 @@ export default function Mapa({ relatos, relatoAtivo, setRelatoAtivo, setAba, ren
         <button onClick={() => setAba('inicio')} className="text-slate-700 font-bold text-xl cursor-pointer px-2">&lsaquo;</button>
         <h2 className="font-bold text-slate-900 text-base">Mapa da cidade</h2>
         <span className="text-xs font-bold text-blue-600 bg-blue-50 px-2.5 py-1 rounded-full">
-          {relatos.filter((r) => !r.status.startsWith('Encerrado')).length} ativos
+          {relatos.filter((r) => !r.status?.startsWith('Encerrado')).length} ativos
         </span>
       </header>
 
       <div className="flex-1 relative">
-        {/* BOTÕES FLUTUANTES IGUAL AO MOCKUP: AVISOS / RELATOS */}
         <div className="absolute top-3 left-1/2 -translate-x-1/2 z-[500] flex items-center gap-2 bg-white/95 backdrop-blur-sm p-1.5 rounded-full shadow-md border border-slate-200">
           <button
             onClick={() => setFiltro('todos')}
@@ -107,8 +107,7 @@ export default function Mapa({ relatos, relatoAtivo, setRelatoAtivo, setAba, ren
         </MapContainer>
       </div>
 
-      {/* CARTÃO INFERIOR DA OCORRÊNCIA SELECIONADA (SEM O BOTÃO REDUNDANTE DE RELATAR) */}
-      {relatoAtivo && (
+      {relatoAtivo ? (
         <div className="bg-white border-t border-slate-200 p-4 rounded-t-2xl shadow-lg z-10 max-w-2xl w-full mx-auto">
           <div className="flex items-start gap-3">
             <div className={`w-11 h-11 rounded-full flex items-center justify-center shrink-0 ${encerrado ? 'bg-emerald-50' : 'bg-red-50'}`}>
@@ -139,10 +138,14 @@ export default function Mapa({ relatos, relatoAtivo, setRelatoAtivo, setAba, ren
                 onClick={encerrarAgora}
                 className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs py-2.5 rounded-xl flex items-center justify-center gap-1.5 shadow-sm cursor-pointer"
               >
-                <CheckCircle2 size={15} /> Encerrar ocorrência
+                <CheckCircle2 size={15} /> Marcar como encerrada
               </button>
             </div>
           )}
+        </div>
+      ) : (
+        <div className="bg-white border-t border-slate-200 p-4 text-center text-xs text-slate-500 z-10">
+          Nenhuma ocorrência registrada no mapa no momento.
         </div>
       )}
     </div>

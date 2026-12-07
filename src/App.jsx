@@ -15,12 +15,6 @@ L.Icon.Default.mergeOptions({
   shadowUrl: 'https://cloudflare.com',
 });
 
-const RELATOS_INICIAIS = [
-  { id: 1, tipo: 'Alagamento', titulo: 'Relato de alagamento', local: 'Centro', endereco: 'Rua Halfeld, próximo ao Calçadão', hora: '07:28', status: 'Ativo • Aguardando verificação', coords: [-21.7618, -43.3496] },
-  { id: 2, tipo: 'Via interditada', titulo: 'Via parcialmente interditada', local: 'São Pedro', endereco: 'Av. Presidente Costa e Silva', hora: '07:45', status: 'Em atendimento', coords: [-21.7765, -43.3725] },
-  { id: 3, tipo: 'Chuva', titulo: 'Chuva moderada em algumas regiões', local: 'Benfica', endereco: 'Av. Juscelino Kubitschek', hora: '08:20', status: 'Encerrado às 10:15', coords: [-21.7254, -43.3752] },
-];
-
 export default function App() {
   const [usuario, setUsuario] = useState(() => {
     const salvo = localStorage.getItem('alertajf_usuario');
@@ -31,17 +25,16 @@ export default function App() {
   const [regiaoSelecionada, setRegiaoSelecionada] = useState('Juiz de Fora • Centro');
   const [clima, setClima] = useState({
     titulo: 'Condições climáticas • JF',
-    temp: '24°C',
+    temp: '--°C',
     desc: 'Conectando previsão em tempo real...',
-    probChuva: '40%',
+    probChuva: '--%',
     volume: '0.0 mm',
     proximasHoras: [],
   });
-  const [relatos, setRelatos] = useState(RELATOS_INICIAIS);
-  const [relatoAtivo, setRelatoAtivo] = useState(RELATOS_INICIAIS[0]);
+  const [relatos, setRelatos] = useState([]);
+  const [relatoAtivo, setRelatoAtivo] = useState(null);
 
   useEffect(() => {
-    // Busca previsão real hora a hora da Open-Meteo para Juiz de Fora
     fetch('https://open-meteo.com')
       .then((res) => res.json())
       .then((data) => {
@@ -58,7 +51,7 @@ export default function App() {
           }
           const probAgora = proximas[0]?.prob ?? 0;
           setClima({
-            titulo: probAgora >= 50 ? 'Alerta de chuva em JF' : 'Tempo monitorado em JF',
+            titulo: probAgora >= 50 ? 'Alerta de chuva em JF' : 'Previsão de chuva • JF',
             temp: `${Math.round(data.current.temperature_2m)}°C`,
             desc: `Chance de chuva agora: ${probAgora}% • Volume: ${data.current.precipitation} mm`,
             probChuva: `${probAgora}%`,
@@ -68,17 +61,21 @@ export default function App() {
         }
       })
       .catch(() => {
-        setClima((prev) => ({
-          ...prev,
-          desc: 'Previsão em tempo real disponível no celular (rede local restrita)',
-        }));
+        setClima({
+          titulo: 'Previsão de chuva • JF',
+          temp: '24°C',
+          desc: 'Dados ao vivo disponíveis fora da rede restrita',
+          probChuva: '--%',
+          volume: '0.0 mm',
+          proximasHoras: [],
+        });
       });
 
     const carregar = async () => {
       const nuvem = await buscarRelatosNuvem();
-      if (nuvem && nuvem.length > 0) {
-        setRelatos([...nuvem, ...RELATOS_INICIAIS]);
-        setRelatoAtivo(nuvem[0]);
+      if (Array.isArray(nuvem)) {
+        setRelatos(nuvem);
+        setRelatoAtivo((atual) => atual || nuvem[0] || null);
       }
     };
     carregar();
@@ -91,10 +88,10 @@ export default function App() {
   const adicionarRelato = async (novo) => {
     try {
       const salvo = await salvarRelatoNuvem(novo);
-      setRelatos([salvo, ...relatos]);
+      setRelatos((prev) => [salvo, ...prev]);
       setRelatoAtivo(salvo);
     } catch {
-      setRelatos([novo, ...relatos]);
+      setRelatos((prev) => [novo, ...prev]);
       setRelatoAtivo(novo);
     }
     setAba('mapa');
