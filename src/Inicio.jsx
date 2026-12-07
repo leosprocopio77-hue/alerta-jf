@@ -59,7 +59,7 @@ export default function Inicio({ regiaoSelecionada, setRegiaoSelecionada, clima,
             <span className="text-2xl font-bold">&rsaquo;</span>
           </div>
 
-          {ativos.length > 0 ? (
+          {ativos.length > 0 && (
             <div className="bg-amber-50 border border-amber-200 rounded-2xl p-5 shadow-sm flex flex-col justify-between">
               <div className="flex items-center gap-3">
                 <div className="bg-amber-500 text-white p-2.5 rounded-xl"><AlertTriangle size={24} /></div>
@@ -74,7 +74,9 @@ export default function Inicio({ regiaoSelecionada, setRegiaoSelecionada, clima,
                 Ver detalhes no mapa
               </button>
             </div>
-          ) : (
+          )}
+
+          {ativos.length === 0 && (
             <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-5 shadow-sm flex flex-col justify-between">
               <div className="flex items-center gap-3">
                 <div className="bg-emerald-600 text-white p-2.5 rounded-xl"><ShieldCheck size={24} /></div>
@@ -115,7 +117,7 @@ export default function Inicio({ regiaoSelecionada, setRegiaoSelecionada, clima,
               </div>
             </div>
 
-            {clima.proximasHoras && clima.proximasHoras.length > 0 ? (
+            {clima.proximasHoras && clima.proximasHoras.length > 0 && (
               <div>
                 <p className="text-xs font-bold text-slate-700 mb-2">Próximas horas em Juiz de Fora:</p>
                 <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
@@ -130,7 +132,9 @@ export default function Inicio({ regiaoSelecionada, setRegiaoSelecionada, clima,
                   ))}
                 </div>
               </div>
-            ) : (
+            )}
+
+            {(!clima.proximasHoras || clima.proximasHoras.length === 0) && (
               <p className="text-xs text-slate-500 text-center py-2">
                 A previsão hora a hora carrega automaticamente ao abrir no celular ou em rede sem bloqueio.
               </p>
@@ -155,8 +159,50 @@ export default function Inicio({ regiaoSelecionada, setRegiaoSelecionada, clima,
           <h3 className="font-bold text-slate-900 text-base md:text-lg mb-3 flex items-center gap-2">
             <Clock size={18} className="text-amber-600" /> Ocorrências em andamento ({ativos.length})
           </h3>
-          {ativos.length === 0 ? (
+
+          {ativos.length === 0 && (
             <div className="bg-white border border-slate-200 rounded-2xl p-6 text-center text-sm text-slate-500">
               Nenhuma ocorrência ativa registrada no momento. Se notar algum ponto de risco, toque em <strong>Relatar ocorrência</strong>.
             </div>
-          ) : (
+          )}
+
+          {ativos.length > 0 && (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              {ativos.map((item) => (
+                <div key={item.id} onClick={() => { setRelatoAtivo(item); setAba('mapa'); }} className="bg-white border border-slate-200 rounded-xl p-3.5 flex items-center justify-between shadow-sm hover:border-blue-300 cursor-pointer">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-full bg-blue-50 flex items-center justify-center shrink-0">{renderIcone(item.tipo, 18)}</div>
+                    <div>
+                      <p className="font-bold text-slate-800 text-sm">{item.titulo} • {item.local}</p>
+                      <p className="text-xs text-slate-500">Início: {item.hora} • <span className="text-amber-700 font-semibold">{item.status}</span></p>
+                    </div>
+                  </div>
+                  <span className="text-slate-400 font-bold">&rsaquo;</span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {encerrados.length > 0 && (
+          <div>
+            <h3 className="font-bold text-slate-600 text-sm md:text-base mb-2.5 flex items-center gap-2">
+              <CheckCircle2 size={17} className="text-emerald-600" /> Normalizadas recentemente ({encerrados.length})
+            </h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 opacity-85">
+              {encerrados.map((item) => (
+                <div key={item.id} onClick={() => { setRelatoAtivo(item); setAba('mapa'); }} className="bg-slate-100 border border-slate-200 rounded-xl p-3 flex items-center justify-between cursor-pointer">
+                  <div>
+                    <p className="font-bold text-slate-700 text-xs">{item.titulo} • {item.local}</p>
+                    <p className="text-[11px] text-emerald-700 font-semibold">Início: {item.hora} | {item.status}</p>
+                  </div>
+                  <span className="text-slate-400 text-xs">Ver</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
