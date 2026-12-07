@@ -4,8 +4,9 @@ import { Shield, Bell, ChevronDown, CloudRain, AlertTriangle, Map as MapIcon, Pe
 export default function Inicio({ regiaoSelecionada, setRegiaoSelecionada, clima, relatos, setAba, setRelatoAtivo, renderIcone }) {
   const [abrirClima, setAbrirClima] = useState(false);
 
-  const ativos = relatos.filter((r) => !r.status?.startsWith('Encerrado'));
-  const encerrados = relatos.filter((r) => r.status?.startsWith('Encerrado'));
+  const listaRelatos = Array.isArray(relatos) ? relatos : [];
+  const ativos = listaRelatos.filter((r) => !r.status?.startsWith('Finalizado') && !r.status?.startsWith('Encerrado'));
+  const encerrados = listaRelatos.filter((r) => r.status?.startsWith('Finalizado') || r.status?.startsWith('Encerrado'));
 
   return (
     <div className="flex-1 overflow-y-auto pb-24 md:pb-8">
@@ -41,7 +42,6 @@ export default function Inicio({ regiaoSelecionada, setRegiaoSelecionada, clima,
           </div>
         </div>
 
-        {/* Cartões Principais */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           <div onClick={() => setAbrirClima(!abrirClima)} className="bg-gradient-to-r from-blue-600 to-blue-500 rounded-2xl p-5 text-white shadow-md flex items-center justify-between cursor-pointer hover:brightness-105 transition">
             <div className="flex items-center gap-4">
@@ -91,7 +91,6 @@ export default function Inicio({ regiaoSelecionada, setRegiaoSelecionada, clima,
           )}
         </div>
 
-        {/* PAINEL EXPANDIDO DE PREVISÃO DO TEMPO REAL */}
         {abrirClima && (
           <div className="bg-white border border-blue-200 rounded-2xl p-5 shadow-sm space-y-4">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
@@ -153,7 +152,6 @@ export default function Inicio({ regiaoSelecionada, setRegiaoSelecionada, clima,
           </button>
         </div>
 
-        {/* OCORRÊNCIAS ATIVAS */}
         <div>
           <h3 className="font-bold text-slate-900 text-base md:text-lg mb-3 flex items-center gap-2">
             <Clock size={18} className="text-amber-600" /> Ocorrências em andamento ({ativos.length})
@@ -162,4 +160,3 @@ export default function Inicio({ regiaoSelecionada, setRegiaoSelecionada, clima,
             <div className="bg-white border border-slate-200 rounded-2xl p-6 text-center text-sm text-slate-500">
               Nenhuma ocorrência ativa registrada no momento. Se notar algum ponto de risco, toque em <strong>Relatar ocorrência</strong>.
             </div>
-          ) : (
