@@ -166,15 +166,12 @@ export default function Inicio({ regiaoSelecionada, setRegiaoSelecionada, clima,
           </div>
         )}
 
-        <div>
-          <button onClick={() => setAba('relatar')} className="w-full bg-white border border-slate-200 rounded-2xl p-4 text-left shadow-sm hover:border-blue-400 transition cursor-pointer flex items-center gap-3.5">
-            <div className="w-11 h-11 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center shrink-0">
-              <PenTool size={20} />
-            </div>
-            <div>
-              <p className="font-bold text-slate-900 text-sm md:text-base">Relatar ocorrência &rsaquo;</p>
-              <p className="text-xs text-slate-500 mt-0.5">Ajude a sua comunidade informando pontos de alagamento ou risco</p>
-            </div>
-          </button>
-</div>
-        <div className="space-y-3">
+        <button onClick={() => setAba('relatar')} className="w-full bg-white border border-slate-200 rounded-2xl p-4 text-left shadow-sm hover:border-blue-400 transition cursor-pointer flex items-center gap-3.5">
+          <div className="w-11 h-11 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center shrink-0">
+            <PenTool size={20} />
+          </div>
+          <div>
+            <p className="font-bold text-slate-900 text-sm md:text-base">Relatar ocorrência &rsaquo;</p>
+            <p className="text-xs text-slate-500 mt-0.5">Ajude a sua comunidade informando pontos de alagamento ou risco</p>
+          </div>
+        </button>
