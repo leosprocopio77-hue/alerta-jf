@@ -82,7 +82,32 @@ export async function entrarUsuarioNuvem(contato, senha) {
     if (err.message.includes('incorretos')) throw err;
     const locais = JSON.parse(localStorage.getItem('alertajf_usuarios_local') || '[]');
     const achado = locais.find((u) => u.contato === contato && u.senha === senha);
-    if (!achado) throw new Error('Conta não encontrada. Clique em "Criar conta" primeiro.');
+    if (!achado) throw new Error('Conta não encontrada ou senha incorreta.');
     return achado;
+  }
+}
+
+export async function redefinirSenhaNuvem(contato, novaSenha) {
+  try {
+    const res = await fetch(
+      `${SUPABASE_URL}/rest/v1/usuarios?contato=eq.${encodeURIComponent(contato)}`,
+      {
+        method: 'PATCH',
+        headers,
+        body: JSON.stringify({ senha: novaSenha }),
+      }
+    );
+    if (!res.ok) throw new Error();
+    const dados = await res.json();
+    if (!dados || dados.length === 0) throw new Error('E-mail ou celular não encontrado.');
+    return dados[0];
+  } catch (err) {
+    if (err.message.includes('encontrado')) throw err;
+    const locais = JSON.parse(localStorage.getItem('alertajf_usuarios_local') || '[]');
+    const idx = locais.findIndex((u) => u.contato === contato);
+    if (idx === -1) throw new Error('E-mail ou celular não encontrado.');
+    locais[idx].senha = novaSenha;
+    localStorage.setItem('alertajf_usuarios_local', JSON.stringify(locais));
+    return locais[idx];
   }
 }

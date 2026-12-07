@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { Shield, CloudRain, Map as MapIcon, PenTool, Home, User, Waves, Trees, Mountain, Ban, PhoneCall, LogOut } from 'lucide-react';
+import { Shield, CloudRain, Map as MapIcon, PenTool, Home, User, Waves, Trees, Mountain, Ban, LogOut } from 'lucide-react';
 import L from 'leaflet';
 import Login from './Login';
 import Inicio from './Inicio';
 import Mapa from './Mapa';
 import Relatar from './Relatar';
+import Perfil from './Perfil';
 import { buscarRelatosNuvem, salvarRelatoNuvem } from './supabase';
 
 delete L.Icon.Default.prototype._getIconUrl;
@@ -120,28 +121,7 @@ export default function App() {
         {aba === 'inicio' && <Inicio regiaoSelecionada={regiaoSelecionada} setRegiaoSelecionada={setRegiaoSelecionada} clima={clima} relatos={relatos} setAba={setAba} setRelatoAtivo={setRelatoAtivo} renderIcone={renderIcone} />}
         {aba === 'mapa' && <Mapa relatos={relatos} relatoAtivo={relatoAtivo} setRelatoAtivo={setRelatoAtivo} setAba={setAba} renderIcone={renderIcone} />}
         {aba === 'relatar' && <div className="flex-1 overflow-y-auto"><div className="max-w-2xl mx-auto"><Relatar regiaoSelecionada={regiaoSelecionada} aoVoltar={() => setAba('inicio')} aoEnviar={adicionarRelato} /></div></div>}
-
-        {aba === 'perfil' && (
-          <div className="flex-1 overflow-y-auto pb-24 p-4 md:p-8 max-w-2xl mx-auto w-full space-y-4">
-            <div className="bg-white p-5 rounded-2xl border border-slate-200 flex items-center justify-between">
-              <div>
-                <p className="text-xs text-slate-400 font-semibold">Conta conectada ({usuario.tipo})</p>
-                <h2 className="text-lg font-bold text-blue-950">{usuario.nome}</h2>
-                <p className="text-xs text-slate-500">{usuario.contato}</p>
-              </div>
-              <button onClick={sairDaConta} className="px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-bold text-red-600 hover:bg-red-50 flex items-center gap-1 cursor-pointer"><LogOut size={14} /> Sair</button>
-            </div>
-            <h3 className="text-base font-bold text-blue-950 pt-2">Emergência • Juiz de Fora</h3>
-            <div className="bg-white p-4 rounded-2xl border border-slate-200 flex items-center justify-between">
-              <div><p className="font-bold text-slate-900">Defesa Civil JF</p><p className="text-xs text-slate-500">Atendimento 24h</p></div>
-              <a href="tel:199" className="bg-red-600 text-white font-bold px-4 py-2 rounded-xl text-sm flex items-center gap-1"><PhoneCall size={15} /> 199</a>
-            </div>
-            <div className="bg-white p-4 rounded-2xl border border-slate-200 flex items-center justify-between">
-              <div><p className="font-bold text-slate-900">Corpo de Bombeiros</p><p className="text-xs text-slate-500">Resgates e emergências</p></div>
-              <a href="tel:193" className="bg-red-600 text-white font-bold px-4 py-2 rounded-xl text-sm flex items-center gap-1"><PhoneCall size={15} /> 193</a>
-            </div>
-          </div>
-        )}
+        {aba === 'perfil' && <Perfil usuario={usuario} sairDaConta={sairDaConta} />}
 
         <nav className="md:hidden bg-white border-t border-slate-200 flex justify-around py-2 absolute bottom-0 left-0 right-0 z-20">
           {menus.map((m) => (
