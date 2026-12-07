@@ -1,5 +1,5 @@
  import React, { useState } from 'react';
-import { Shield, Bell, ChevronDown, CloudRain, AlertTriangle, PenTool, Droplets, Clock, X, CheckCircle2, ShieldCheck, Calendar, ChevronRight } from 'lucide-react';
+import { Shield, ShieldAlert, Bell, ChevronDown, CloudRain, AlertTriangle, PenTool, Droplets, Clock, X, CheckCircle2, ShieldCheck, Calendar, ChevronRight } from 'lucide-react';
 
 export default function Inicio({ regiaoSelecionada, setRegiaoSelecionada, clima, relatos, setAba, setRelatoAtivo, renderIcone }) {
   const [abrirClima, setAbrirClima] = useState(false);
@@ -26,6 +26,43 @@ export default function Inicio({ regiaoSelecionada, setRegiaoSelecionada, clima,
   const todosAtivos = relatos.filter((r) => !r.status?.startsWith('Finalizado') && !r.status?.startsWith('Encerrado'));
   const ativos = filtrarPorData(todosAtivos);
   const encerrados = filtrarPorData(relatos.filter((r) => r.status?.startsWith('Finalizado') || r.status?.startsWith('Encerrado')));
+
+  const volumeNum = parseFloat(String(clima.volume || '0').replace(',', '.')) || 0;
+  const probNum = parseInt(String(clima.probChuva || '0').replace(/\D/g, ''), 10) || 0;
+
+  let defesaCivil = {
+    nivel: 'Estágio de Normalidade',
+    corCard: 'bg-emerald-50 border-emerald-200 text-emerald-950',
+    corBadge: 'bg-emerald-600 text-white',
+    corBotao: 'bg-emerald-600 hover:bg-emerald-700 text-white',
+    texto: 'Sem previsão de chuvas fortes. Áreas de encosta e margens do Rio Paraibuna em monitoramento de rotina.'
+  };
+
+  if (volumeNum >= 25 || (volumeNum >= 15 && probNum >= 85)) {
+    defesaCivil = {
+      nivel: 'Alerta Máximo • Risco Severo',
+      corCard: 'bg-red-50 border-red-300 text-red-950',
+      corBadge: 'bg-red-600 text-white',
+      corBotao: 'bg-red-600 hover:bg-red-700 text-white',
+      texto: 'Chuva intensa em JF. Evite Av. Brasil, Mergulhão e encostas (Santa Rita, Dom Bosco, Linhares). Emergência: 199.'
+    };
+  } else if (volumeNum >= 10 || probNum >= 75) {
+    defesaCivil = {
+      nivel: 'Estágio de Atenção • Chuva Forte',
+      corCard: 'bg-orange-50 border-orange-300 text-orange-950',
+      corBadge: 'bg-orange-600 text-white',
+      corBotao: 'bg-orange-600 hover:bg-orange-700 text-white',
+      texto: 'Alto índice pluviométrico previsto. Risco de alagamento pontual e enxurrada nas áreas críticas.'
+    };
+  } else if (volumeNum >= 2 || probNum >= 50) {
+    defesaCivil = {
+      nivel: 'Estágio de Observação',
+      corCard: 'bg-amber-50 border-amber-300 text-amber-950',
+      corBadge: 'bg-amber-500 text-slate-950',
+      corBotao: 'bg-amber-500 hover:bg-amber-600 text-slate-950',
+      texto: 'Pancadas de chuva previstas para Juiz de Fora. Acompanhe os pontos de atenção no mapa da cidade.'
+    };
+  }
 
   return (
     <div className="flex-1 overflow-y-auto pb-24 md:pb-8">
@@ -60,7 +97,24 @@ export default function Inicio({ regiaoSelecionada, setRegiaoSelecionada, clima,
           </div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div className={`border rounded-2xl p-4 md:p-5 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4 ${defesaCivil.corCard}`}>
+          <div className="flex items-start gap-3.5">
+            <div className={`p-2.5 rounded-xl shrink-0 ${defesaCivil.corBadge}`}>
+              <ShieldAlert size={24} />
+            </div>
+            <div>
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="text-[11px] font-extrabold uppercase tracking-wider opacity-75">Defesa Civil • Juiz de Fora (199)</span>
+                <span className={`text-xs font-bold px-2.5 py-0.5 rounded-full ${defesaCivil.corBadge}`}>{defesaCivil.nivel}</span>
+              </div>
+              <p className="text-xs md:text-sm font-medium mt-1.5 leading-relaxed">{defesaCivil.texto}</p>
+            </div>
+          </div>
+          <button onClick={() => setAba('mapa')} className={`px-4 py-2.5 rounded-xl font-bold text-xs md:text-sm shrink-0 cursor-pointer transition ${defesaCivil.corBotao}`}>
+            Ver zonas de risco no mapa
+          </button>
+        </div>
+       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           <div onClick={() => setAbrirClima(!abrirClima)} className="bg-gradient-to-r from-blue-600 to-blue-500 rounded-2xl p-5 text-white shadow-md flex items-center justify-between cursor-pointer hover:brightness-105 transition">
             <div className="flex items-center gap-4">
               <div className="bg-white/20 p-3.5 rounded-xl"><CloudRain size={34} /></div>
@@ -102,7 +156,8 @@ export default function Inicio({ regiaoSelecionada, setRegiaoSelecionada, clima,
             </div>
           )}
         </div>
-       {abrirClima && (
+
+        {abrirClima && (
           <div className="bg-white border border-blue-200 rounded-2xl p-5 shadow-sm space-y-4">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div>
