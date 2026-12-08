@@ -262,40 +262,44 @@ export default function Inicio({ usuario, regiaoSelecionada, setRegiaoSelecionad
             </div>
           )}
         </div>
-        <section className={`rounded-3xl p-5 border shadow-sm space-y-3 ${defesaCivil.corCard}`}>
+                <section className={`rounded-3xl p-5 border shadow-sm space-y-3 ${defesaCivil.corCard}`}>
           <div className="flex items-start justify-between gap-2">
             <span className={`inline-flex items-center gap-1.5 text-xs font-extrabold uppercase px-3 py-1 rounded-full ${defesaCivil.corBadge}`}>
               <ShieldAlert size={14} /> {defesaCivil.nivel}
             </span>
             <button type="button" onClick={() => setAbrirClima(!abrirClima)} className={`text-xs font-bold px-3 py-1.5 rounded-xl flex items-center gap-1 cursor-pointer ${defesaCivil.corBotao}`}>
-              <CloudRain size={14} /> {clima.temp || '--'} • {clima.probChuva || '0%'} <ChevronDown size={14} />
+              <CloudRain size={14} /> {climaEfetivo.temp || '--'} • {climaEfetivo.probChuva || '0%'} <ChevronDown size={14} />
             </button>
           </div>
           <p className="text-xs md:text-sm font-medium leading-relaxed">{defesaCivil.texto}</p>
 
-          {alertaInmet && (
+          {alertaMeteo && (
             <div className="bg-white/95 border border-black/15 rounded-2xl p-3 text-slate-900 space-y-1">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-[11px] font-extrabold uppercase tracking-wider bg-slate-900 text-white px-2.5 py-0.5 rounded-full">
-                  Aviso Oficial INMET • {alertaInmet.severidade || 'Ativo'}
+                  Monitoramento Tempo Real • {alertaMeteo.severidade}
                 </span>
-                {alertaInmet.fim && <span className="text-[11px] font-semibold text-slate-500">Até {alertaInmet.fim}</span>}
+                {climaEfetivo.atualizadoEm && <span className="text-[11px] font-semibold text-slate-500">Atualizado {climaEfetivo.atualizadoEm}</span>}
               </div>
-              <p className="text-xs font-extrabold text-slate-900">{alertaInmet.descricao || alertaInmet.evento || 'Alerta meteorológico vigente para Juiz de Fora'}</p>
-              {alertaInmet.riscos && <p className="text-[11px] text-slate-600 leading-snug">{Array.isArray(alertaInmet.riscos) ? alertaInmet.riscos[0] : alertaInmet.riscos}</p>}
+              <p className="text-xs font-extrabold text-slate-900">{alertaMeteo.descricao}</p>
+              {alertaMeteo.riscos && <p className="text-[11px] text-slate-600 leading-snug">{alertaMeteo.riscos}</p>}
             </div>
           )}
 
           {abrirClima && (
             <div className="bg-white/90 rounded-2xl p-3.5 text-slate-900 space-y-3 border border-black/10">
-              <div className="grid grid-cols-3 gap-2 text-center">
-                <div className="bg-slate-50 p-2 rounded-xl"><span className="block text-[11px] text-slate-500">Temperatura</span><strong className="text-sm font-extrabold">{clima.temp || '--'}</strong></div>
-                <div className="bg-slate-50 p-2 rounded-xl"><span className="block text-[11px] text-slate-500">Chuva</span><strong className="text-sm font-extrabold">{clima.probChuva || '0%'}</strong></div>
-                <div className="bg-slate-50 p-2 rounded-xl"><span className="block text-[11px] text-slate-500">Volume</span><strong className="text-sm font-extrabold">{clima.volume || '0 mm'}</strong></div>
+              <div className="flex items-center justify-between text-[11px] text-slate-500 font-semibold">
+                <span>Fonte: Open-Meteo • {regiaoSelecionada.replace('Juiz de Fora • ', '')}</span>
+                {climaEfetivo.atualizadoEm && <span>Às {climaEfetivo.atualizadoEm}</span>}
               </div>
-              {Array.isArray(clima.proximasHoras) && clima.proximasHoras.length > 0 && (
+              <div className="grid grid-cols-3 gap-2 text-center">
+                <div className="bg-slate-50 p-2 rounded-xl"><span className="block text-[11px] text-slate-500">Temperatura</span><strong className="text-sm font-extrabold">{climaEfetivo.temp || '--'}</strong></div>
+                <div className="bg-slate-50 p-2 rounded-xl"><span className="block text-[11px] text-slate-500">Chuva</span><strong className="text-sm font-extrabold">{climaEfetivo.probChuva || '0%'}</strong></div>
+                <div className="bg-slate-50 p-2 rounded-xl"><span className="block text-[11px] text-slate-500">Volume / Vento</span><strong className="text-sm font-extrabold">{climaEfetivo.volume || '0 mm'} {climaEfetivo.vento ? `• ${climaEfetivo.vento}` : ''}</strong></div>
+              </div>
+              {Array.isArray(climaEfetivo.proximasHoras) && climaEfetivo.proximasHoras.length > 0 && (
                 <div className="grid grid-cols-3 sm:grid-cols-6 gap-1.5">
-                  {clima.proximasHoras.map((h, idx) => (
+                  {climaEfetivo.proximasHoras.map((h, idx) => (
                     <div key={idx} className="bg-slate-50 rounded-xl p-2 text-center border border-slate-200/70">
                       <span className="block text-[11px] font-bold text-slate-500">{h.hora}</span>
                       <span className="block text-xs font-extrabold text-slate-900">{h.temp}°C</span>
@@ -307,6 +311,7 @@ export default function Inicio({ usuario, regiaoSelecionada, setRegiaoSelecionad
             </div>
           )}
         </section>
+
         <section className="space-y-3">
           <div className="flex items-center justify-between">
             <h2 className="text-lg font-extrabold text-slate-900">Ocorrências em Juiz de Fora</h2>
