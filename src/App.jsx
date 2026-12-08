@@ -34,42 +34,44 @@ export default function App() {
   const [relatos, setRelatos] = useState([]);
   const [relatoAtivo, setRelatoAtivo] = useState(null);
 
-  useEffect(() => {
-    fetch('https://open-meteo.com')
+    useEffect(() => {
+    const urlClima =
+      'https://open-meteo.com';
+
+    fetch(urlClima)
       .then((res) => res.json())
       .then((data) => {
-        if (data?.current && data?.hourly) {
-          const horaAtual = new Date().getHours();
+        if (data?.current && data?.hourly?.time) {
+          const agora = new Date();
+          const horaAtualStr = `${agora.getFullYear()}-${String(agora.getMonth() + 1).padStart(2, '0')}-${String(agora.getDate()).padStart(2, '0')}T${String(agora.getHours()).padStart(2, '0')}:00`;
+          let idxInicio = data.hourly.time.findIndex((t) => t >= horaAtualStr);
+          if (idxInicio < 0) idxInicio = agora.getHours();
+
           const proximas = [];
           for (let i = 0; i < 6; i++) {
-            const idx = (horaAtual + i) % 24;
-            proximas.push({
-              hora: `${String(idx).padStart(2, '0')}:00`,
-              temp: Math.round(data.hourly.temperature_2m[idx]),
-              prob: data.hourly.precipitation_probability[idx] ?? 0,
-            });
+            const idx = idxInicio + i;
+            if (data.hourly.time[idx]) {
+              proximas.push({
+                hora: data.hourly.time[idx].slice(11, 16),
+                temp: Math.round(data.hourly.temperature_2m[idx]),
+                prob: data.hourly.precipitation_probability?.[idx] ?? 0,
+              });
+            }
           }
+
           const probAgora = proximas[0]?.prob ?? 0;
+          const volAtual = Number(data.current.precipitation ?? 0).toFixed(1);
           setClima({
             titulo: probAgora >= 50 ? 'Alerta de chuva em JF' : 'Previsão de chuva • JF',
             temp: `${Math.round(data.current.temperature_2m)}°C`,
-            desc: `Chance de chuva agora: ${probAgora}% • Volume: ${data.current.precipitation} mm`,
+            desc: `Chance de chuva agora: ${probAgora}% • Volume: ${volAtual} mm`,
             probChuva: `${probAgora}%`,
-            volume: `${data.current.precipitation} mm`,
+            volume: `${volAtual} mm`,
             proximasHoras: proximas,
           });
         }
       })
-      .catch(() => {
-        setClima({
-          titulo: 'Previsão de chuva • JF',
-          temp: '24°C',
-          desc: 'Dados ao vivo disponíveis fora da rede restrita',
-          probChuva: '--%',
-          volume: '0.0 mm',
-          proximasHoras: [],
-        });
-      });
+      .catch(() => {});
 
     const carregar = async () => {
       const nuvem = await buscarRelatosNuvem();
