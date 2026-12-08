@@ -1,7 +1,7 @@
- import React, { useState } from 'react';
-import { MapContainer, TileLayer, Marker, Popup, Circle } from 'react-leaflet';
+ import React, { useState, useEffect } from 'react';
+import { MapContainer, TileLayer, Marker, Popup, Circle, useMap } from 'react-leaflet';
 import L from 'leaflet';
-import { CheckCircle2, Clock, AlertTriangle, MessageSquare, ShieldAlert } from 'lucide-react';
+import { CheckCircle2, Clock, AlertTriangle, MessageSquare, ShieldAlert, Crosshair, Trash2, ChevronLeft, X } from 'lucide-react';
 
 const ZONAS_RISCO_JF = [
   { id: 'zr1', nome: 'Mergulhão • Av. Rio Branco', tipo: 'Risco de Alagamento', coords: [-21.7605, -43.3495], raio: 320, orientacao: 'Evite passagem subterrânea durante chuva forte.' },
@@ -46,27 +46,59 @@ const criarIconeMapa = (tipo, finalizado) => {
   });
 };
 
-export default function Mapa({ relatos, relatoAtivo, setRelatoAtivo, setAba, renderIcone, alterarStatusRelato, clima }) {
+function ControladorMapa({ centro, zoom }) {
+  const map = useMap();
+  useEffect(() => {
+    if (centro) map.flyTo(centro, zoom || 15, { duration: 0.8 });
+  }, [centro, zoom, map]);
+  return null;
+}
+
+export default function Mapa({ usuario, relatos, relatoAtivo, setRelatoAtivo, setAba, renderIcone, alterarStatusRelato, excluirRelato, clima }) {
   const [filtro, setFiltro] = useState('todos');
   const [nivelSimulado, setNivelSimulado] = useState('auto');
+  const [minhaPosicao, setMinhaPosicao] = useState(null);
+  const [centroMapa, setCentroMapa] = useState(relatoAtivo?.coords || [-21.7642, -43.3503]);
+  const [zoomMapa, setZoomMapa] = useState(relatoAtivo ? 16 : 13);
 
+  useEffect(() => {
+    if (relatoAtivo?.coords) {
+      setCentroMapa(relatoAtivo.coords);
+      setZoomMapa(16);
+    }
+  }, [relatoAtivo]);
+
+  const centralizarNoUsuario = () => {
+    if (!navigator.geolocation) return alert('Geolocalização não disponível neste navegador.');
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const coords = [pos.coords.latitude, pos.coords.longitude];
+        setMinhaPosicao(coords);
+        setCentroMapa(coords);
+        setZoomMapa(16);
+      },
+      () => alert('Ative a permissão de localização do navegador para centralizar no mapa.'),
+      { enableHighAccuracy: true, timeout: 8000 }
+    );
+  };
   const volumeNum = parseFloat(String(clima?.volume || '0').replace(',', '.')) || 0;
   const probNum = parseInt(String(clima?.probChuva || '0').replace(/\D/g, ''), 10) || 0;
 
   let nivelAuto = 'normal';
-  if (volumeNum >= 25 || (volumeNum >= 15 && probNum >= 85)) nivelAuto = 'vermelho';
-  else if (volumeNum >= 10 || probNum >= 75) nivelAuto = 'laranja';
-  else if (volumeNum >= 2 || probNum >= 50) nivelAuto = 'amarelo';
+  if (volumeNum >= 15 || (volumeNum >= 10 && probNum >= 85)) nivelAuto = 'vermelho';
+  else if (volumeNum >= 5 || probNum >= 75) nivelAuto = 'laranja';
+  else if (volumeNum >= 1 || probNum >= 45) nivelAuto = 'amarelo';
 
   const nivelAtivo = nivelSimulado === 'auto' ? nivelAuto : nivelSimulado;
 
   const configRisco = {
-    normal: { ativo: false, cor: '#10b981', label: 'Normalidade', opacidade: 0 },
-    amarelo: { ativo: true, cor: '#eab308', label: 'Observação (Amarelo)', opacidade: 0.25 },
-    laranja: { ativo: true, cor: '#ea580c', label: 'Atenção (Laranja)', opacidade: 0.35 },
-    vermelho: { ativo: true, cor: '#dc2626', label: 'Alerta Máximo (Vermelho)', opacidade: 0.45 },
+    normal: { ativo: false, cor: '#10b981', opacidade: 0 },
+    amarelo: { ativo: true, cor: '#eab308', opacidade: 0.25 },
+    laranja: { ativo: true, cor: '#ea580c', opacidade: 0.35 },
+    vermelho: { ativo: true, cor: '#dc2626', opacidade: 0.45 },
   }[nivelAtivo];
-   const relatosFiltrados = relatos.filter((item) => {
+
+  const relatosFiltrados = (relatos || []).filter((item) => {
     if (filtro === 'zonas') return false;
     if (filtro === 'avisos') return item.tipo === 'Chuva' || item.tipo === 'Via interditada';
     if (filtro === 'relatos') return item.tipo === 'Alagamento' || item.tipo === 'Deslizamento' || item.tipo === 'Queda de árvore';
@@ -77,22 +109,32 @@ export default function Mapa({ relatos, relatoAtivo, setRelatoAtivo, setAba, ren
   const corCirculo = configRisco.ativo ? configRisco.cor : '#f59e0b';
   const opacidadeCirculo = configRisco.ativo ? configRisco.opacidade : 0.22;
 
-  const finalizado = relatoAtivo?.status?.startsWith('Finalizado') || relatoAtivo?.status?.startsWith('Encerrado');
+  const finalizado = relatoAtivo?.status?.startsWith('Finalizad') || relatoAtivo?.status?.startsWith('Normalizado') || relatoAtivo?.status?.startsWith('Encerrado');
+  const souAutorAtivo = Boolean(usuario?.contato && relatoAtivo?.autorContato === usuario.contato);
 
   const marcarFinalizado = () => {
     const agora = new Date();
     const horaFim = `${String(agora.getHours()).padStart(2, '0')}:${String(agora.getMinutes()).padStart(2, '0')}`;
-    if (alterarStatusRelato) {
-      alterarStatusRelato(relatoAtivo.id, `Finalizado às ${horaFim}`);
+    if (alterarStatusRelato && relatoAtivo) {
+      alterarStatusRelato(relatoAtivo.id, `Finalizada às ${horaFim}`);
     }
   };
+
+  const iconeUsuario = L.divIcon({
+    className: '',
+    html: `<div style="width:18px;height:18px;border-radius:9999px;background:#2563eb;border:3px solid #ffffff;box-shadow:0 0 0 6px rgba(37,99,235,0.25);"></div>`,
+    iconSize: L.point(18, 18),
+    iconAnchor: L.point(9, 9),
+  });
 
   return (
     <div className="flex-1 flex flex-col relative pb-16 md:pb-0">
       <header className="bg-white px-4 py-3 flex items-center justify-between border-b border-slate-200 z-10 gap-2">
-        <button onClick={() => setAba('inicio')} className="text-slate-700 font-bold text-xl cursor-pointer px-2">&lsaquo;</button>
-        <h2 className="font-bold text-slate-900 text-sm md:text-base">Mapa de Juiz de Fora</h2>
-        <div className="flex items-center gap-1.5 bg-slate-100 border border-slate-200 rounded-lg px-2 py-1">
+        <button type="button" onClick={() => setAba('inicio')} className="text-slate-700 hover:bg-slate-100 rounded-xl p-1.5 cursor-pointer flex items-center gap-1 text-xs font-bold">
+          <ChevronLeft size={18} /> Voltar
+        </button>
+        <h2 className="font-extrabold text-slate-900 text-sm md:text-base">Mapa da cidade</h2>
+        <div className="flex items-center gap-1.5 bg-slate-100 border border-slate-200 rounded-xl px-2.5 py-1.5">
           <ShieldAlert size={14} className="text-orange-600 shrink-0" />
           <select
             value={nivelSimulado}
@@ -109,126 +151,108 @@ export default function Mapa({ relatos, relatoAtivo, setRelatoAtivo, setAba, ren
 
       <div className="flex-1 relative">
         <div className="absolute top-3 left-1/2 -translate-x-1/2 z-[500] flex items-center gap-1 bg-white/95 backdrop-blur-sm p-1 rounded-full shadow-md border border-slate-200 max-w-[95vw] overflow-x-auto">
-          <button
-            onClick={() => setFiltro('todos')}
-            className={`px-3 py-1.5 rounded-full text-xs font-bold transition cursor-pointer whitespace-nowrap ${filtro === 'todos' ? 'bg-blue-950 text-white' : 'text-slate-600 hover:bg-slate-100'}`}
-          >
+          <button type="button" onClick={() => setFiltro('todos')} className={`px-3 py-1.5 rounded-full text-xs font-bold transition cursor-pointer whitespace-nowrap ${filtro === 'todos' ? 'bg-blue-950 text-white' : 'text-slate-600 hover:bg-slate-100'}`}>
             Todos
           </button>
-          <button
-            onClick={() => setFiltro('zonas')}
-            className={`px-3 py-1.5 rounded-full text-xs font-bold flex items-center gap-1 transition cursor-pointer whitespace-nowrap ${filtro === 'zonas' ? 'bg-red-600 text-white' : 'text-slate-600 hover:bg-slate-100'}`}
-          >
+          <button type="button" onClick={() => setFiltro('zonas')} className={`px-3 py-1.5 rounded-full text-xs font-bold flex items-center gap-1 transition cursor-pointer whitespace-nowrap ${filtro === 'zonas' ? 'bg-red-600 text-white' : 'text-slate-600 hover:bg-slate-100'}`}>
             <ShieldAlert size={13} className={filtro === 'zonas' ? 'text-white' : 'text-red-500'} /> Zonas de Risco
           </button>
-          <button
-            onClick={() => setFiltro('avisos')}
-            className={`px-3 py-1.5 rounded-full text-xs font-bold flex items-center gap-1 transition cursor-pointer whitespace-nowrap ${filtro === 'avisos' ? 'bg-blue-950 text-white' : 'text-slate-600 hover:bg-slate-100'}`}
-          >
+          <button type="button" onClick={() => setFiltro('avisos')} className={`px-3 py-1.5 rounded-full text-xs font-bold flex items-center gap-1 transition cursor-pointer whitespace-nowrap ${filtro === 'avisos' ? 'bg-blue-950 text-white' : 'text-slate-600 hover:bg-slate-100'}`}>
             <AlertTriangle size={13} className="text-amber-500" /> Avisos
           </button>
-          <button
-            onClick={() => setFiltro('relatos')}
-            className={`px-3 py-1.5 rounded-full text-xs font-bold flex items-center gap-1 transition cursor-pointer whitespace-nowrap ${filtro === 'relatos' ? 'bg-blue-950 text-white' : 'text-slate-600 hover:bg-slate-100'}`}
-          >
+          <button type="button" onClick={() => setFiltro('relatos')} className={`px-3 py-1.5 rounded-full text-xs font-bold flex items-center gap-1 transition cursor-pointer whitespace-nowrap ${filtro === 'relatos' ? 'bg-blue-950 text-white' : 'text-slate-600 hover:bg-slate-100'}`}>
             <MessageSquare size={13} className="text-blue-500" /> Relatos
           </button>
         </div>
 
-        <MapContainer center={relatoAtivo?.coords || L.latLng(-21.7642, -43.3503)} zoom={13} className="h-full w-full z-0">
-          <TileLayer attribution="OpenStreetMap" url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
+        <button
+          type="button"
+          onClick={centralizarNoUsuario}
+          title="Minha localização"
+          className="absolute bottom-6 right-4 z-[500] bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 shadow-lg rounded-2xl p-3 cursor-pointer"
+        >
+          <Crosshair size={20} className="text-blue-600" />
+        </button>
 
-          {mostrarZonas && ZONAS_RISCO_JF.map((zona) => (
+        <MapContainer center={centroMapa} zoom={zoomMapa} className="h-full w-full z-0">
+          <ControladorMapa centro={centroMapa} zoom={zoomMapa} />
+          <TileLayer
+            attribution="&copy; OpenStreetMap"
+            url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+          />
+
+          {minhaPosicao && (
+            <Marker position={minhaPosicao} icon={iconeUsuario}>
+              <Popup><strong>Você está aqui</strong></Popup>
+            </Marker>
+          )}
+
+          {mostrarZonas && ZONAS_RISCO_JF.map((z) => (
             <Circle
-              key={zona.id}
-              center={zona.coords}
-              radius={zona.raio}
-              pathOptions={{
-                color: corCirculo,
-                fillColor: corCirculo,
-                fillOpacity: opacidadeCirculo,
-                weight: 2,
-              }}
+              key={z.id}
+              center={z.coords}
+              radius={z.raio}
+              pathOptions={{ color: corCirculo, fillColor: corCirculo, fillOpacity: opacidadeCirculo, weight: 2 }}
             >
               <Popup>
-                <div className="text-xs space-y-1">
-                  <strong className="text-red-700 block">⚠️ {zona.nome}</strong>
-                  <span className="font-semibold block">{zona.tipo}</span>
-                  <p className="text-slate-600 m-0">{zona.orientacao}</p>
+                <div className="space-y-1 text-xs">
+                  <strong className="block text-slate-900">{z.nome}</strong>
+                  <span className="font-bold text-orange-700">{z.tipo}</span>
+                  <p className="text-slate-600 m-0">{z.orientacao}</p>
                 </div>
               </Popup>
             </Circle>
           ))}
 
           {relatosFiltrados.map((item) => {
-            const itemFinalizado = item.status?.startsWith('Finalizado') || item.status?.startsWith('Encerrado');
+            if (!Array.isArray(item.coords) || item.coords.length < 2) return null;
+            const itemFim = item.status?.startsWith('Finalizad') || item.status?.startsWith('Normalizado');
             return (
               <Marker
                 key={item.id}
                 position={item.coords}
-                icon={criarIconeMapa(item.tipo, itemFinalizado)}
+                icon={criarIconeMapa(item.tipo, itemFim)}
                 eventHandlers={{ click: () => setRelatoAtivo(item) }}
               >
                 <Popup>
-                  <strong>{item.titulo}</strong><br />
-                  {item.endereco}<br />
-                  <em>Início: {item.hora} • {item.status}</em>
+                  <div className="text-xs space-y-1">
+                    <span className="font-extrabold uppercase text-blue-700">{item.tipo}</span>
+                    <strong className="block text-slate-900">{item.endereco || item.titulo || item.local}</strong>
+                    <span className="block text-slate-500">{item.local} • {item.status}</span>
+                  </div>
                 </Popup>
               </Marker>
             );
           })}
         </MapContainer>
-      </div>
 
-      {relatoAtivo ? (
-        <div className="bg-white border-t border-slate-200 p-4 rounded-t-2xl shadow-lg z-10 max-w-2xl w-full mx-auto">
-          <div className="flex items-start gap-3">
-            <div className={`w-11 h-11 rounded-full flex items-center justify-center shrink-0 ${finalizado ? 'bg-emerald-50' : 'bg-red-50'}`}>
-              {renderIcone(relatoAtivo.tipo, 22)}
-            </div>
-            <div className="flex-1">
-              <div className="flex justify-between items-center">
-                <h3 className="font-bold text-slate-900 text-base">{relatoAtivo.local}</h3>
-                <span className="text-[11px] font-semibold text-slate-500">Início: {relatoAtivo.hora}</span>
+        {relatoAtivo && (
+          <div className="absolute bottom-4 left-4 right-4 md:left-auto md:right-16 md:w-96 z-[600] bg-white border border-slate-200 rounded-3xl p-4 shadow-xl space-y-3">
+            <div className="flex items-start justify-between gap-2">
+              <div className="flex items-start gap-2.5">
+                <div className="p-2.5 rounded-xl bg-blue-50 text-blue-700 shrink-0">
+                  {renderIcone ? renderIcone(relatoAtivo.tipo) : <AlertTriangle size={18} />}
+                </div>
+                <div>
+                  <span className={`text-[11px] font-extrabold uppercase ${finalizado ? 'text-emerald-600' : relatoAtivo.status === 'Em andamento' ? 'text-amber-600' : 'text-red-600'}`}>
+                    {relatoAtivo.tipo} • {relatoAtivo.status}
+                  </span>
+                  <h3 className="text-sm font-extrabold text-slate-900">{relatoAtivo.endereco || relatoAtivo.titulo || relatoAtivo.local}</h3>
+                  <p className="text-xs text-slate-600">{relatoAtivo.local} {relatoAtivo.hora ? `• ${relatoAtivo.hora}` : ''}</p>
+                </div>
               </div>
-              <p className="text-xs font-semibold text-slate-700">{relatoAtivo.titulo}</p>
-              <p className="text-xs text-slate-500">{relatoAtivo.endereco}</p>
-              <span className={`mt-1.5 inline-block border text-[11px] font-semibold px-2.5 py-0.5 rounded ${
-                finalizado
-                  ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
-                  : relatoAtivo.status === 'Em andamento'
-                  ? 'bg-blue-50 border-blue-200 text-blue-800'
-                  : 'bg-amber-50 border-amber-200 text-amber-800'
-              }`}>
-                {relatoAtivo.status}
-              </span>
+              <button type="button" onClick={() => setRelatoAtivo(null)} className="text-slate-400 hover:text-slate-700 p-1 cursor-pointer">
+                <X size={18} />
+              </button>
             </div>
-          </div>
 
-          {!finalizado && (
-            <div className="grid grid-cols-2 gap-2.5 mt-3.5">
-              <button
-                onClick={() => alterarStatusRelato && alterarStatusRelato(relatoAtivo.id, 'Em andamento')}
-                className="bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs py-2.5 rounded-xl flex items-center justify-center gap-1.5 shadow-sm cursor-pointer"
-              >
-                <Clock size={15} /> Andamento
-              </button>
-              <button
-                onClick={marcarFinalizado}
-                className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs py-2.5 rounded-xl flex items-center justify-center gap-1.5 shadow-sm cursor-pointer"
-              >
-                <CheckCircle2 size={15} /> Finalizado
-              </button>
-            </div>
-          )}
-        </div>
-      ) : (
-        <div className="bg-white border-t border-slate-200 p-4 text-center text-xs text-slate-500 z-10">
-          {configRisco.ativo
-            ? `Defesa Civil em ${configRisco.label}: toque nas áreas destacadas no mapa para ver orientações.`
-            : 'Nenhuma ocorrência selecionada. Use "Zonas de Risco" ou simule um alerta no topo para visualizar as áreas monitoradas.'}
-        </div>
-      )}
-    </div>
-  );
-}
+            {relatoAtivo.descricao && <p className="text-xs text-slate-600 leading-relaxed">{relatoAtivo.descricao}</p>}
+
+            {souAutorAtivo && (
+              <div className="pt-2 border-t border-slate-100 flex flex-wrap items-center gap-2">
+                {alterarStatusRelato && !finalizado && relatoAtivo.status !== 'Em andamento' && (
+                  <button type="button" onClick={() => alterarStatusRelato(relatoAtivo.id, 'Em andamento')} className="text-xs font-bold px-3 py-1.5 rounded-xl bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 inline-flex items-center gap-1 cursor-pointer">
+                    <Clock size={13} /> Em andamento
+                  </button>
+                )}
+                {alterarStatusRelato && !finalizado && (
