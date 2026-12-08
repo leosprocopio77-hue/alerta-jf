@@ -175,4 +175,9 @@ export default function Login({ aoEntrar }) {
         </div>
       </div>
 
-      <footer className="relative z-10 text-center text-[11px] text-blue-200/70 py-3 px-4">
+            <footer className="relative z-10 text-center text-[11px] text-blue-200/70 py-3 px-4">
+        Juiz de Fora é a nossa casa • Plataforma colaborativa • Não substitui os alertas oficiais da Defesa Civil (199)
+      </footer>
+    </div>
+  );
+}
