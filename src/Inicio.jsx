@@ -491,6 +491,7 @@ export default function Inicio({ regiaoSelecionada, setRegiaoSelecionada, clima,
             </div>
           )}
         </div>
-
-        {encerrados.length > 0 && (
-          <div>
+    </div>
+  );
+}
+        
