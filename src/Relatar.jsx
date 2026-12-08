@@ -26,15 +26,50 @@ export default function Relatar({ regiaoSelecionada, aoVoltar, aoEnviar }) {
     { nome: 'Via interditada', icone: <Ban size={28} className="text-red-600" /> },
   ];
 
-  const buscarCoordenadasRuaJF = async (textoRua) => {
+       const buscarCoordenadasRuaJF = async (textoRua) => {
+    const limpo = textoRua.trim();
+    if (!limpo) return null;
+
+    // 1) Tenta Nominatim OpenStreetMap restrito a Juiz de Fora (viewbox JF)
     try {
-      const query = encodeURIComponent(`${textoRua}, Juiz de Fora, MG, Brasil`);
-      const resp = await fetch(`https://openstreetmap.org{query}`);
-      const dados = await resp.json();
-      if (Array.isArray(dados) && dados[0]?.lat && dados[0]?.lon) {
-        return [parseFloat(dados[0].lat), parseFloat(dados[0].lon)];
+      const q1 = encodeURIComponent(`${limpo}, Juiz de Fora, Minas Gerais, Brasil`);
+      const url1 = `https://openstreetmap.org{q1}`;
+      const resp1 = await fetch(url1, { headers: { 'Accept-Language': 'pt-BR' } });
+      if (resp1.ok) {
+        const dados1 = await resp1.json();
+        if (Array.isArray(dados1) && dados1[0]?.lat && dados1[0]?.lon) {
+          const addr = dados1[0].address || {};
+          const bairroAchado = addr.suburb || addr.neighbourhood || addr.quarter || addr.city_district || '';
+          return {
+            coords: [parseFloat(dados1[0].lat), parseFloat(dados1[0].lon)],
+            bairro: bairroAchado,
+          };
+        }
       }
     } catch {}
+
+    // 2) Fallback: Photon Komoot (OpenStreetMap rápido com viés nas coordenadas de JF)
+    try {
+      const q2 = encodeURIComponent(`${limpo} Juiz de Fora`);
+      const url2 = `https://komoot.io{q2}&lat=-21.7642&lon=-43.3503&limit=3&lang=pt`;
+      const resp2 = await fetch(url2);
+      if (resp2.ok) {
+        const dados2 = await resp2.json();
+        const feat = dados2?.features?.find((f) => {
+          const [lon, lat] = f.geometry?.coordinates || [];
+          return lat >= -22.0 && lat <= -21.55 && lon >= -43.65 && lon <= -43.15;
+        });
+        if (feat) {
+          const [lon, lat] = feat.geometry.coordinates;
+          const props = feat.properties || {};
+          return {
+            coords: [lat, lon],
+            bairro: props.district || props.suburb || props.locality || '',
+          };
+        }
+      }
+    } catch {}
+
     return null;
   };
 
@@ -51,7 +86,9 @@ export default function Relatar({ regiaoSelecionada, aoVoltar, aoEnviar }) {
         const lon = pos.coords.longitude;
         setCoords([lat, lon]);
         try {
-          const resp = await fetch(`https://openstreetmap.org{lat}&lon=${lon}`);
+          const resp = await fetch(`https://openstreetmap.org{lat}&lon=${lon}`, {
+            headers: { 'Accept-Language': 'pt-BR' },
+          });
           const info = await resp.json();
           const rua = info?.address?.road || info?.address?.pedestrian || '';
           const bairro = info?.address?.suburb || info?.address?.neighbourhood || '';
@@ -75,21 +112,25 @@ export default function Relatar({ regiaoSelecionada, aoVoltar, aoEnviar }) {
 
     setBuscandoLocal(true);
     let coordsFinais = coords;
+    let bairroFinal = (regiaoSelecionada || 'Juiz de Fora • Toda a Cidade').replace('Juiz de Fora • ', '');
+
     if (!gpsStatus.includes('capturada')) {
-      const achadas = await buscarCoordenadasRuaJF(endereco.trim());
-      if (achadas) coordsFinais = achadas;
+      const resultado = await buscarCoordenadasRuaJF(endereco.trim());
+      if (resultado?.coords) {
+        coordsFinais = resultado.coords;
+        if (resultado.bairro) bairroFinal = resultado.bairro;
+      }
     }
     setBuscandoLocal(false);
 
     const agora = new Date();
     const horaInicio = `${String(agora.getHours()).padStart(2, '0')}:${String(agora.getMinutes()).padStart(2, '0')}`;
-    const bairro = (regiaoSelecionada || 'Juiz de Fora • Toda a Cidade').replace('Juiz de Fora • ', '');
 
     aoEnviar({
       id: Date.now(),
       tipo,
       titulo: `Relato de ${tipo.toLowerCase()}`,
-      local: bairro,
+      local: bairroFinal,
       endereco: endereco.trim(),
       descricao: descricao.trim(),
       hora: horaInicio,
