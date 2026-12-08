@@ -1,7 +1,18 @@
-import React, { useState } from 'react';
-import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
+ import React, { useState } from 'react';
+import { MapContainer, TileLayer, Marker, Popup, Circle } from 'react-leaflet';
 import L from 'leaflet';
-import { CheckCircle2, Clock, AlertTriangle, MessageSquare } from 'lucide-react';
+import { CheckCircle2, Clock, AlertTriangle, MessageSquare, ShieldAlert } from 'lucide-react';
+
+const ZONAS_RISCO_JF = [
+  { id: 'zr1', nome: 'Mergulhão • Av. Rio Branco', tipo: 'Risco de Alagamento', coords: [-21.7605, -43.3495], raio: 320, orientacao: 'Evite passagem subterrânea durante chuva forte.' },
+  { id: 'zr2', nome: 'Av. Brasil • Margens do Paraibuna', tipo: 'Risco de Transbordamento', coords: [-21.7568, -43.3435], raio: 480, orientacao: 'Atenção ao nível do Rio Paraibuna e retenções.' },
+  { id: 'zr3', nome: 'Mariano Procópio • Av. Brasil', tipo: 'Ponto Crítico de Alagamento', coords: [-21.7475, -43.3578], raio: 380, orientacao: 'Acúmulo rápido de água próximo ao museu e pontes.' },
+  { id: 'zr4', nome: 'Industrial / Benfica • Av. JK', tipo: 'Alagamento e Enxurrada', coords: [-21.6885, -43.4352], raio: 520, orientacao: 'Trechos sujeitos a lâmina d’água elevada.' },
+  { id: 'zr5', nome: 'Bairro Santa Rita • Encosta', tipo: 'Risco Geológico / Deslizamento', coords: [-21.7652, -43.3318], raio: 420, orientacao: 'Observe trincas em muros ou inclinação de postes. Acione 199.' },
+  { id: 'zr6', nome: 'Dom Bosco / Encosta Imperador', tipo: 'Risco de Deslizamento', coords: [-21.7712, -43.3615], raio: 400, orientacao: 'Solo encharcado em área de encosta. Redobre atenção.' },
+  { id: 'zr7', nome: 'Bairro Linhares • Área de Encosta', tipo: 'Risco Geológico / Deslizamento', coords: [-21.7515, -43.3212], raio: 430, orientacao: 'Atenção a barulho de terra ou água barrenta descendo.' },
+  { id: 'zr8', nome: 'Vila Ideal / Olavo Costa', tipo: 'Risco de Deslizamento e Enxurrada', coords: [-21.7815, -43.3410], raio: 410, orientacao: 'Área monitorada pela Defesa Civil em chuvas intensas.' },
+];
 
 const criarIconeMapa = (tipo, finalizado) => {
   if (finalizado) {
@@ -35,14 +46,36 @@ const criarIconeMapa = (tipo, finalizado) => {
   });
 };
 
-export default function Mapa({ relatos, relatoAtivo, setRelatoAtivo, setAba, renderIcone, alterarStatusRelato }) {
+export default function Mapa({ relatos, relatoAtivo, setRelatoAtivo, setAba, renderIcone, alterarStatusRelato, clima }) {
   const [filtro, setFiltro] = useState('todos');
+  const [nivelSimulado, setNivelSimulado] = useState('auto');
 
-  const relatosFiltrados = relatos.filter((item) => {
+  const volumeNum = parseFloat(String(clima?.volume || '0').replace(',', '.')) || 0;
+  const probNum = parseInt(String(clima?.probChuva || '0').replace(/\D/g, ''), 10) || 0;
+
+  let nivelAuto = 'normal';
+  if (volumeNum >= 25 || (volumeNum >= 15 && probNum >= 85)) nivelAuto = 'vermelho';
+  else if (volumeNum >= 10 || probNum >= 75) nivelAuto = 'laranja';
+  else if (volumeNum >= 2 || probNum >= 50) nivelAuto = 'amarelo';
+
+  const nivelAtivo = nivelSimulado === 'auto' ? nivelAuto : nivelSimulado;
+
+  const configRisco = {
+    normal: { ativo: false, cor: '#10b981', label: 'Normalidade', opacidade: 0 },
+    amarelo: { ativo: true, cor: '#eab308', label: 'Observação (Amarelo)', opacidade: 0.25 },
+    laranja: { ativo: true, cor: '#ea580c', label: 'Atenção (Laranja)', opacidade: 0.35 },
+    vermelho: { ativo: true, cor: '#dc2626', label: 'Alerta Máximo (Vermelho)', opacidade: 0.45 },
+  }[nivelAtivo];
+   const relatosFiltrados = relatos.filter((item) => {
+    if (filtro === 'zonas') return false;
     if (filtro === 'avisos') return item.tipo === 'Chuva' || item.tipo === 'Via interditada';
     if (filtro === 'relatos') return item.tipo === 'Alagamento' || item.tipo === 'Deslizamento' || item.tipo === 'Queda de árvore';
     return true;
   });
+
+  const mostrarZonas = filtro === 'zonas' || configRisco.ativo;
+  const corCirculo = configRisco.ativo ? configRisco.cor : '#f59e0b';
+  const opacidadeCirculo = configRisco.ativo ? configRisco.opacidade : 0.22;
 
   const finalizado = relatoAtivo?.status?.startsWith('Finalizado') || relatoAtivo?.status?.startsWith('Encerrado');
 
@@ -56,31 +89,47 @@ export default function Mapa({ relatos, relatoAtivo, setRelatoAtivo, setAba, ren
 
   return (
     <div className="flex-1 flex flex-col relative pb-16 md:pb-0">
-      <header className="bg-white px-4 py-3 flex items-center justify-between border-b border-slate-200 z-10">
+      <header className="bg-white px-4 py-3 flex items-center justify-between border-b border-slate-200 z-10 gap-2">
         <button onClick={() => setAba('inicio')} className="text-slate-700 font-bold text-xl cursor-pointer px-2">&lsaquo;</button>
-        <h2 className="font-bold text-slate-900 text-base">Mapa da cidade</h2>
-        <span className="text-xs font-bold text-blue-600 bg-blue-50 px-2.5 py-1 rounded-full">
-          {relatos.filter((r) => !r.status?.startsWith('Finalizado') && !r.status?.startsWith('Encerrado')).length} ativos
-        </span>
+        <h2 className="font-bold text-slate-900 text-sm md:text-base">Mapa de Juiz de Fora</h2>
+        <div className="flex items-center gap-1.5 bg-slate-100 border border-slate-200 rounded-lg px-2 py-1">
+          <ShieldAlert size={14} className="text-orange-600 shrink-0" />
+          <select
+            value={nivelSimulado}
+            onChange={(e) => setNivelSimulado(e.target.value)}
+            className="bg-transparent text-[11px] font-bold text-slate-800 focus:outline-none cursor-pointer"
+          >
+            <option value="auto">Defesa Civil: Clima Real</option>
+            <option value="amarelo">Simular: Observação</option>
+            <option value="laranja">Simular: Atenção</option>
+            <option value="vermelho">Simular: Alerta Máximo</option>
+          </select>
+        </div>
       </header>
 
       <div className="flex-1 relative">
-        <div className="absolute top-3 left-1/2 -translate-x-1/2 z-[500] flex items-center gap-2 bg-white/95 backdrop-blur-sm p-1.5 rounded-full shadow-md border border-slate-200">
+        <div className="absolute top-3 left-1/2 -translate-x-1/2 z-[500] flex items-center gap-1 bg-white/95 backdrop-blur-sm p-1 rounded-full shadow-md border border-slate-200 max-w-[95vw] overflow-x-auto">
           <button
             onClick={() => setFiltro('todos')}
-            className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition cursor-pointer ${filtro === 'todos' ? 'bg-blue-950 text-white' : 'text-slate-600 hover:bg-slate-100'}`}
+            className={`px-3 py-1.5 rounded-full text-xs font-bold transition cursor-pointer whitespace-nowrap ${filtro === 'todos' ? 'bg-blue-950 text-white' : 'text-slate-600 hover:bg-slate-100'}`}
           >
             Todos
           </button>
           <button
+            onClick={() => setFiltro('zonas')}
+            className={`px-3 py-1.5 rounded-full text-xs font-bold flex items-center gap-1 transition cursor-pointer whitespace-nowrap ${filtro === 'zonas' ? 'bg-red-600 text-white' : 'text-slate-600 hover:bg-slate-100'}`}
+          >
+            <ShieldAlert size={13} className={filtro === 'zonas' ? 'text-white' : 'text-red-500'} /> Zonas de Risco
+          </button>
+          <button
             onClick={() => setFiltro('avisos')}
-            className={`px-3.5 py-1.5 rounded-full text-xs font-bold flex items-center gap-1.5 transition cursor-pointer ${filtro === 'avisos' ? 'bg-blue-950 text-white' : 'text-slate-600 hover:bg-slate-100'}`}
+            className={`px-3 py-1.5 rounded-full text-xs font-bold flex items-center gap-1 transition cursor-pointer whitespace-nowrap ${filtro === 'avisos' ? 'bg-blue-950 text-white' : 'text-slate-600 hover:bg-slate-100'}`}
           >
             <AlertTriangle size={13} className="text-amber-500" /> Avisos
           </button>
           <button
             onClick={() => setFiltro('relatos')}
-            className={`px-3.5 py-1.5 rounded-full text-xs font-bold flex items-center gap-1.5 transition cursor-pointer ${filtro === 'relatos' ? 'bg-blue-950 text-white' : 'text-slate-600 hover:bg-slate-100'}`}
+            className={`px-3 py-1.5 rounded-full text-xs font-bold flex items-center gap-1 transition cursor-pointer whitespace-nowrap ${filtro === 'relatos' ? 'bg-blue-950 text-white' : 'text-slate-600 hover:bg-slate-100'}`}
           >
             <MessageSquare size={13} className="text-blue-500" /> Relatos
           </button>
@@ -88,6 +137,29 @@ export default function Mapa({ relatos, relatoAtivo, setRelatoAtivo, setAba, ren
 
         <MapContainer center={relatoAtivo?.coords || L.latLng(-21.7642, -43.3503)} zoom={13} className="h-full w-full z-0">
           <TileLayer attribution="OpenStreetMap" url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
+
+          {mostrarZonas && ZONAS_RISCO_JF.map((zona) => (
+            <Circle
+              key={zona.id}
+              center={zona.coords}
+              radius={zona.raio}
+              pathOptions={{
+                color: corCirculo,
+                fillColor: corCirculo,
+                fillOpacity: opacidadeCirculo,
+                weight: 2,
+              }}
+            >
+              <Popup>
+                <div className="text-xs space-y-1">
+                  <strong className="text-red-700 block">⚠️ {zona.nome}</strong>
+                  <span className="font-semibold block">{zona.tipo}</span>
+                  <p className="text-slate-600 m-0">{zona.orientacao}</p>
+                </div>
+              </Popup>
+            </Circle>
+          ))}
+
           {relatosFiltrados.map((item) => {
             const itemFinalizado = item.status?.startsWith('Finalizado') || item.status?.startsWith('Encerrado');
             return (
@@ -152,7 +224,9 @@ export default function Mapa({ relatos, relatoAtivo, setRelatoAtivo, setAba, ren
         </div>
       ) : (
         <div className="bg-white border-t border-slate-200 p-4 text-center text-xs text-slate-500 z-10">
-          Nenhuma ocorrência registrada no mapa no momento.
+          {configRisco.ativo
+            ? `Defesa Civil em ${configRisco.label}: toque nas áreas destacadas no mapa para ver orientações.`
+            : 'Nenhuma ocorrência selecionada. Use "Zonas de Risco" ou simule um alerta no topo para visualizar as áreas monitoradas.'}
         </div>
       )}
     </div>
