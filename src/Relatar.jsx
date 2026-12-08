@@ -26,55 +26,81 @@ export default function Relatar({ regiaoSelecionada, aoVoltar, aoEnviar }) {
     { nome: 'Via interditada', icone: <Ban size={28} className="text-red-600" /> },
   ];
 
-       const buscarCoordenadasRuaJF = async (textoRua) => {
+        const [localConfirmado, setLocalConfirmado] = useState('');
+
+  const buscarCoordenadasRuaJF = async (textoRua) => {
     const limpo = textoRua.trim();
     if (!limpo) return null;
 
-    // 1) Tenta Nominatim OpenStreetMap restrito a Juiz de Fora (viewbox JF)
-    try {
-      const q1 = encodeURIComponent(`${limpo}, Juiz de Fora, Minas Gerais, Brasil`);
-      const url1 = `https://openstreetmap.org{q1}`;
-      const resp1 = await fetch(url1, { headers: { 'Accept-Language': 'pt-BR' } });
-      if (resp1.ok) {
-        const dados1 = await resp1.json();
-        if (Array.isArray(dados1) && dados1[0]?.lat && dados1[0]?.lon) {
-          const addr = dados1[0].address || {};
-          const bairroAchado = addr.suburb || addr.neighbourhood || addr.quarter || addr.city_district || '';
-          return {
-            coords: [parseFloat(dados1[0].lat), parseFloat(dados1[0].lon)],
-            bairro: bairroAchado,
-          };
-        }
-      }
-    } catch {}
+    const semNumero = limpo.replace(/,?\s*\d+.*$/, '').trim();
+    const tentativas = limpo === semNumero ? [limpo] : [limpo, semNumero];
 
-    // 2) Fallback: Photon Komoot (OpenStreetMap rápido com viés nas coordenadas de JF)
-    try {
-      const q2 = encodeURIComponent(`${limpo} Juiz de Fora`);
-      const url2 = `https://komoot.io{q2}&lat=-21.7642&lon=-43.3503&limit=3&lang=pt`;
-      const resp2 = await fetch(url2);
-      if (resp2.ok) {
-        const dados2 = await resp2.json();
-        const feat = dados2?.features?.find((f) => {
-          const [lon, lat] = f.geometry?.coordinates || [];
-          return lat >= -22.0 && lat <= -21.55 && lon >= -43.65 && lon <= -43.15;
-        });
-        if (feat) {
-          const [lon, lat] = feat.geometry.coordinates;
-          const props = feat.properties || {};
-          return {
-            coords: [lat, lon],
-            bairro: props.district || props.suburb || props.locality || '',
-          };
+    for (const termo of tentativas) {
+      // 1) Photon Komoot (rápido, sem bloqueio CORS, priorizando coordenadas de Juiz de Fora)
+      try {
+        const qPhoton = encodeURIComponent(`${termo}, Juiz de Fora, MG`);
+        const respP = await fetch(`https://komoot.io{qPhoton}&lat=-21.7642&lon=-43.3503&limit=5`);
+        if (respP.ok) {
+          const dadosP = await respP.json();
+          const feat = dadosP?.features?.find((f) => {
+            const [lon, lat] = f.geometry?.coordinates || [];
+            const cidade = String(f.properties?.city || f.properties?.county || '').toLowerCase();
+            return (
+              lat >= -22.05 && lat <= -21.50 &&
+              lon >= -43.65 && lon <= -43.10 &&
+              (!cidade || cidade.includes('juiz de fora'))
+            );
+          });
+          if (feat) {
+            const [lon, lat] = feat.geometry.coordinates;
+            const props = feat.properties || {};
+            const bairro = props.district || props.suburb || props.locality || '';
+            const ruaOficial = props.name || termo;
+            return { coords: [lat, lon], bairro, resumo: [ruaOficial, bairro].filter(Boolean).join(' • ') };
+          }
         }
-      }
-    } catch {}
+      } catch {}
+
+      // 2) Nominatim OpenStreetMap com viewbox corrigido (minLon, minLat, maxLon, maxLat)
+      try {
+        const qNom = encodeURIComponent(`${termo}, Juiz de Fora, Minas Gerais, Brasil`);
+        const urlNom = `https://openstreetmap.org{qNom}`;
+        const respN = await fetch(urlNom);
+        if (respN.ok) {
+          const dadosN = await respN.json();
+          if (Array.isArray(dadosN) && dadosN[0]?.lat && dadosN[0]?.lon) {
+            const addr = dadosN[0].address || {};
+            const bairro = addr.suburb || addr.neighbourhood || addr.quarter || addr.city_district || '';
+            const ruaOficial = addr.road || termo;
+            return {
+              coords: [parseFloat(dadosN[0].lat), parseFloat(dadosN[0].lon)],
+              bairro,
+              resumo: [ruaOficial, bairro].filter(Boolean).join(' • '),
+            };
+          }
+        }
+      } catch {}
+    }
 
     return null;
   };
 
+  const verificarEnderecoDigitado = async () => {
+    if (!endereco.trim() || gpsStatus.includes('capturada')) return;
+    setBuscandoLocal(true);
+    const res = await buscarCoordenadasRuaJF(endereco.trim());
+    setBuscandoLocal(false);
+    if (res?.coords) {
+      setCoords(res.coords);
+      setLocalConfirmado(res.resumo || endereco.trim());
+    } else {
+      setLocalConfirmado('Rua não localizada automaticamente — toque em GPS ou informe o bairro (ex.: Rua Goiás, São Bernardo)');
+    }
+  };
+
   const usarLocalizacao = () => {
     setGpsStatus('Capturando GPS de alta precisão...');
+    setLocalConfirmado('');
     if (!navigator.geolocation) {
       setGpsStatus('GPS indisponível neste aparelho.');
       return;
@@ -86,9 +112,7 @@ export default function Relatar({ regiaoSelecionada, aoVoltar, aoEnviar }) {
         const lon = pos.coords.longitude;
         setCoords([lat, lon]);
         try {
-          const resp = await fetch(`https://openstreetmap.org{lat}&lon=${lon}`, {
-            headers: { 'Accept-Language': 'pt-BR' },
-          });
+          const resp = await fetch(`https://openstreetmap.org{lat}&lon=${lon}`);
           const info = await resp.json();
           const rua = info?.address?.road || info?.address?.pedestrian || '';
           const bairro = info?.address?.suburb || info?.address?.neighbourhood || '';
@@ -176,15 +200,18 @@ export default function Relatar({ regiaoSelecionada, aoVoltar, aoEnviar }) {
           <label className="block text-sm font-bold text-blue-950">Local da ocorrência</label>
           <div className="relative">
             <MapPin size={18} className="absolute left-3.5 top-3.5 text-slate-400" />
-            <input
+                        <input
               type="text"
               required
-              placeholder="Endereço, bairro ou ponto de referência"
+              placeholder="Ex.: Rua Goiás 233, São Bernardo"
               value={endereco}
-              onChange={(e) => { setEndereco(e.target.value); if (gpsStatus) setGpsStatus(''); }}
+              onBlur={verificarEnderecoDigitado}
+              onChange={(e) => { setEndereco(e.target.value); if (gpsStatus) setGpsStatus(''); if (localConfirmado) setLocalConfirmado(''); }}
               className="w-full pl-10 pr-3.5 py-3 rounded-xl border border-slate-300 bg-white text-sm text-slate-800 focus:border-blue-600 focus:outline-none"
             />
           </div>
+          {localConfirmado && <p className="text-xs text-emerald-700 font-semibold px-1">📍 {localConfirmado}</p>}
+
 
           <button
             type="button"
