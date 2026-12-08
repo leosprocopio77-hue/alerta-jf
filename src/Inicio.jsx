@@ -306,5 +306,6 @@ export default function Inicio({ regiaoSelecionada, setRegiaoSelecionada, clima,
         )}
       </div>
     </div>
+           </div>
   );
 }
