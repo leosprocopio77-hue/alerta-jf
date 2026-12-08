@@ -266,6 +266,12 @@ export default function Inicio({ regiaoSelecionada, setRegiaoSelecionada, clima,
               <CheckCircle2 size={17} className="text-emerald-600" /> Normalizadas recentemente ({encerrados.length})
             </h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+               {encerrados.length > 0 && (
+          <div>
+            <h3 className="font-bold text-slate-600 text-sm md:text-base mb-2.5 flex items-center gap-2">
+              <CheckCircle2 size={17} className="text-emerald-600" /> Normalizadas recentemente ({encerrados.length})
+            </h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               {encerrados.map((item) => (
                 <div
                   key={item.id}
@@ -301,7 +307,6 @@ export default function Inicio({ regiaoSelecionada, setRegiaoSelecionada, clima,
           </div>
         )}
       </div>
-    </div>
     </div>
   );
 }
