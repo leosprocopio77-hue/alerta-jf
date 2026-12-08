@@ -63,35 +63,61 @@ export default function Relatar({ regiaoSelecionada, aoVoltar, aoEnviar }) {
     { nome: 'Via interditada', icone: <Ban size={28} className="text-red-600" /> },
   ];
 
-  const buscarSugestoesRuasJF = async (texto) => {
+    const buscarSugestoesRuasJF = async (texto) => {
     const limpo = texto.trim();
     if (limpo.length < 3) {
       setSugestoes([]);
       return [];
     }
-    const semNumero = limpo.replace(/,?\s*\d+.*$/, '').trim();
+
+    const apenasViaComNumero = limpo.split(/[,-]/)[0].trim();
+    const apenasViaSemNumero = apenasViaComNumero.replace(/\s+\d+.*$/, '').trim();
+    const consultas = Array.from(new Set([apenasViaComNumero, apenasViaSemNumero].filter((t) => t.length >= 3)));
     const resultados = [];
 
-    try {
-      const q = encodeURIComponent(`${semNumero}, Juiz de Fora, MG`);
-      const resp = await fetch(`https://komoot.io{q}&lat=-21.7642&lon=-43.3503&limit=6`);
-      if (resp.ok) {
-        const data = await resp.json();
-        (data?.features || []).forEach((f) => {
-          const [lon, lat] = f.geometry?.coordinates || [];
-          const props = f.properties || {};
-          const cidade = String(props.city || props.county || '').toLowerCase();
-          if (lat >= -22.05 && lat <= -21.50 && lon >= -43.65 && lon <= -43.10 && (!cidade || cidade.includes('juiz de fora'))) {
-            const rua = props.name || semNumero;
-            const bairro = props.district || props.suburb || props.locality || '';
-            const label = [rua, bairro].filter(Boolean).join(' - ');
-            if (!resultados.some((r) => r.label === label)) {
-              resultados.push({ label, rua, bairro, coords: [lat, lon] });
+    for (const termo of consultas) {
+      try {
+        const q = encodeURIComponent(`${termo}, Juiz de Fora, MG`);
+        const resp = await fetch(`https://komoot.io{q}&lat=-21.7642&lon=-43.3503&limit=6`);
+        if (resp.ok) {
+          const data = await resp.json();
+          (data?.features || []).forEach((f) => {
+            const [lon, lat] = f.geometry?.coordinates || [];
+            const props = f.properties || {};
+            const cidade = String(props.city || props.county || '').toLowerCase();
+            if (lat >= -22.05 && lat <= -21.50 && lon >= -43.65 && lon <= -43.10 && (!cidade || cidade.includes('juiz de fora'))) {
+              const rua = props.name || termo;
+              const bairro = props.district || props.suburb || props.locality || '';
+              const label = [rua, bairro].filter(Boolean).join(' - ');
+              if (!resultados.some((r) => r.label === label)) {
+                resultados.push({ label, rua, bairro, coords: [lat, lon] });
+              }
             }
+          });
+        }
+      } catch {}
+
+      if (resultados.length === 0) {
+        try {
+          const qNom = encodeURIComponent(`${termo}, Juiz de Fora, Minas Gerais, Brasil`);
+          const respN = await fetch(`https://openstreetmap.org{qNom}`);
+          if (respN.ok) {
+            const dadosN = await respN.json();
+            (dadosN || []).forEach((item) => {
+              const addr = item.address || {};
+              const rua = addr.road || termo;
+              const bairro = addr.suburb || addr.neighbourhood || addr.quarter || '';
+              const label = [rua, bairro].filter(Boolean).join(' - ');
+              if (!resultados.some((r) => r.label === label)) {
+                resultados.push({ label, rua, bairro, coords: [parseFloat(item.lat), parseFloat(item.lon)] });
+              }
+            });
           }
-        });
+        } catch {}
       }
-    } catch {}
+
+      if (resultados.length > 0) break;
+    }
 
     setSugestoes(resultados);
     return resultados;
