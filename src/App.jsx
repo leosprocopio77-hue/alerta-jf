@@ -167,7 +167,7 @@ export default function App() {
       </aside>
 
       <div className="flex-1 flex flex-col h-full overflow-hidden relative">
-        {aba === 'inicio' && <Inicio regiaoSelecionada={regiaoSelecionada} setRegiaoSelecionada={setRegiaoSelecionada} clima={clima} relatos={relatos} setAba={setAba} setRelatoAtivo={setRelatoAtivo} renderIcone={renderIcone} excluirRelato={excluirRelato} />}
+        {aba === 'inicio' && <Inicio usuario={usuario} regiaoSelecionada={regiaoSelecionada} setRegiaoSelecionada={setRegiaoSelecionada} clima={clima} relatos={relatos} setAba={setAba} setRelatoAtivo={setRelatoAtivo} renderIcone={renderIcone} excluirRelato={excluirRelato} />}
         {aba === 'mapa' && <Mapa relatos={relatos} relatoAtivo={relatoAtivo} setRelatoAtivo={setRelatoAtivo} setAba={setAba} renderIcone={renderIcone} alterarStatusRelato={alterarStatusRelato} excluirRelato={excluirRelato} clima={clima} />}
         {aba === 'relatar' && <div className="flex-1 overflow-y-auto"><div className="max-w-2xl mx-auto"><Relatar regiaoSelecionada={regiaoSelecionada} aoVoltar={() => setAba('inicio')} aoEnviar={adicionarRelato} /></div></div>}
         {aba === 'perfil' && <Perfil usuario={usuario} sairDaConta={sairDaConta} />}
