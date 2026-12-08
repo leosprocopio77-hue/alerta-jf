@@ -128,9 +128,9 @@ export default function App() {
         </div>
       </aside>
 
-      <div className="flex-1 flex flex-col h-full overflow-hidden relative">
-        {aba === 'inicio' && <Inicio usuario={usuario} regiaoSelecionada={regiaoSelecionada} setRegiaoSelecionada={setRegiaoSelecionada} clima={clima} relatos={relatos} setAba={setAba} setRelatoAtivo={setRelatoAtivo} renderIcone={renderIcone} alterarStatusRelato={alterarStatusRelato} excluirRelato={excluirRelato} />}
-        {aba === 'mapa' && <Mapa usuario={usuario} relatos={relatos} relatoAtivo={relatoAtivo} setRelatoAtivo={setRelatoAtivo} setAba={setAba} renderIcone={renderIcone} alterarStatusRelato={alterarStatusRelato} excluirRelato={excluirRelato} clima={clima} />}
+            <div className="flex-1 flex flex-col h-full overflow-hidden relative">
+        {aba === 'inicio' && <div className="flex-1 overflow-y-auto"><Inicio usuario={usuario} regiaoSelecionada={regiaoSelecionada} setRegiaoSelecionada={setRegiaoSelecionada} relatos={relatos} setAba={setAba} setRelatoAtivo={setRelatoAtivo} renderIcone={renderIcone} alterarStatusRelato={alterarStatusRelato} excluirRelato={excluirRelato} /></div>}
+        {aba === 'mapa' && <Mapa usuario={usuario} relatos={relatos} relatoAtivo={relatoAtivo} setRelatoAtivo={setRelatoAtivo} setAba={setAba} renderIcone={renderIcone} alterarStatusRelato={alterarStatusRelato} excluirRelato={excluirRelato} />}
         {aba === 'relatar' && <div className="flex-1 overflow-y-auto"><div className="max-w-2xl mx-auto"><Relatar regiaoSelecionada={regiaoSelecionada} aoVoltar={() => setAba('inicio')} aoEnviar={adicionarRelato} /></div></div>}
         {aba === 'perfil' && <Perfil usuario={usuario} sairDaConta={sairDaConta} />}
 
