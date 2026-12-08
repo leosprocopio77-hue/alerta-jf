@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+ import React, { useState, useEffect } from 'react';
 import { Shield, CloudRain, Map as MapIcon, PenTool, Home, User, Waves, Trees, Mountain, Ban, LogOut } from 'lucide-react';
 import L from 'leaflet';
 import Login from './Login';
@@ -6,7 +6,7 @@ import Inicio from './Inicio';
 import Mapa from './Mapa';
 import Relatar from './Relatar';
 import Perfil from './Perfil';
-import { buscarRelatosNuvem, salvarRelatoNuvem, atualizarStatusRelatoNuvem } from './supabase';
+import { buscarRelatosNuvem, salvarRelatoNuvem, atualizarStatusRelatoNuvem, excluirRelatoNuvem } from './supabase';
 
 delete L.Icon.Default.prototype._getIconUrl;
 L.Icon.Default.mergeOptions({
@@ -106,6 +106,16 @@ export default function App() {
     }
   };
 
+  const excluirRelato = async (id) => {
+    if (!window.confirm('Tem certeza que deseja excluir esta ocorrência?')) return;
+    await excluirRelatoNuvem(id);
+    const restantes = relatos.filter((r) => r.id !== id);
+    setRelatos(restantes);
+    if (relatoAtivo?.id === id) {
+      setRelatoAtivo(restantes[0] || null);
+    }
+  };
+
   const sairDaConta = () => {
     localStorage.removeItem('alertajf_usuario');
     setUsuario(null);
@@ -157,8 +167,8 @@ export default function App() {
       </aside>
 
       <div className="flex-1 flex flex-col h-full overflow-hidden relative">
-        {aba === 'inicio' && <Inicio regiaoSelecionada={regiaoSelecionada} setRegiaoSelecionada={setRegiaoSelecionada} clima={clima} relatos={relatos} setAba={setAba} setRelatoAtivo={setRelatoAtivo} renderIcone={renderIcone} />}
-        {aba === 'mapa' && <Mapa relatos={relatos} relatoAtivo={relatoAtivo} setRelatoAtivo={setRelatoAtivo} setAba={setAba} renderIcone={renderIcone} alterarStatusRelato={alterarStatusRelato} />}
+        {aba === 'inicio' && <Inicio regiaoSelecionada={regiaoSelecionada} setRegiaoSelecionada={setRegiaoSelecionada} clima={clima} relatos={relatos} setAba={setAba} setRelatoAtivo={setRelatoAtivo} renderIcone={renderIcone} excluirRelato={excluirRelato} />}
+        {aba === 'mapa' && <Mapa relatos={relatos} relatoAtivo={relatoAtivo} setRelatoAtivo={setRelatoAtivo} setAba={setAba} renderIcone={renderIcone} alterarStatusRelato={alterarStatusRelato} excluirRelato={excluirRelato} clima={clima} />}
         {aba === 'relatar' && <div className="flex-1 overflow-y-auto"><div className="max-w-2xl mx-auto"><Relatar regiaoSelecionada={regiaoSelecionada} aoVoltar={() => setAba('inicio')} aoEnviar={adicionarRelato} /></div></div>}
         {aba === 'perfil' && <Perfil usuario={usuario} sairDaConta={sairDaConta} />}
 
