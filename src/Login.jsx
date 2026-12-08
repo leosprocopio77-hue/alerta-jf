@@ -1,4 +1,4 @@
- import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Shield, Mail, Phone, Lock, Eye, EyeOff, ArrowRight, Umbrella, Users, ShieldCheck, BarChart3, KeyRound } from 'lucide-react';
 import { cadastrarUsuarioNuvem, entrarUsuarioNuvem, redefinirSenhaNuvem, buscarEstatisticasUsuarios } from './supabase';
 
@@ -14,15 +14,9 @@ export default function Login({ aoEntrar }) {
   const [totalCadastrados, setTotalCadastrados] = useState(1);
 
   useEffect(() => {
-    let ativo = true;
-    const carregarUsuarios = async () => {
-      const dados = await buscarEstatisticasUsuarios();
-      if (ativo && dados?.totalCadastrados) {
-        setTotalCadastrados(dados.totalCadastrados);
-      }
-    };
-    carregarUsuarios();
-    return () => { ativo = false; };
+    buscarEstatisticasUsuarios().then((d) => {
+      if (d?.totalCadastrados) setTotalCadastrados(d.totalCadastrados);
+    });
   }, []);
 
   const enviarFormulario = async (e) => {
