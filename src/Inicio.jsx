@@ -346,3 +346,151 @@ export default function Inicio({ regiaoSelecionada, setRegiaoSelecionada, clima,
               <div>
                 <div className="flex items-center gap-2 flex-wrap">
                   <h2 className="font-bold text-lg md:text-xl">{clima.titulo}</h2>
+ <span className="text-xs bg-white/20 px-2.5 py-0.5 rounded-full font-semibold">{clima.temp}</span>
+                </div>
+                <p className="text-xs md:text-sm text-blue-100 mt-1">{clima.desc}</p>
+                <span className="inline-block mt-1.5 text-[11px] font-bold underline text-sky-100">
+                  {abrirClima ? 'Ocultar previsão hora a hora ▲' : 'Toque para ver previsão hora a hora ▼'}
+                </span>
+              </div>
+            </div>
+            <ChevronRight size={24} />
+          </div>
+
+          {todosAtivos.length > 0 ? (
+            <div className="bg-amber-50 border border-amber-200 rounded-2xl p-5 shadow-sm flex flex-col justify-between">
+              <div className="flex items-center gap-3">
+                <div className="bg-amber-500 text-white p-2.5 rounded-xl"><AlertTriangle size={24} /></div>
+                <div>
+                  <h3 className="font-bold text-slate-900 text-base md:text-lg">{todosAtivos.length} {todosAtivos.length === 1 ? 'ocorrência ativa' : 'ocorrências ativas'} em JF</h3>
+                  <p className="text-xs md:text-sm text-slate-600">Monitoramento preventivo em andamento</p>
+                </div>
+              </div>
+              <button onClick={() => setAba('mapa')} className="mt-3 w-full bg-amber-400 hover:bg-amber-500 text-slate-950 font-bold text-sm py-2.5 rounded-xl cursor-pointer">Ver detalhes no mapa</button>
+            </div>
+          ) : (
+            <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-5 shadow-sm flex flex-col justify-between">
+              <div className="flex items-center gap-3">
+                <div className="bg-emerald-600 text-white p-2.5 rounded-xl"><ShieldCheck size={24} /></div>
+                <div>
+                  <h3 className="font-bold text-slate-900 text-base md:text-lg">Nenhuma ocorrência ativa em Juiz de Fora no momento</h3>
+                  <p className="text-xs md:text-sm text-emerald-800">Situação normal nos bairros monitorados</p>
+                </div>
+              </div>
+              <button onClick={() => setAba('mapa')} className="mt-3 w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm py-2.5 rounded-xl cursor-pointer">Abrir mapa da cidade</button>
+            </div>
+          )}
+        </div>
+
+        {abrirClima && (
+          <div className="bg-white border border-blue-200 rounded-2xl p-5 shadow-sm space-y-4">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <div>
+                <h3 className="font-bold text-blue-950 text-base">Previsão Meteorológica • Juiz de Fora</h3>
+                <p className="text-xs text-slate-500">Fonte: Open-Meteo (atualização automática)</p>
+              </div>
+              <button onClick={() => setAbrirClima(false)} className="text-slate-400 hover:text-slate-700 cursor-pointer"><X size={20} /></button>
+            </div>
+            <div className="grid grid-cols-3 gap-3 text-center">
+              <div className="bg-blue-50 p-3 rounded-xl"><p className="text-[11px] text-slate-500">Temperatura</p><p className="text-lg font-extrabold text-blue-950">{clima.temp}</p></div>
+              <div className="bg-blue-50 p-3 rounded-xl"><p className="text-[11px] text-slate-500">Chance de chuva</p><p className="text-lg font-extrabold text-blue-700">{clima.probChuva}</p></div>
+              <div className="bg-blue-50 p-3 rounded-xl"><p className="text-[11px] text-slate-500">Volume atual</p><p className="text-lg font-extrabold text-blue-950">{clima.volume}</p></div>
+            </div>
+            {clima.proximasHoras && clima.proximasHoras.length > 0 ? (
+              <div>
+                <p className="text-xs font-bold text-slate-700 mb-2">Próximas horas em Juiz de Fora:</p>
+                <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
+                  {clima.proximasHoras.map((h, i) => (
+                    <div key={i} className="border border-slate-200 rounded-xl p-2.5 text-center bg-slate-50">
+                      <p className="text-xs font-bold text-slate-700">{h.hora}</p>
+                      <p className="text-sm font-extrabold text-blue-900 my-1">{h.temp}°C</p>
+                      <p className="text-[11px] text-blue-600 font-semibold flex items-center justify-center gap-0.5"><Droplets size={11} /> {h.prob}%</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ) : (
+              <p className="text-xs text-slate-500 text-center py-2">A previsão hora a hora carrega automaticamente ao abrir no celular ou em rede sem bloqueio.</p>
+            )}
+          </div>
+        )}
+
+        <button onClick={() => setAba('relatar')} className="w-full bg-white border border-slate-200 rounded-2xl p-4 text-left shadow-sm hover:border-blue-400 transition cursor-pointer flex items-center justify-between">
+          <div className="flex items-center gap-3.5">
+            <div className="w-11 h-11 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center shrink-0"><PenTool size={20} /></div>
+            <div>
+              <p className="font-bold text-slate-900 text-sm md:text-base">Relatar ocorrência</p>
+              <p className="text-xs text-slate-500 mt-0.5">Ajude a sua comunidade informando pontos de alagamento ou risco</p>
+            </div>
+          </div>
+          <ChevronRight size={20} className="text-slate-400" />
+        </button>
+
+        <div className="space-y-3">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <h3 className="font-bold text-slate-900 text-base md:text-lg flex items-center gap-2">
+              <Clock size={18} className="text-amber-600" /> Ocorrências em andamento ({ativos.length})
+            </h3>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setApenasMinhaRegiao(!apenasMinhaRegiao)}
+                className={'flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold border shadow-sm transition cursor-pointer ' + (apenasMinhaRegiao ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-slate-700 border-slate-200 hover:border-blue-300')}
+              >
+                <MapPin size={13} />
+                {apenasMinhaRegiao ? 'Só ' + regiaoSelecionada.replace('Juiz de Fora • ', '') : 'Filtrar minha região'}
+              </button>
+
+              <div className="flex items-center gap-2 bg-white border border-slate-200 rounded-xl px-3 py-1.5 shadow-sm">
+                <Calendar size={15} className="text-blue-600 shrink-0" />
+                <span className="text-xs font-semibold text-slate-600">Data:</span>
+                <input type="text" inputMode="numeric" placeholder="dd/mm/aaaa" maxLength={10} value={dataFiltro} onChange={handleDataChange} className="w-24 text-xs font-bold text-slate-800 bg-transparent focus:outline-none placeholder:text-slate-400 placeholder:font-normal" />
+                {dataFiltro && <button onClick={() => setDataFiltro('')} className="text-[11px] font-bold text-red-600 hover:underline ml-1 cursor-pointer">Limpar</button>}
+              </div>
+            </div>
+          </div>
+
+          {ativos.length === 0 ? (
+            <div className="bg-white border border-slate-200 rounded-2xl p-6 text-center text-sm text-slate-500">
+              {apenasMinhaRegiao || dataFiltro
+                ? 'Nenhuma ocorrência ativa encontrada com os filtros selecionados.'
+                : 'Nenhuma ocorrência ativa registrada no momento. Se notar algum ponto de risco, toque em Relatar ocorrência.'}
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              {ativos.map((item) => {
+                const naRegiao = pertenceARegiao(item);
+                return (
+                  <div key={item.id} onClick={() => { setRelatoAtivo(item); setAba('mapa'); }} className={'bg-white border rounded-xl p-3.5 flex items-center justify-between shadow-sm hover:border-blue-300 cursor-pointer gap-2 ' + (naRegiao ? 'border-blue-300 ring-1 ring-blue-100' : 'border-slate-200')}>
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="w-10 h-10 rounded-full bg-blue-50 flex items-center justify-center shrink-0">{renderIcone(item.tipo, 18)}</div>
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-1.5">
+                          <p className="font-bold text-slate-800 text-sm truncate">{item.titulo} • {item.local}</p>
+                          {naRegiao && <span className="text-[10px] font-bold bg-blue-100 text-blue-700 px-1.5 py-0.5 rounded shrink-0">Sua região</span>}
+                        </div>
+                        <p className="text-xs text-slate-500">{item.data ? item.data + ' • ' : ''}Início: {item.hora} • <span className="text-amber-700 font-semibold">{item.status}</span></p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      {excluirRelato && (
+                        <button
+                          type="button"
+                          onClick={(e) => { e.stopPropagation(); excluirRelato(item.id); }}
+                          title="Excluir ocorrência"
+                          className="p-2 rounded-lg text-red-500 hover:bg-red-50 transition cursor-pointer"
+                        >
+                          <Trash2 size={16} />
+                        </button>
+                      )}
+                      <ChevronRight size={18} className="text-slate-400" />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
+        {encerrados.length > 0 && (
+          <div>
