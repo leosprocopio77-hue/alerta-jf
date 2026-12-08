@@ -73,13 +73,22 @@ export default function App() {
       })
       .catch(() => {});
 
+        let ultimoHash = '';
     const carregar = async () => {
       const nuvem = await buscarRelatosNuvem();
       if (Array.isArray(nuvem)) {
-        setRelatos(nuvem);
-        setRelatoAtivo((atual) => atual || nuvem[0] || null);
+        const hashAtual = JSON.stringify(nuvem.map((r) => `${r.id}:${r.status}`));
+        if (hashAtual !== ultimoHash) {
+          ultimoHash = hashAtual;
+          setRelatos(nuvem);
+          setRelatoAtivo((atual) => atual || nuvem[0] || null);
+        }
       }
     };
+    carregar();
+    const intervalo = setInterval(carregar, 30000);
+    return () => clearInterval(intervalo);
+
     carregar();
     const intervalo = setInterval(carregar, 15000);
     return () => clearInterval(intervalo);
