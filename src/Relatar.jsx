@@ -147,10 +147,9 @@ export default function Relatar({ regiaoSelecionada, aoVoltar, aoEnviar }) {
             <p className="text-amber-800">Sua segurança vem primeiro.</p>
           </div>
         </div>
-
-        <button type="submit" className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3.5 rounded-xl shadow-md transition cursor-pointer">
-          Enviar relato
-        </button>
+     <button type="submit" disabled={buscandoLocal} className="w-full bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-bold py-3.5 rounded-xl shadow-md transition cursor-pointer">
+       {buscandoLocal ? 'Localizando ponto exato no mapa...' : 'Enviar relato'}
+     </button> 
       </form>
     </div>
   );
