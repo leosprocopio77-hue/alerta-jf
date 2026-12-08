@@ -38,38 +38,39 @@ export default function Inicio({ usuario, regiaoSelecionada, setRegiaoSelecionad
 
   const idsVistosRef = useRef(null);
 
-  useEffect(() => {
+    useEffect(() => {
     let ativo = true;
     const buscarClimaTempoReal = async () => {
       const coord = COORDS_REGIOES[regiaoSelecionada] || COORDS_REGIOES['Juiz de Fora • Toda a Cidade'];
+      const lat = coord.lat;
+      const lon = coord.lon;
+      const endpoint = 'https://' + 'https://open-meteo.com' +
+        `?latitude=${lat}&longitude=${lon}&current=temperature_2m,precipitation,weather_code,wind_gusts_10m&hourly=temperature_2m,precipitation_probability,precipitation,weather_code&timezone=America%2FSao_Paulo&forecast_days=2`;
+
       try {
-       const url = `https://open-meteo.com{coord.lat}&longitude=${coord.lon}&current=temperature_2m,precipitation,rain,weather_code,wind_gusts_10m&hourly=temperature_2m,precipitation_probability,precipitation,weather_code&timezone=America%2FSao_Paulo&forecast_days=2`;
-        const resp = await fetch(url);
-        if (!resp.ok) return;
+        const resp = await fetch(endpoint);
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
         const data = await resp.json();
-        if (!ativo || !data?.current) return;
+        if (!ativo || !data?.current || !Array.isArray(data?.hourly?.time)) return;
 
-        const agoraSP = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/Sao_Paulo' }));
-        const horaAtual = agoraSP.getHours();
-        const diaAtual = agoraSP.getDate();
+        const horaRef = String(data.current.time || '').slice(0, 13);
+        let idxInicio = data.hourly.time.findIndex((t) => String(t).slice(0, 13) >= horaRef);
+        if (idxInicio < 0) idxInicio = 0;
 
-        const horas = (data.hourly?.time || []).map((t, i) => {
-          const dt = new Date(t);
-          return {
-            dia: dt.getDate(),
-            horaNum: dt.getHours(),
-            hora: `${String(dt.getHours()).padStart(2, '0')}h`,
-            temp: Math.round(data.hourly.temperature_2m?.[i] ?? 0),
-            prob: data.hourly.precipitation_probability?.[i] ?? 0,
-            mm: data.hourly.precipitation?.[i] ?? 0,
-            code: data.hourly.weather_code?.[i] ?? 0,
-          };
-        });
-
-        const proximas = horas
-          .filter((h) => h.dia > diaAtual || (h.dia === diaAtual && h.horaNum >= horaAtual))
-          .slice(0, 6)
-          .map((h, idx) => (idx === 0 ? { ...h, hora: 'Agora' } : h));
+        const proximas = [];
+        for (let i = 0; i < 6; i++) {
+          const idx = idxInicio + i;
+          if (data.hourly.time[idx]) {
+            const hh = String(data.hourly.time[idx]).slice(11, 13);
+            proximas.push({
+              hora: i === 0 ? 'Agora' : `${hh}h`,
+              temp: Math.round(Number(data.hourly.temperature_2m?.[idx] ?? data.current.temperature_2m ?? 0)),
+              prob: Number(data.hourly.precipitation_probability?.[idx] ?? 0),
+              mm: Number(data.hourly.precipitation?.[idx] ?? 0),
+              code: Number(data.hourly.weather_code?.[idx] ?? 0),
+            });
+          }
+        }
 
         const probAtual = proximas[0]?.prob ?? 0;
         const maxProb = proximas.reduce((m, h) => Math.max(m, h.prob), 0);
@@ -78,12 +79,12 @@ export default function Inicio({ usuario, regiaoSelecionada, setRegiaoSelecionad
         const wcode = Number(data.current.weather_code || 0);
 
         setClimaAoVivo({
-          temp: `${Math.round(data.current.temperature_2m)}°C`,
+          temp: `${Math.round(Number(data.current.temperature_2m))}°C`,
           probChuva: `${probAtual}%`,
           maxProbChuva: `${maxProb}%`,
           volume: `${chuvaAtual.toFixed(1).replace('.', ',')} mm`,
           vento: `${rajada} km/h`,
-          atualizadoEm: agoraSP.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
+          atualizadoEm: String(data.current.time || '').slice(11, 16) || 'Agora',
           proximasHoras: proximas,
         });
 
@@ -102,7 +103,16 @@ export default function Inicio({ usuario, regiaoSelecionada, setRegiaoSelecionad
         } else {
           setAlertaMeteo(null);
         }
-      } catch {}
+      } catch (err) {
+        if (!ativo) return;
+        setClimaAoVivo({
+          temp: '--°C',
+          probChuva: '0%',
+          volume: '0,0 mm',
+          erroRede: true,
+          proximasHoras: [],
+        });
+      }
     };
 
     buscarClimaTempoReal();
