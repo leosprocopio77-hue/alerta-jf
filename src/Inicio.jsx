@@ -254,7 +254,27 @@ export default function Inicio({ usuario, regiaoSelecionada, setRegiaoSelecionad
 
         <div className="relative">
           <button type="button" onClick={() => setAbrirRegioes(!abrirRegioes)} className="w-full bg-white border border-slate-200 rounded-2xl px-4 py-3 shadow-sm flex items-center justify-between cursor-pointer">
-            <div className="flex items-center gap-2.5">
+                        <div className="flex items-center gap-2.5">
+              <MapPin size={18} className="text-blue-600" />
+              <div className="text-left">
+                <span className="block text-[11px] font-bold text-slate-400 uppercase">Região monitorada</span>
+                <span className="text-sm font-extrabold text-slate-900">{regiaoSelecionada}</span>
+              </div>
+            </div>
+            <ChevronDown size={18} className="text-slate-500" />
+          </button>
+          {abrirRegioes && (
+            <div className="mt-1.5 bg-white border border-slate-200 rounded-2xl shadow-lg overflow-hidden">
+              {REGIOES_JF.map((reg) => (
+                <button key={reg.nome} type="button" onClick={() => { setRegiaoSelecionada(reg.nome); setAbrirRegioes(false); }} className={`w-full text-left px-4 py-3 text-sm font-bold flex items-center justify-between hover:bg-blue-50 cursor-pointer ${reg.nome === regiaoSelecionada ? 'bg-blue-50 text-blue-700' : 'text-slate-700'}`}>
+                  <span>{reg.nome}</span>
+                  {reg.nome === regiaoSelecionada && <CheckCircle2 size={16} />}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+           <div className="flex items-center gap-2.5">
               <MapPin size={18} className="text-blue-600" />
               <div className="text-left">
                 <span className="block text-[11px] font-bold text-slate-400 uppercase">Região monitorada</span>
