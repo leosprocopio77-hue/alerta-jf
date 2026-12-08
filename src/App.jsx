@@ -88,10 +88,6 @@ export default function App() {
     carregar();
     const intervalo = setInterval(carregar, 30000);
     return () => clearInterval(intervalo);
-
-    carregar();
-    const intervalo = setInterval(carregar, 15000);
-    return () => clearInterval(intervalo);
   }, []);
 
   if (!usuario) return <Login aoEntrar={(dados) => setUsuario(dados)} />;
