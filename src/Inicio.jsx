@@ -292,3 +292,36 @@ export default function Inicio({ usuario, regiaoSelecionada, setRegiaoSelecionad
                       <span className={`inline-block text-[11px] font-extrabold px-2.5 py-0.5 rounded-full ${item.gravidade === 'Alta' ? 'bg-red-100 text-red-700' : item.gravidade === 'Média' ? 'bg-amber-100 text-amber-800' : 'bg-blue-100 text-blue-700'}`}>
                         {item.tipo} • Risco {item.gravidade || 'Médio'}
                       </span>
+                                           <h4 className="text-base font-extrabold text-slate-900 mt-1">{item.bairro} — {item.local}</h4>
+                    </div>
+                    <span className="text-[11px] font-semibold text-slate-400 shrink-0">{item.hora}</span>
+                  </div>
+                  <p className="text-sm text-slate-700 leading-relaxed">{item.descricao}</p>
+                  {item.foto && <img src={item.foto} alt={item.tipo} className="w-full max-h-64 object-cover rounded-xl border border-slate-200" />}
+                  <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+                    <span>Por <strong className="text-slate-700">{item.autor}</strong> ({item.regiao})</span>
+                    <button type="button" onClick={() => confirmarRelato(item.id)} className="inline-flex items-center gap-1.5 font-bold text-blue-700 hover:bg-blue-50 px-2.5 py-1 rounded-lg cursor-pointer">
+                      <ThumbsUp size={14} /> Confirmar ({item.confirmacoes || 1})
+                    </button>
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
+        </section>
+
+        <section className="bg-slate-900 text-white rounded-3xl p-5 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p className="text-xs uppercase tracking-wider text-sky-300 font-bold">Emergência em Juiz de Fora</p>
+            <p className="text-sm text-slate-200 mt-0.5">Em caso de risco imediato, acione os canais oficiais:</p>
+          </div>
+          <div className="flex flex-wrap gap-2 text-xs font-extrabold">
+            <a href="tel:199" className="bg-red-600 hover:bg-red-700 px-3.5 py-2 rounded-xl inline-flex items-center gap-1.5"><PhoneCall size={14} /> Defesa Civil 199</a>
+            <a href="tel:193" className="bg-white/15 hover:bg-white/25 px-3.5 py-2 rounded-xl inline-flex items-center gap-1.5"><PhoneCall size={14} /> Bombeiros 193</a>
+          </div>
+        </section>
+      </div>
+    </div>
+  );
+}
+
