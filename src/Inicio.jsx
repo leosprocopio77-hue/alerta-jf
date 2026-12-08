@@ -85,27 +85,23 @@ export default function Inicio({ usuario, regiaoSelecionada, setRegiaoSelecionad
     }
     const novos = relatos.filter((r) => !idsVistosRef.current.has(r.id));
     if (novos.length === 0) return;
-
     novos.forEach((r) => idsVistosRef.current.add(r.id));
 
     novos.forEach((item) => {
       if (item.autorContato && usuario?.contato && item.autorContato === usuario.contato) return;
       if (escopoNotif === 'regiao' && !pertenceARegiao(item)) return;
-
       const novoAviso = {
         id: Date.now() + Math.random(),
         titulo: `${item.tipo || 'Alerta'} • ${item.local || 'Juiz de Fora'}`,
         corpo: item.endereco || item.titulo || 'Nova ocorrência registrada.',
         hora: item.hora || new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
       };
-
       setHistoricoAlertas((prev) => {
         const atual = [novoAviso, ...prev].slice(0, 20);
         localStorage.setItem('alertajf_historico_alertas', JSON.stringify(atual));
         return atual;
       });
       setNaoLidas((n) => n + 1);
-
       if (notifAtiva && typeof Notification !== 'undefined' && Notification.permission === 'granted') {
         try { new Notification(`AlertaJF: ${novoAviso.titulo}`, { body: novoAviso.corpo }); } catch {}
       }
@@ -113,10 +109,7 @@ export default function Inicio({ usuario, regiaoSelecionada, setRegiaoSelecionad
   }, [relatos, escopoNotif, notifAtiva, regiaoSelecionada, usuario]);
 
   const ativarNotificacoes = async () => {
-    if (typeof Notification === 'undefined') {
-      alert('Seu navegador não suporta notificações push.');
-      return;
-    }
+    if (typeof Notification === 'undefined') return alert('Seu navegador não suporta notificações push.');
     const perm = await Notification.requestPermission();
     setNotifAtiva(perm === 'granted');
   };
@@ -151,36 +144,11 @@ export default function Inicio({ usuario, regiaoSelecionada, setRegiaoSelecionad
   else if (volumeNum >= 2 || probNum >= 45) nivel = 'observacao';
 
   const defesaCivil = {
-    normal: {
-      nivel: 'Normalidade',
-      corCard: 'bg-emerald-50 border-emerald-200 text-emerald-950',
-      corBadge: 'bg-emerald-600 text-white',
-      corBotao: 'bg-white border border-emerald-200 text-emerald-900',
-      texto: `Sem ocorrências críticas em ${infoRegiaoAtual.nome.replace('Juiz de Fora • ', '')}. Monitoramento preventivo ativo.`,
-    },
-    observacao: {
-      nivel: 'Observação',
-      corCard: 'bg-amber-50 border-amber-300 text-amber-950',
-      corBadge: 'bg-amber-500 text-white',
-      corBotao: 'bg-white border border-amber-300 text-amber-900',
-      texto: `Possibilidade de chuva moderada (${clima.probChuva}). Atenção redobrada em: ${infoRegiaoAtual.pontosCriticos}`,
-    },
-    atencao: {
-      nivel: 'Atenção',
-      corCard: 'bg-orange-50 border-orange-300 text-orange-950',
-      corBadge: 'bg-orange-600 text-white',
-      corBotao: 'bg-white border border-orange-300 text-orange-900',
-      texto: `Risco de alagamentos e enxurradas. Evite deslocamentos em: ${infoRegiaoAtual.pontosCriticos}`,
-    },
-    alerta: {
-      nivel: 'Alerta Máximo',
-      corCard: 'bg-red-600 border-red-700 text-white',
-      corBadge: 'bg-white text-red-700',
-      corBotao: 'bg-red-700 border border-red-500 text-white',
-      texto: `Chuva forte ou múltiplas ocorrências críticas! Procure local seguro. Defesa Civil: 199 | Bombeiros: 193.`,
-    },
+    normal: { nivel: 'Normalidade', corCard: 'bg-emerald-50 border-emerald-200 text-emerald-950', corBadge: 'bg-emerald-600 text-white', corBotao: 'bg-white border border-emerald-200 text-emerald-900', texto: `Sem ocorrências críticas em ${infoRegiaoAtual.nome.replace('Juiz de Fora • ', '')}. Monitoramento preventivo ativo.` },
+    observacao: { nivel: 'Observação', corCard: 'bg-amber-50 border-amber-300 text-amber-950', corBadge: 'bg-amber-500 text-white', corBotao: 'bg-white border border-amber-300 text-amber-900', texto: `Possibilidade de chuva moderada (${clima.probChuva}). Atenção redobrada em: ${infoRegiaoAtual.pontosCriticos}` },
+    atencao: { nivel: 'Atenção', corCard: 'bg-orange-50 border-orange-300 text-orange-950', corBadge: 'bg-orange-600 text-white', corBotao: 'bg-white border border-orange-300 text-orange-900', texto: `Risco de alagamentos e enxurradas. Evite deslocamentos em: ${infoRegiaoAtual.pontosCriticos}` },
+    alerta: { nivel: 'Alerta Máximo', corCard: 'bg-red-600 border-red-700 text-white', corBadge: 'bg-white text-red-700', corBotao: 'bg-red-700 border border-red-500 text-white', texto: `Chuva forte ou múltiplas ocorrências críticas! Procure local seguro. Defesa Civil: 199 | Bombeiros: 193.` },
   }[nivel];
-
   return (
     <div className="flex-1 overflow-y-auto pb-24 md:pb-8">
       <header className="bg-white px-4 md:px-8 pt-4 pb-3 flex items-center justify-between border-b border-slate-100 md:hidden">
@@ -310,7 +278,6 @@ export default function Inicio({ usuario, regiaoSelecionada, setRegiaoSelecionad
             </div>
           )}
         </section>
-
         <section className="space-y-3">
           <div className="flex items-center justify-between">
             <h2 className="text-lg font-extrabold text-slate-900">Ocorrências em Juiz de Fora</h2>
@@ -322,3 +289,102 @@ export default function Inicio({ usuario, regiaoSelecionada, setRegiaoSelecionad
           <div className="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-sm space-y-2.5">
             <div className="relative">
               <Search size={16} className="absolute left-3.5 top-3 text-slate-400" />
+              <input type="text" value={buscaTexto} onChange={(e) => setBuscaTexto(e.target.value)} placeholder="Buscar bairro, rua ou ocorrência..." className="w-full pl-10 pr-8 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-800 focus:border-blue-600 focus:outline-none" />
+              {buscaTexto && <button type="button" onClick={() => setBuscaTexto('')} className="absolute right-3 top-3 text-slate-400 cursor-pointer"><X size={16} /></button>}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <button type="button" onClick={() => setApenasMinhaRegiao(!apenasMinhaRegiao)} className={`text-xs font-bold px-3 py-2 rounded-xl border cursor-pointer ${apenasMinhaRegiao ? 'bg-blue-600 text-white border-blue-600' : 'bg-slate-50 text-slate-700 border-slate-200'}`}>
+                {apenasMinhaRegiao ? 'Mostrando minha região' : 'Filtrar minha região'}
+              </button>
+              <div className="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5">
+                <Calendar size={13} className="text-slate-500" />
+                <input type="date" value={dataFiltro} onChange={(e) => setDataFiltro(e.target.value)} className="bg-transparent text-xs font-semibold text-slate-700 focus:outline-none" />
+                {dataFiltro && <button type="button" onClick={() => setDataFiltro('')} className="text-slate-400 cursor-pointer"><X size={13} /></button>}
+              </div>
+              {(buscaTexto || apenasMinhaRegiao || dataFiltro) && (
+                <button type="button" onClick={() => { setBuscaTexto(''); setApenasMinhaRegiao(false); setDataFiltro(''); }} className="text-xs font-bold text-red-600 hover:underline px-2 cursor-pointer">Limpar</button>
+              )}
+            </div>
+          </div>
+
+          {ativos.length === 0 ? (
+            <div className="bg-white border border-slate-200 rounded-2xl p-6 text-center text-xs text-slate-500">
+              Nenhuma ocorrência ativa encontrada com esses filtros.
+            </div>
+          ) : (
+            <div className="space-y-2.5">
+              {ativos.map((item) => {
+                const souAutor = Boolean(usuario?.contato && item.autorContato === usuario.contato);
+                return (
+                  <div key={item.id} onClick={() => { setRelatoAtivo(item); setAba('mapa'); }} className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm hover:border-blue-300 transition cursor-pointer space-y-2.5">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex items-start gap-3">
+                        <div className="p-2.5 rounded-xl bg-blue-50 text-blue-700 shrink-0">{renderIcone ? renderIcone(item.tipo) : <AlertTriangle size={18} />}</div>
+                        <div>
+                          <span className={`text-[11px] font-extrabold uppercase ${item.status === 'Em andamento' ? 'text-amber-600' : 'text-red-600'}`}>
+                            {item.tipo} • {item.status}
+                          </span>
+                          <h3 className="text-sm font-extrabold text-slate-900">{item.endereco || item.titulo || item.local}</h3>
+                          <p className="text-xs text-slate-600 mt-0.5">
+                            {item.local} {item.hora ? `• ${item.hora}` : ''}
+                          </p>
+                          {item.descricao && <p className="text-xs text-slate-500 mt-1 line-clamp-2">{item.descricao}</p>}
+                        </div>
+                      </div>
+                      <ChevronRight size={18} className="text-slate-400 shrink-0 mt-1" />
+                    </div>
+                    {souAutor && (
+                      <div onClick={(e) => e.stopPropagation()} className="pt-2 border-t border-slate-100 flex flex-wrap items-center gap-2">
+                        {alterarStatusRelato && item.status !== 'Em andamento' && (
+                          <button type="button" onClick={() => alterarStatusRelato(item.id, 'Em andamento')} className="text-[11px] font-bold px-2.5 py-1.5 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 cursor-pointer">
+                            Em andamento
+                          </button>
+                        )}
+                        {alterarStatusRelato && (
+                          <button type="button" onClick={() => alterarStatusRelato(item.id, 'Finalizada')} className="text-[11px] font-bold px-2.5 py-1.5 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 cursor-pointer">
+                            Finalizada
+                          </button>
+                        )}
+                        {excluirRelato && (
+                          <button type="button" onClick={() => excluirRelato(item.id)} className="ml-auto text-[11px] font-bold px-2.5 py-1.5 rounded-lg bg-red-50 text-red-700 border border-red-200 hover:bg-red-100 inline-flex items-center gap-1 cursor-pointer">
+                            <Trash2 size={12} /> Excluir
+                          </button>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
+          {encerrados.length > 0 && (
+            <div className="pt-2 space-y-2">
+              <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-500 flex items-center gap-1.5"><ShieldCheck size={14} className="text-emerald-600" /> Finalizadas / Normalizadas ({encerrados.length})</h3>
+              {encerrados.map((item) => {
+                const souAutor = Boolean(usuario?.contato && item.autorContato === usuario.contato);
+                return (
+                  <div key={item.id} onClick={() => { setRelatoAtivo(item); setAba('mapa'); }} className="bg-slate-50 border border-slate-200/80 rounded-2xl p-3.5 flex items-center justify-between gap-2 cursor-pointer">
+                    <div>
+                      <span className="text-xs font-bold text-slate-700">{item.endereco || item.titulo || item.local}</span>
+                      <span className="block text-[11px] text-slate-500">{item.local} • {item.status}</span>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      {souAutor && excluirRelato && (
+                        <button type="button" onClick={(e) => { e.stopPropagation(); excluirRelato(item.id); }} className="p-1.5 text-slate-400 hover:text-red-600 cursor-pointer" title="Excluir ocorrência">
+                          <Trash2 size={15} />
+                        </button>
+                      )}
+                      <ChevronRight size={16} className="text-slate-400" />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </section>
+      </div>
+    </div>
+  );
+}
