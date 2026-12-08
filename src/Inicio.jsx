@@ -1,7 +1,8 @@
  import React, { useState, useEffect, useRef } from 'react';
 import { Shield, Bell, BellRing, MapPin, ChevronDown, CheckCircle2, CloudRain, ShieldAlert, PenTool, Search, Calendar, X, AlertTriangle, Trash2, ChevronRight, ShieldCheck, Users } from 'lucide-react';
-import { contarUsuariosNuvem, registrarPresencaNuvem } from './supabase';
-
+  useEffect(() => {
+    setStatsUsuarios({ totalCadastrados: 1, onlineAgora: 1 });
+  }, [usuario]);
 const REGIOES_JF = [
   { nome: 'Juiz de Fora • Toda a Cidade', bairros: [], pontosCriticos: 'Todos os corredores, encostas e bairros monitorados em Juiz de Fora.' },
   { nome: 'Juiz de Fora • Centro', bairros: ['centro', 'granbery', 'santa helena', 'são mateus', 'alto dos passos', 'boa vista', 'morro da glória', 'mariano procópio', 'fábrica', 'vale do ipê', 'getúlio vargas', 'rio branco', 'independência', 'halfeld', 'mergulhão'], pontosCriticos: 'Av. Rio Branco, Mergulhão, Av. Getúlio Vargas e Av. Brasil (Centro).' },
