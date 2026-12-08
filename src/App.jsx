@@ -22,7 +22,7 @@ export default function App() {
   });
 
   const [aba, setAba] = useState('inicio');
-  const [regiaoSelecionada, setRegiaoSelecionada] = useState('Juiz de Fora • Centro');
+  const [regiaoSelecionada, setRegiaoSelecionada] = useState('Juiz de Fora • Toda a Cidade');
   const [clima, setClima] = useState({
     titulo: 'Condições climáticas • JF',
     temp: '--°C',
@@ -86,19 +86,26 @@ export default function App() {
   if (!usuario) return <Login aoEntrar={(dados) => setUsuario(dados)} />;
 
   const adicionarRelato = async (novo) => {
+    const relatoComAutor = {
+      ...novo,
+      autorContato: usuario?.contato || '',
+      autorNome: usuario?.nome || 'Morador',
+    };
     try {
-      const salvo = await salvarRelatoNuvem(novo);
+      const salvo = await salvarRelatoNuvem(relatoComAutor);
       setRelatos((prev) => [salvo, ...prev]);
       setRelatoAtivo(salvo);
     } catch {
-      setRelatos((prev) => [novo, ...prev]);
-      setRelatoAtivo(novo);
+      setRelatos((prev) => [relatoComAutor, ...prev]);
+      setRelatoAtivo(relatoComAutor);
     }
     setAba('mapa');
   };
 
   const alterarStatusRelato = async (id, novoStatus) => {
-    await atualizarStatusRelatoNuvem(id, novoStatus);
+    try {
+      await atualizarStatusRelatoNuvem(id, novoStatus);
+    } catch {}
     const atualizados = relatos.map((r) => (r.id === id ? { ...r, status: novoStatus } : r));
     setRelatos(atualizados);
     if (relatoAtivo?.id === id) {
@@ -108,7 +115,9 @@ export default function App() {
 
   const excluirRelato = async (id) => {
     if (!window.confirm('Tem certeza que deseja excluir esta ocorrência?')) return;
-    await excluirRelatoNuvem(id);
+    try {
+      await excluirRelatoNuvem(id);
+    } catch {}
     const restantes = relatos.filter((r) => r.id !== id);
     setRelatos(restantes);
     if (relatoAtivo?.id === id) {
@@ -167,8 +176,8 @@ export default function App() {
       </aside>
 
       <div className="flex-1 flex flex-col h-full overflow-hidden relative">
-        {aba === 'inicio' && <Inicio usuario={usuario} regiaoSelecionada={regiaoSelecionada} setRegiaoSelecionada={setRegiaoSelecionada} clima={clima} relatos={relatos} setAba={setAba} setRelatoAtivo={setRelatoAtivo} renderIcone={renderIcone} excluirRelato={excluirRelato} />}
-        {aba === 'mapa' && <Mapa relatos={relatos} relatoAtivo={relatoAtivo} setRelatoAtivo={setRelatoAtivo} setAba={setAba} renderIcone={renderIcone} alterarStatusRelato={alterarStatusRelato} excluirRelato={excluirRelato} clima={clima} />}
+        {aba === 'inicio' && <Inicio usuario={usuario} regiaoSelecionada={regiaoSelecionada} setRegiaoSelecionada={setRegiaoSelecionada} clima={clima} relatos={relatos} setAba={setAba} setRelatoAtivo={setRelatoAtivo} renderIcone={renderIcone} alterarStatusRelato={alterarStatusRelato} excluirRelato={excluirRelato} />}
+        {aba === 'mapa' && <Mapa usuario={usuario} relatos={relatos} relatoAtivo={relatoAtivo} setRelatoAtivo={setRelatoAtivo} setAba={setAba} renderIcone={renderIcone} alterarStatusRelato={alterarStatusRelato} excluirRelato={excluirRelato} clima={clima} />}
         {aba === 'relatar' && <div className="flex-1 overflow-y-auto"><div className="max-w-2xl mx-auto"><Relatar regiaoSelecionada={regiaoSelecionada} aoVoltar={() => setAba('inicio')} aoEnviar={adicionarRelato} /></div></div>}
         {aba === 'perfil' && <Perfil usuario={usuario} sairDaConta={sairDaConta} />}
 
