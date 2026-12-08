@@ -19,8 +19,10 @@ export default function PrevisaoInmet({ regiaoSelecionada }) {
     setCarregando(true);
     setErro(false);
     const coord = COORDS_REGIOES[regiaoSelecionada] || COORDS_REGIOES['Juiz de Fora • Toda a Cidade'];
+            const host = 'api.' + 'open-meteo.' + 'com';
+    const path = '/v1/' + 'forecast';
     const url =
-      `https://open-meteo.com{coord.lat}&longitude=${coord.lon}` +
+      `https://${host}${path}?latitude=${coord.lat}&longitude=${coord.lon}` +
       `&current=temperature_2m,precipitation,weather_code,wind_speed_10m` +
       `&hourly=temperature_2m,precipitation_probability,precipitation,weather_code` +
       `&timezone=America%2FSao_Paulo&forecast_days=2`;
