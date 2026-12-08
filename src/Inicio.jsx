@@ -1,5 +1,5 @@
  import React, { useState, useEffect, useRef } from 'react';
-import { Shield, Bell, BellRing, MapPin, ChevronDown, CheckCircle2, CloudRain, ShieldAlert, PenTool, Search, Calendar, X, AlertTriangle, Trash2, ChevronRight, ShieldCheck, Users } from 'lucide-react';
+import { Shield, Bell, BellRing, MapPin, ChevronDown, CheckCircle2, CloudRain, Cloud, Sun, CloudSun, ShieldAlert, PenTool, Search, Calendar, X, AlertTriangle, Trash2, ChevronRight, ShieldCheck, Users } from 'lucide-react';
 
 const REGIOES_JF = [
   { nome: 'Juiz de Fora • Toda a Cidade', bairros: [], pontosCriticos: 'Todos os corredores, encostas e bairros monitorados em Juiz de Fora.' },
@@ -21,7 +21,7 @@ const COORDS_REGIOES = {
 
 export default function Inicio({ usuario, regiaoSelecionada, setRegiaoSelecionada, clima, relatos, setAba, setRelatoAtivo, renderIcone, alterarStatusRelato, excluirRelato }) {
   const [abrirRegioes, setAbrirRegioes] = useState(false);
-  const [abrirClima, setAbrirClima] = useState(false);
+  const [abrirClima, setAbrirClima] = useState(true);
   const [buscaTexto, setBuscaTexto] = useState('');
   const [apenasMinhaRegiao, setApenasMinhaRegiao] = useState(false);
   const [dataFiltro, setDataFiltro] = useState('');
@@ -43,23 +43,35 @@ export default function Inicio({ usuario, regiaoSelecionada, setRegiaoSelecionad
     const buscarClimaTempoReal = async () => {
       const coord = COORDS_REGIOES[regiaoSelecionada] || COORDS_REGIOES['Juiz de Fora • Toda a Cidade'];
       try {
-        const url = `https://open-meteo.com{coord.lat}&longitude=${coord.lon}&current=temperature_2m,precipitation,rain,weather_code,wind_gusts_10m&hourly=temperature_2m,precipitation_probability,precipitation,weather_code&timezone=America%2FSao_Paulo&forecast_days=1`;
+        const url = `https://open-meteo.com{coord.lat}&longitude=${coord.lon}&current=temperature_2m,precipitation,rain,weather_code,wind_gusts_10m&hourly=temperature_2m,precipitation_probability,precipitation,weather_code&timezone=America%2FSao_Paulo&forecast_days=2`;
         const resp = await fetch(url);
         if (!resp.ok) return;
         const data = await resp.json();
         if (!ativo || !data?.current) return;
 
-        const horaAtual = new Date().getHours();
-        const horas = (data.hourly?.time || []).map((t, i) => ({
-          horaNum: new Date(t).getHours(),
-          hora: `${String(new Date(t).getHours()).padStart(2, '0')}:00`,
-          temp: Math.round(data.hourly.temperature_2m?.[i] ?? 0),
-          prob: data.hourly.precipitation_probability?.[i] ?? 0,
-          mm: data.hourly.precipitation?.[i] ?? 0,
-          code: data.hourly.weather_code?.[i] ?? 0,
-        }));
+        const agoraSP = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/Sao_Paulo' }));
+        const horaAtual = agoraSP.getHours();
+        const diaAtual = agoraSP.getDate();
 
-        const proximas = horas.filter((h) => h.horaNum >= horaAtual).slice(0, 6);
+        const horas = (data.hourly?.time || []).map((t, i) => {
+          const dt = new Date(t);
+          return {
+            dia: dt.getDate(),
+            horaNum: dt.getHours(),
+            hora: `${String(dt.getHours()).padStart(2, '0')}h`,
+            temp: Math.round(data.hourly.temperature_2m?.[i] ?? 0),
+            prob: data.hourly.precipitation_probability?.[i] ?? 0,
+            mm: data.hourly.precipitation?.[i] ?? 0,
+            code: data.hourly.weather_code?.[i] ?? 0,
+          };
+        });
+
+        const proximas = horas
+          .filter((h) => h.dia > diaAtual || (h.dia === diaAtual && h.horaNum >= horaAtual))
+          .slice(0, 6)
+          .map((h, idx) => (idx === 0 ? { ...h, hora: 'Agora' } : h));
+
+        const probAtual = proximas[0]?.prob ?? 0;
         const maxProb = proximas.reduce((m, h) => Math.max(m, h.prob), 0);
         const chuvaAtual = Number(data.current.precipitation || 0);
         const rajada = Math.round(Number(data.current.wind_gusts_10m || 0));
@@ -67,23 +79,24 @@ export default function Inicio({ usuario, regiaoSelecionada, setRegiaoSelecionad
 
         setClimaAoVivo({
           temp: `${Math.round(data.current.temperature_2m)}°C`,
-          probChuva: `${maxProb}%`,
+          probChuva: `${probAtual}%`,
+          maxProbChuva: `${maxProb}%`,
           volume: `${chuvaAtual.toFixed(1).replace('.', ',')} mm`,
           vento: `${rajada} km/h`,
-          atualizadoEm: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
+          atualizadoEm: agoraSP.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
           proximasHoras: proximas,
         });
 
         if (wcode >= 95 || chuvaAtual >= 15 || rajada >= 60) {
           setAlertaMeteo({
             severidade: 'Perigo • Tempestade / Chuva Forte',
-            descricao: `Instabilidade severa detectada em ${regiaoSelecionada.replace('Juiz de Fora • ', '')}: chuva de ${chuvaAtual.toFixed(1)} mm/h e rajadas de até ${rajada} km/h.`,
+            descricao: `Instabilidade severa em ${regiaoSelecionada.replace('Juiz de Fora • ', '')}: chuva de ${chuvaAtual.toFixed(1)} mm/h e rajadas de até ${rajada} km/h.`,
             riscos: 'Risco elevado de alagamentos rápidos, queda de galhos e deslizamentos em encostas.',
           });
         } else if (wcode >= 63 || maxProb >= 75 || chuvaAtual >= 5) {
           setAlertaMeteo({
             severidade: 'Atenção • Chuva Moderada a Forte',
-            descricao: `Alta probabilidade de chuva (${maxProb}%) nas próximas horas na região de ${regiaoSelecionada.replace('Juiz de Fora • ', '')}.`,
+            descricao: `Alta probabilidade de chuva (${maxProb}%) nas próximas horas em ${regiaoSelecionada.replace('Juiz de Fora • ', '')}.`,
             riscos: 'Evite áreas historicamente alagáveis e encostas instáveis.',
           });
         } else {
@@ -96,7 +109,6 @@ export default function Inicio({ usuario, regiaoSelecionada, setRegiaoSelecionad
     const timer = setInterval(buscarClimaTempoReal, 300000);
     return () => { ativo = false; clearInterval(timer); };
   }, [regiaoSelecionada]);
-
   const climaEfetivo = climaAoVivo || clima || { temp: '--', probChuva: '0%', volume: '0 mm', proximasHoras: [] };
 
   const infoRegiaoAtual = REGIOES_JF.find((r) => r.nome === regiaoSelecionada) || REGIOES_JF[0];
@@ -164,7 +176,7 @@ export default function Inicio({ usuario, regiaoSelecionada, setRegiaoSelecionad
   const encerrados = relatosFiltrados.filter((r) => r.status === 'Normalizado' || r.status === 'Finalizada' || String(r.status || '').startsWith('Finalizad'));
 
   const volumeNum = parseFloat(String(climaEfetivo.volume || '0').replace(',', '.')) || 0;
-  const probNum = parseInt(String(climaEfetivo.probChuva || '0').replace(/\D/g, ''), 10) || 0;
+  const probNum = parseInt(String(climaEfetivo.maxProbChuva || climaEfetivo.probChuva || '0').replace(/\D/g, ''), 10) || 0;
   const gravesAtivos = ativos.filter((r) => r.tipo === 'Alagamento' || r.tipo === 'Deslizamento' || r.tipo === 'Via interditada').length;
 
   let nivel = 'normal';
@@ -174,7 +186,7 @@ export default function Inicio({ usuario, regiaoSelecionada, setRegiaoSelecionad
 
   const defesaCivil = {
     normal: { nivel: 'Normalidade', corCard: 'bg-emerald-50 border-emerald-200 text-emerald-950', corBadge: 'bg-emerald-600 text-white', corBotao: 'bg-white border border-emerald-200 text-emerald-900', texto: `Sem ocorrências críticas em ${infoRegiaoAtual.nome.replace('Juiz de Fora • ', '')}. Monitoramento preventivo ativo.` },
-    observacao: { nivel: 'Observação', corCard: 'bg-amber-50 border-amber-300 text-amber-950', corBadge: 'bg-amber-500 text-white', corBotao: 'bg-white border border-amber-300 text-amber-900', texto: `Possibilidade de chuva moderada (${climaEfetivo.probChuva}). Atenção redobrada em: ${infoRegiaoAtual.pontosCriticos}` },
+    observacao: { nivel: 'Observação', corCard: 'bg-amber-50 border-amber-300 text-amber-950', corBadge: 'bg-amber-500 text-white', corBotao: 'bg-white border border-amber-300 text-amber-900', texto: `Possibilidade de chuva moderada (${climaEfetivo.maxProbChuva || climaEfetivo.probChuva}). Atenção redobrada em: ${infoRegiaoAtual.pontosCriticos}` },
     atencao: { nivel: 'Atenção', corCard: 'bg-orange-50 border-orange-300 text-orange-950', corBadge: 'bg-orange-600 text-white', corBotao: 'bg-white border border-orange-300 text-orange-900', texto: `Risco de alagamentos e enxurradas. Evite deslocamentos em: ${infoRegiaoAtual.pontosCriticos}` },
     alerta: { nivel: 'Alerta Máximo', corCard: 'bg-red-600 border-red-700 text-white', corBadge: 'bg-white text-red-700', corBotao: 'bg-red-700 border border-red-500 text-white', texto: `Chuva forte ou múltiplas ocorrências críticas! Procure local seguro. Defesa Civil: 199 | Bombeiros: 193.` },
   }[nivel];
@@ -249,20 +261,7 @@ export default function Inicio({ usuario, regiaoSelecionada, setRegiaoSelecionad
                 <span className="text-sm font-extrabold text-slate-900">{regiaoSelecionada}</span>
               </div>
             </div>
-            <ChevronDown size={18} className="text-slate-500" />
-          </button>
-          {abrirRegioes && (
-            <div className="mt-1.5 bg-white border border-slate-200 rounded-2xl shadow-lg overflow-hidden">
-              {REGIOES_JF.map((reg) => (
-                <button key={reg.nome} type="button" onClick={() => { setRegiaoSelecionada(reg.nome); setAbrirRegioes(false); }} className={`w-full text-left px-4 py-3 text-sm font-bold flex items-center justify-between hover:bg-blue-50 cursor-pointer ${reg.nome === regiaoSelecionada ? 'bg-blue-50 text-blue-700' : 'text-slate-700'}`}>
-                  <span>{reg.nome}</span>
-                  {reg.nome === regiaoSelecionada && <CheckCircle2 size={16} />}
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-                <section className={`rounded-3xl p-5 border shadow-sm space-y-3 ${defesaCivil.corCard}`}>
+        <section className={`rounded-3xl p-5 border shadow-sm space-y-3 ${defesaCivil.corCard}`}>
           <div className="flex items-start justify-between gap-2">
             <span className={`inline-flex items-center gap-1.5 text-xs font-extrabold uppercase px-3 py-1 rounded-full ${defesaCivil.corBadge}`}>
               <ShieldAlert size={14} /> {defesaCivil.nivel}
@@ -286,32 +285,32 @@ export default function Inicio({ usuario, regiaoSelecionada, setRegiaoSelecionad
             </div>
           )}
 
-          {abrirClima && (
-            <div className="bg-white/90 rounded-2xl p-3.5 text-slate-900 space-y-3 border border-black/10">
-              <div className="flex items-center justify-between text-[11px] text-slate-500 font-semibold">
-                <span>Fonte: Open-Meteo • {regiaoSelecionada.replace('Juiz de Fora • ', '')}</span>
-                {climaEfetivo.atualizadoEm && <span>Às {climaEfetivo.atualizadoEm}</span>}
-              </div>
-              <div className="grid grid-cols-3 gap-2 text-center">
-                <div className="bg-slate-50 p-2 rounded-xl"><span className="block text-[11px] text-slate-500">Temperatura</span><strong className="text-sm font-extrabold">{climaEfetivo.temp || '--'}</strong></div>
-                <div className="bg-slate-50 p-2 rounded-xl"><span className="block text-[11px] text-slate-500">Chuva</span><strong className="text-sm font-extrabold">{climaEfetivo.probChuva || '0%'}</strong></div>
-                <div className="bg-slate-50 p-2 rounded-xl"><span className="block text-[11px] text-slate-500">Volume / Vento</span><strong className="text-sm font-extrabold">{climaEfetivo.volume || '0 mm'} {climaEfetivo.vento ? `• ${climaEfetivo.vento}` : ''}</strong></div>
-              </div>
-              {Array.isArray(climaEfetivo.proximasHoras) && climaEfetivo.proximasHoras.length > 0 && (
-                <div className="grid grid-cols-3 sm:grid-cols-6 gap-1.5">
-                  {climaEfetivo.proximasHoras.map((h, idx) => (
-                    <div key={idx} className="bg-slate-50 rounded-xl p-2 text-center border border-slate-200/70">
-                      <span className="block text-[11px] font-bold text-slate-500">{h.hora}</span>
-                      <span className="block text-xs font-extrabold text-slate-900">{h.temp}°C</span>
-                      <span className="block text-[10px] font-bold text-blue-600">{h.prob}%</span>
-                    </div>
-                  ))}
+          {abrirClima && Array.isArray(climaEfetivo.proximasHoras) && climaEfetivo.proximasHoras.length > 0 && (
+            <div className="bg-white/95 rounded-2xl p-4 text-slate-900 space-y-3 border border-black/10">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <span className="text-sm font-extrabold text-slate-900">Previsão por hora</span>
+                  <span className="text-[11px] font-medium text-slate-500">Fonte: Open-Meteo • {regiaoSelecionada.replace('Juiz de Fora • ', '')}</span>
                 </div>
-              )}
+                {climaEfetivo.atualizadoEm && <span className="text-[11px] font-semibold text-slate-400">Atualizado {climaEfetivo.atualizadoEm}</span>}
+              </div>
+
+              <div className="grid grid-cols-3 sm:grid-cols-6 gap-2 text-center">
+                {climaEfetivo.proximasHoras.map((h, idx) => {
+                  const IconeClima = h.prob >= 40 || h.code >= 51 ? CloudRain : h.code >= 3 ? Cloud : h.code >= 1 ? CloudSun : Sun;
+                  return (
+                    <div key={idx} className="py-1.5 px-1 rounded-xl flex flex-col items-center gap-1">
+                      <span className="text-xs font-semibold text-slate-600">{h.hora}</span>
+                      <IconeClima size={22} className={h.prob >= 40 ? 'text-slate-600' : h.code === 0 ? 'text-amber-500' : 'text-slate-500'} />
+                      <span className="text-sm font-extrabold text-slate-900">{h.temp}°C</span>
+                      <span className={`text-xs font-bold ${h.prob >= 40 ? 'text-blue-600' : 'text-slate-500'}`}>{h.prob}%</span>
+                    </div>
+                  );
+                })}
+              </div>
             </div>
           )}
         </section>
-
         <section className="space-y-3">
           <div className="flex items-center justify-between">
             <h2 className="text-lg font-extrabold text-slate-900">Ocorrências em Juiz de Fora</h2>
@@ -368,6 +367,7 @@ export default function Inicio({ usuario, regiaoSelecionada, setRegiaoSelecionad
                       </div>
                       <ChevronRight size={18} className="text-slate-400 shrink-0 mt-1" />
                     </div>
+
                     {souAutor && (
                       <div onClick={(e) => e.stopPropagation()} className="pt-2 border-t border-slate-100 flex flex-wrap items-center gap-2">
                         {alterarStatusRelato && item.status !== 'Em andamento' && (
