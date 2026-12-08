@@ -64,6 +64,22 @@ export async function atualizarStatusRelatoNuvem(id, novoStatus) {
   }
 }
 
+export async function excluirRelatoNuvem(id) {
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/relatos?id=eq.${id}`, {
+      method: 'DELETE',
+      headers,
+    });
+    if (!res.ok) throw new Error();
+  } catch {
+    // Fallback local
+  }
+  const locais = JSON.parse(localStorage.getItem('alertajf_relatos_local') || '[]');
+  const filtrados = locais.filter((r) => r.id !== id);
+  localStorage.setItem('alertajf_relatos_local', JSON.stringify(filtrados));
+  return true;
+}
+
 export async function cadastrarUsuarioNuvem(usuario) {
   try {
     const res = await fetch(`${SUPABASE_URL}/rest/v1/usuarios`, {
