@@ -1,4 +1,4 @@
-const [statsUsuarios, setStatsUsuario import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Shield, ShieldAlert, Bell, BellRing, ChevronDown, CloudRain, AlertTriangle, PenTool, Droplets, Clock, X, CheckCircle2, ShieldCheck, Calendar, ChevronRight, Trash2, MapPin, Users, Search } from 'lucide-react';
 import { buscarEstatisticasUsuarios } from './supabase';
 const REGIOES_JF = [
