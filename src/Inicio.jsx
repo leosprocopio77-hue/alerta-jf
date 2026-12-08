@@ -1,4 +1,4 @@
- import React, { useState, useEffect, useRef } from 'react';
+const [statsUsuarios, setStatsUsuario import React, { useState, useEffect, useRef } from 'react';
 import { Shield, ShieldAlert, Bell, BellRing, ChevronDown, CloudRain, AlertTriangle, PenTool, Droplets, Clock, X, CheckCircle2, ShieldCheck, Calendar, ChevronRight, Trash2, MapPin, Users, Search } from 'lucide-react';
 import { buscarEstatisticasUsuarios } from './supabase';
 const REGIOES_JF = [
@@ -23,6 +23,29 @@ export default function Inicio({ usuario, regiaoSelecionada, setRegiaoSelecionad
   const [historicoAlertas, setHistoricoAlertas] = useState([]);
   const [naoLidas, setNaoLidas] = useState(0);
   const [statsUsuarios, setStatsUsuarios] = useState({ totalCadastrados: 1, onlineAgora: 1 });
+   const [alertaInmet, setAlertaInmet] = useState(null);
+
+  useEffect(() => {
+    let ativo = true;
+    const buscarInmet = async () => {
+      try {
+        const resp = await fetch('https://inmet.gov.br');
+        if (!resp.ok) return;
+        const json = await resp.json();
+        const lista = [...(json?.hoje || []), ...(json?.futuro || [])];
+        const avisoJF = lista.find((a) => {
+          const texto = JSON.stringify(a).toLowerCase();
+          return texto.includes('juiz de fora') || texto.includes('3136702') || texto.includes('zona da mata');
+        });
+        if (ativo) setAlertaInmet(avisoJF || null);
+      } catch {
+        if (ativo) setAlertaInmet(null);
+      }
+    };
+    buscarInmet();
+    return () => { ativo = false; };
+  }, []);
+
 
   const idsNotificadosRef = useRef(new Set());
   const ultimoAlertaClimaRef = useRef('');
@@ -208,7 +231,7 @@ export default function Inicio({ usuario, regiaoSelecionada, setRegiaoSelecionad
           )}
         </div>
 
-        <section className={`rounded-3xl p-5 border shadow-sm space-y-3 ${defesaCivil.corCard}`}>
+                <section className={`rounded-3xl p-5 border shadow-sm space-y-3 ${defesaCivil.corCard}`}>
           <div className="flex items-start justify-between gap-2">
             <span className={`inline-flex items-center gap-1.5 text-xs font-extrabold uppercase px-3 py-1 rounded-full ${defesaCivil.corBadge}`}>
               <ShieldAlert size={14} /> {defesaCivil.nivel}
@@ -219,7 +242,21 @@ export default function Inicio({ usuario, regiaoSelecionada, setRegiaoSelecionad
           </div>
           <p className="text-xs md:text-sm font-medium leading-relaxed">{defesaCivil.texto}</p>
 
+          {alertaInmet && (
+            <div className="bg-white/95 border border-black/15 rounded-2xl p-3 text-slate-900 space-y-1">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[11px] font-extrabold uppercase tracking-wider bg-slate-900 text-white px-2.5 py-0.5 rounded-full">
+                  Aviso Oficial INMET • {alertaInmet.severidade || 'Ativo'}
+                </span>
+                {alertaInmet.fim && <span className="text-[11px] font-semibold text-slate-500">Até {alertaInmet.fim}</span>}
+              </div>
+              <p className="text-xs font-extrabold text-slate-900">{alertaInmet.descricao || alertaInmet.evento || 'Alerta meteorológico vigente para Juiz de Fora'}</p>
+              {alertaInmet.riscos && <p className="text-[11px] text-slate-600 leading-snug">{Array.isArray(alertaInmet.riscos) ? alertaInmet.riscos[0] : alertaInmet.riscos}</p>}
+            </div>
+          )}
+
           {abrirClima && (
+
             <div className="bg-white/90 rounded-2xl p-3.5 text-slate-900 space-y-3 border border-black/10">
               <div className="grid grid-cols-3 gap-2 text-center">
                 <div className="bg-slate-50 p-2 rounded-xl"><span className="block text-[11px] text-slate-500">Temperatura</span><strong className="text-sm font-extrabold">{clima.temp || '--'}</strong></div>
