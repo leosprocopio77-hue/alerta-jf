@@ -43,7 +43,7 @@ export default function Inicio({ usuario, regiaoSelecionada, setRegiaoSelecionad
     const buscarClimaTempoReal = async () => {
       const coord = COORDS_REGIOES[regiaoSelecionada] || COORDS_REGIOES['Juiz de Fora • Toda a Cidade'];
       try {
-        const url = `https://open-meteo.com{coord.lat}&longitude=${coord.lon}&current=temperature_2m,precipitation,rain,weather_code,wind_gusts_10m&hourly=temperature_2m,precipitation_probability,precipitation,weather_code&timezone=America%2FSao_Paulo&forecast_days=2`;
+       const url = `https://open-meteo.com{coord.lat}&longitude=${coord.lon}&current=temperature_2m,precipitation,rain,weather_code,wind_gusts_10m&hourly=temperature_2m,precipitation_probability,precipitation,weather_code&timezone=America%2FSao_Paulo&forecast_days=2`;
         const resp = await fetch(url);
         if (!resp.ok) return;
         const data = await resp.json();
