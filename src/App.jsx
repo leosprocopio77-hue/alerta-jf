@@ -8,72 +8,8 @@ import Relatar from './Relatar';
 import Perfil from './Perfil';
 import { buscarRelatosNuvem, salvarRelatoNuvem, atualizarStatusRelatoNuvem, excluirRelatoNuvem } from './supabase';
 
-delete L.Icon.Default.prototype._getIconUrl;
-L.Icon.Default.mergeOptions({
-  iconRetinaUrl: 'https://cloudflare.com',
-  iconUrl: 'https://cloudflare.com',
-  shadowUrl: 'https://cloudflare.com',
-});
-
-export default function App() {
-  const [usuario, setUsuario] = useState(() => {
-    const salvo = localStorage.getItem('alertajf_usuario');
-    return salvo ? JSON.parse(salvo) : null;
-  });
-
-  const [aba, setAba] = useState('inicio');
-  const [regiaoSelecionada, setRegiaoSelecionada] = useState('Juiz de Fora • Toda a Cidade');
-  const [clima, setClima] = useState({
-    titulo: 'Condições climáticas • JF',
-    temp: '--°C',
-    desc: 'Conectando previsão em tempo real...',
-    probChuva: '--%',
-    volume: '0.0 mm',
-    proximasHoras: [],
-  });
-  const [relatos, setRelatos] = useState([]);
-  const [relatoAtivo, setRelatoAtivo] = useState(null);
-
-    useEffect(() => {
-    const urlClima =
-      'https://open-meteo.com';
-
-    fetch(urlClima)
-      .then((res) => res.json())
-      .then((data) => {
-        if (data?.current && data?.hourly?.time) {
-          const agora = new Date();
-          const horaAtualStr = `${agora.getFullYear()}-${String(agora.getMonth() + 1).padStart(2, '0')}-${String(agora.getDate()).padStart(2, '0')}T${String(agora.getHours()).padStart(2, '0')}:00`;
-          let idxInicio = data.hourly.time.findIndex((t) => t >= horaAtualStr);
-          if (idxInicio < 0) idxInicio = agora.getHours();
-
-          const proximas = [];
-          for (let i = 0; i < 6; i++) {
-            const idx = idxInicio + i;
-            if (data.hourly.time[idx]) {
-              proximas.push({
-                hora: data.hourly.time[idx].slice(11, 16),
-                temp: Math.round(data.hourly.temperature_2m[idx]),
-                prob: data.hourly.precipitation_probability?.[idx] ?? 0,
-              });
-            }
-          }
-
-          const probAgora = proximas[0]?.prob ?? 0;
-          const volAtual = Number(data.current.precipitation ?? 0).toFixed(1);
-          setClima({
-            titulo: probAgora >= 50 ? 'Alerta de chuva em JF' : 'Previsão de chuva • JF',
-            temp: `${Math.round(data.current.temperature_2m)}°C`,
-            desc: `Chance de chuva agora: ${probAgora}% • Volume: ${volAtual} mm`,
-            probChuva: `${probAgora}%`,
-            volume: `${volAtual} mm`,
-            proximasHoras: proximas,
-          });
-        }
-      })
-      .catch(() => {});
-
-        let ultimoHash = '';
+  useEffect(() => {
+    let ultimoHash = '';
     const carregar = async () => {
       const nuvem = await buscarRelatosNuvem();
       if (Array.isArray(nuvem)) {
@@ -85,6 +21,10 @@ export default function App() {
         }
       }
     };
+    carregar();
+    const intervalo = setInterval(carregar, 30000);
+    return () => clearInterval(intervalo);
+  }, []);
     carregar();
     const intervalo = setInterval(carregar, 30000);
     return () => clearInterval(intervalo);
