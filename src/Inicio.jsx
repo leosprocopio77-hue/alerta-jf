@@ -281,13 +281,13 @@ export default function Inicio({ usuario, regiaoSelecionada, setRegiaoSelecionad
                 <span className="text-sm font-extrabold text-slate-900">{regiaoSelecionada}</span>
               </div>
             </div>
-        <section className={`rounded-3xl p-5 border shadow-sm space-y-3 ${defesaCivil.corCard}`}>
+                <section className={`rounded-3xl p-5 border shadow-sm space-y-3 ${defesaCivil.corCard}`}>
           <div className="flex items-start justify-between gap-2">
             <span className={`inline-flex items-center gap-1.5 text-xs font-extrabold uppercase px-3 py-1 rounded-full ${defesaCivil.corBadge}`}>
               <ShieldAlert size={14} /> {defesaCivil.nivel}
             </span>
             <button type="button" onClick={() => setAbrirClima(!abrirClima)} className={`text-xs font-bold px-3 py-1.5 rounded-xl flex items-center gap-1 cursor-pointer ${defesaCivil.corBotao}`}>
-              <CloudRain size={14} /> {climaEfetivo.temp || '--'} • {climaEfetivo.probChuva || '0%'} <ChevronDown size={14} />
+              <CloudRain size={14} /> {climaEfetivo.proximasHoras?.[0]?.temp !== undefined ? `${climaEfetivo.proximasHoras[0].temp}°C` : (climaEfetivo.temp || '--')} • {climaEfetivo.proximasHoras?.[0]?.prob !== undefined ? `${climaEfetivo.proximasHoras[0].prob}%` : (climaEfetivo.probChuva || '0%')} <ChevronDown size={14} />
             </button>
           </div>
           <p className="text-xs md:text-sm font-medium leading-relaxed">{defesaCivil.texto}</p>
