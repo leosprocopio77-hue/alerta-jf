@@ -179,7 +179,7 @@ export default function Inicio({ regiaoSelecionada, setRegiaoSelecionada, clima,
       texto: `Pancadas de chuva previstas para Juiz de Fora. Pontos de atenção: ${infoRegiaoAtual.pontosCriticos}`
     };
   }
- return (
+  return (
     <div className="flex-1 overflow-y-auto pb-24 md:pb-8">
       <header className="bg-white px-4 md:px-8 pt-4 pb-3 flex items-center justify-between border-b border-slate-100 md:hidden">
         <div className="flex items-center gap-1.5">
