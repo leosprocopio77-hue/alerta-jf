@@ -1,29 +1,34 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { Shield, ShieldAlert, Bell, BellRing, ChevronDown, CloudRain, AlertTriangle, PenTool, Droplets, Clock, X, CheckCircle2, ShieldCheck, Calendar, ChevronRight, Trash2, MapPin, Users, Search } from 'lucide-react';
-import { buscarEstatisticasUsuarios } from './supabase';
+ import React, { useState, useEffect, useRef } from 'react';
+import { Shield, Bell, BellRing, MapPin, ChevronDown, CheckCircle2, CloudRain, ShieldAlert, PenTool, Search, Calendar, X, AlertTriangle, Trash2, ChevronRight, ShieldCheck, Users } from 'lucide-react';
+import { contarUsuariosNuvem, registrarPresencaNuvem } from './supabase';
+
 const REGIOES_JF = [
- { nome: 'Juiz de Fora • Toda a Cidade', bairros: [], pontosCriticos: 'Todos os corredores, encostas e bairros monitorados em Juiz de Fora.' },
+  { nome: 'Juiz de Fora • Toda a Cidade', bairros: [], pontosCriticos: 'Todos os corredores, encostas e bairros monitorados em Juiz de Fora.' },
   { nome: 'Juiz de Fora • Centro', bairros: ['centro', 'granbery', 'santa helena', 'são mateus', 'alto dos passos', 'boa vista', 'morro da glória', 'mariano procópio', 'fábrica', 'vale do ipê', 'getúlio vargas', 'rio branco', 'independência', 'halfeld', 'mergulhão'], pontosCriticos: 'Av. Rio Branco, Mergulhão, Av. Getúlio Vargas e Av. Brasil (Centro).' },
-  { nome: 'Juiz de Fora • São Pedro', bairros: ['são pedro', 'cruzeiro de santo antônio', 'marilândia', 'martelos', 'novo horizonte', 'aeroporto', 'borboleta', 'santos dumont', 'jardim da serra', 'adolfo vireque', 'serro azul', 'ufjf'], pontosCriticos: 'Av. Presidente Costa e Silva, Rua José Lourenço e acessos ao Campus UFJF.' },
-  { nome: 'Juiz de Fora • Benfica', bairros: ['benfica', 'nova era', 'santa cruz', 'barbosa lage', 'jockey club', 'carlos chagas', 'cerâmica', 'francisco bernardino', 'industrial', 'araújo', 'milho branco', 'monte castelo', 'barreira do triunfo'], pontosCriticos: 'Av. Juscelino Kubitschek (JK), Ponte de Benfica, Industrial e Barbosa Lage.' },
-  { nome: 'Juiz de Fora • Zona Sul', bairros: ['cascatinha', 'teixeiras', 'salvaterra', 'ipiranga', 'sagrado coração', 'santa luzia', 'graminha', 'estrela sul', 'bom pastor', 'jardim glória', 'vale verde', 'arco-íris', 'aeroporto'], pontosCriticos: 'Av. Deusdedith Salgado, Santa Luzia, Ipiranga e encostas do Sagrado Coração.' },
-  { nome: 'Juiz de Fora • Zona Leste', bairros: ['manoel honório', 'bairu', 'bonfim', 'progresso', 'santa rita', 'linhares', 'vitorino braga', 'são bernardo', 'são benedito', 'grama', 'filgueiras', 'nossa senhora aparecida', 'bandeirantes'], pontosCriticos: 'Av. Brasil (altura Manoel Honório/Vitorino Braga), Progresso, Linhares e Santa Rita.' }
+  { nome: 'Juiz de Fora • São Pedro', bairros: ['são pedro', 'aeroporto', 'cruzeiro de santo antônio', 'martelos', 'novo horizonte', 'marilândia', 'borboleta', 'serra d’água', 'serra dagua', 'adolpho vireque', 'santos dumont'], pontosCriticos: 'Av. Presidente Costa e Silva, trevo do São Pedro e acesso à UFJF.' },
+  { nome: 'Juiz de Fora • Benfica', bairros: ['benfica', 'industrial', 'barbosa lage', 'jockey', 'nova era', 'santa cruz', 'araújo', 'barreira do triunfo', 'república', 'milho branco', 'fontesville', 'cerâmica', 'esplanada', 'francisco bernardino', 'jk'], pontosCriticos: 'Av. Juscelino Kubitschek (JK), ponte de Benfica e Distrito Industrial.' },
+  { nome: 'Juiz de Fora • Zona Sul', bairros: ['cascatinha', 'salvaterra', 'teixeiras', 'ipiranga', 'sagrado coração', 'santa luzia', 'graminha', 'estrela sul', 'bom pastor', 'vale do ipê', 'dom bosco', 'barão do rio branco'], pontosCriticos: 'Av. Deusdedith Salgado, trevo do Cascatinha e encostas do Dom Bosco.' },
+  { nome: 'Juiz de Fora • Zona Leste', bairros: ['manoel honório', 'bairu', 'progresso', 'santa rita', 'bonfim', 'linhares', 'vila ideal', 'olavo costa', 'são benedito', 'vitorino braga', 'nossa senhora aparecida', 'marumbi', 'três moinhos', 'filgueiras', 'bandeirantes'], pontosCriticos: 'Encostas do Santa Rita, Linhares, Vila Ideal, Olavo Costa e ponte do Manoel Honório.' },
 ];
 
-export default function Inicio({ usuario, regiaoSelecionada, setRegiaoSelecionada, clima, relatos, setAba, setRelatoAtivo, renderIcone, excluirRelato }) {
-  const [abrirClima, setAbrirClima] = useState(false);
+export default function Inicio({ usuario, regiaoSelecionada, setRegiaoSelecionada, clima, relatos, setAba, setRelatoAtivo, renderIcone, alterarStatusRelato, excluirRelato }) {
   const [abrirRegioes, setAbrirRegioes] = useState(false);
-  const [abrirNotif, setAbrirNotif] = useState(false);
+  const [abrirClima, setAbrirClima] = useState(false);
   const [buscaTexto, setBuscaTexto] = useState('');
-  const [dataFiltro, setDataFiltro] = useState('');
   const [apenasMinhaRegiao, setApenasMinhaRegiao] = useState(false);
-
-  const [notifAtiva, setNotifAtiva] = useState(() => localStorage.getItem('alertajf_notif_ativa') === 'true');
-  const [escopoNotif, setEscopoNotif] = useState(() => localStorage.getItem('alertajf_notif_escopo') || 'regiao');
-  const [historicoAlertas, setHistoricoAlertas] = useState([]);
+  const [dataFiltro, setDataFiltro] = useState('');
+  const [abrirNotif, setAbrirNotif] = useState(false);
   const [naoLidas, setNaoLidas] = useState(0);
   const [statsUsuarios, setStatsUsuarios] = useState({ totalCadastrados: 1, onlineAgora: 1 });
-   const [alertaInmet, setAlertaInmet] = useState(null);
+  const [alertaInmet, setAlertaInmet] = useState(null);
+
+  const [notifAtiva, setNotifAtiva] = useState(() => typeof Notification !== 'undefined' && Notification.permission === 'granted');
+  const [escopoNotif, setEscopoNotif] = useState(() => localStorage.getItem('alertajf_notif_escopo') || 'regiao');
+  const [historicoAlertas, setHistoricoAlertas] = useState(() => {
+    try { return JSON.parse(localStorage.getItem('alertajf_historico_alertas') || '[]'); } catch { return []; }
+  });
+
+  const idsVistosRef = useRef(null);
 
   useEffect(() => {
     let ativo = true;
@@ -46,20 +51,24 @@ export default function Inicio({ usuario, regiaoSelecionada, setRegiaoSelecionad
     return () => { ativo = false; };
   }, []);
 
-
-  const idsNotificadosRef = useRef(new Set());
-  const ultimoAlertaClimaRef = useRef('');
-
   useEffect(() => {
     let ativo = true;
-    const atualizarStats = async () => {
-      const dados = await buscarEstatisticasUsuarios(usuario?.contato);
-      if (ativo && dados) setStatsUsuarios(dados);
+    const atualizarPresenca = async () => {
+      try {
+        if (usuario?.contato) await registrarPresencaNuvem(usuario.contato);
+        const dados = await contarUsuariosNuvem();
+        if (ativo && dados) {
+          setStatsUsuarios({
+            totalCadastrados: Math.max(1, dados.totalCadastrados || 1),
+            onlineAgora: Math.max(1, dados.onlineAgora || 1),
+          });
+        }
+      } catch {}
     };
-    atualizarStats();
-    const timer = setInterval(atualizarStats, 30000);
+    atualizarPresenca();
+    const timer = setInterval(atualizarPresenca, 20000);
     return () => { ativo = false; clearInterval(timer); };
-  }, [usuario?.contato]);
+  }, [usuario]);
 
   const infoRegiaoAtual = REGIOES_JF.find((r) => r.nome === regiaoSelecionada) || REGIOES_JF[0];
   const pertenceARegiao = (item) => {
@@ -68,86 +77,111 @@ export default function Inicio({ usuario, regiaoSelecionada, setRegiaoSelecionad
     return infoRegiaoAtual.bairros.some((b) => texto.includes(b));
   };
 
-  const dispararNotificacao = (titulo, corpo, chaveUnica) => {
-    if (chaveUnica && idsNotificadosRef.current.has(chaveUnica)) return;
-    if (chaveUnica) idsNotificadosRef.current.add(chaveUnica);
-    const agora = new Date();
-    const horaStr = String(agora.getHours()).padStart(2, '0') + ':' + String(agora.getMinutes()).padStart(2, '0');
-    setHistoricoAlertas((prev) => [{ id: Date.now() + Math.random(), titulo, corpo, hora: horaStr }, ...prev.slice(0, 14)]);
-    setNaoLidas((n) => n + 1);
-    if ('Notification' in window && Notification.permission === 'granted') {
-      try { new Notification(titulo, { body: corpo }); } catch {}
+  useEffect(() => {
+    if (!Array.isArray(relatos)) return;
+    if (idsVistosRef.current === null) {
+      idsVistosRef.current = new Set(relatos.map((r) => r.id));
+      return;
     }
-  };
+    const novos = relatos.filter((r) => !idsVistosRef.current.has(r.id));
+    if (novos.length === 0) return;
+
+    novos.forEach((r) => idsVistosRef.current.add(r.id));
+
+    novos.forEach((item) => {
+      if (item.autorContato && usuario?.contato && item.autorContato === usuario.contato) return;
+      if (escopoNotif === 'regiao' && !pertenceARegiao(item)) return;
+
+      const novoAviso = {
+        id: Date.now() + Math.random(),
+        titulo: `${item.tipo || 'Alerta'} • ${item.local || 'Juiz de Fora'}`,
+        corpo: item.endereco || item.titulo || 'Nova ocorrência registrada.',
+        hora: item.hora || new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
+      };
+
+      setHistoricoAlertas((prev) => {
+        const atual = [novoAviso, ...prev].slice(0, 20);
+        localStorage.setItem('alertajf_historico_alertas', JSON.stringify(atual));
+        return atual;
+      });
+      setNaoLidas((n) => n + 1);
+
+      if (notifAtiva && typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+        try { new Notification(`AlertaJF: ${novoAviso.titulo}`, { body: novoAviso.corpo }); } catch {}
+      }
+    });
+  }, [relatos, escopoNotif, notifAtiva, regiaoSelecionada, usuario]);
 
   const ativarNotificacoes = async () => {
-    if ('Notification' in window && Notification.permission !== 'granted') {
-      const perm = await Notification.requestPermission();
-      if (perm !== 'granted') return alert('Permita as notificações no navegador.');
+    if (typeof Notification === 'undefined') {
+      alert('Seu navegador não suporta notificações push.');
+      return;
     }
-    setNotifAtiva(true);
-    localStorage.setItem('alertajf_notif_ativa', 'true');
-    dispararNotificacao('AlertaJF • Alertas ativados', 'Você receberá avisos de risco em Juiz de Fora.', 'boas-vindas-' + escopoNotif);
+    const perm = await Notification.requestPermission();
+    setNotifAtiva(perm === 'granted');
   };
 
-  const formatarDataISOparaBR = (iso) => {
-    if (!iso || !iso.includes('-')) return iso;
-    const [ano, mes, dia] = iso.split('-');
-    return dia + '/' + mes + '/' + ano;
-  };
-
-  const filtrarLista = (lista) => {
-    return lista.filter((r) => {
-      if (apenasMinhaRegiao && !pertenceARegiao(r)) return false;
-      if (buscaTexto.trim()) {
-        const termo = buscaTexto.toLowerCase();
-        const textoItem = ((r.titulo || '') + ' ' + (r.local || '') + ' ' + (r.endereco || '') + ' ' + (r.tipo || '') + ' ' + (r.descricao || '')).toLowerCase();
-        if (!textoItem.includes(termo)) return false;
-      }
-      if (!dataFiltro) return true;
-      const dataBr = formatarDataISOparaBR(dataFiltro);
-      if (r.data) return r.data.includes(dataBr);
-      const hoje = new Date();
-      const hojeBr = String(hoje.getDate()).padStart(2, '0') + '/' + String(hoje.getMonth() + 1).padStart(2, '0') + '/' + hoje.getFullYear();
-      return hojeBr.includes(dataBr);
-    });
-  };
-
-  const todosAtivos = relatos.filter((r) => r.status !== 'Normalizado');
-  const ativos = filtrarLista(todosAtivos);
-  const encerrados = filtrarLista(relatos.filter((r) => r.status === 'Normalizado'));
-
-  const volumeNum = parseFloat(String(clima.volume || '0').replace(',', '.')) || 0;
-  const probNum = parseInt(String(clima.probChuva || '0').replace(/\D/g, ''), 10) || 0;
-  const ocorrenciasNaRegiao = todosAtivos.filter((r) => pertenceARegiao(r));
-  const isRiscoCritico = volumeNum >= 25 || probNum >= 85 || todosAtivos.some((r) => r.tipo === 'Deslizamento' || r.tipo === 'Alagamento');
-
-  useEffect(() => {
-    if (!notifAtiva) return;
-    if (isRiscoCritico) {
-      const chaveClima = 'critico-' + regiaoSelecionada + '-' + clima.probChuva + '-' + todosAtivos.length;
-      if (ultimoAlertaClimaRef.current !== chaveClima) {
-        ultimoAlertaClimaRef.current = chaveClima;
-        dispararNotificacao('🚨 RISCO SEVERO • ' + regiaoSelecionada, 'Pontos críticos: ' + infoRegiaoAtual.pontosCriticos, chaveClima);
+  const relatosFiltrados = (relatos || []).filter((item) => {
+    if (apenasMinhaRegiao && !pertenceARegiao(item)) return false;
+    if (dataFiltro && item.id) {
+      const d = new Date(Number(item.id));
+      if (!isNaN(d.getTime())) {
+        const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        if (iso !== dataFiltro) return false;
       }
     }
-    todosAtivos.forEach((item) => {
-      if (escopoNotif === 'todas' || pertenceARegiao(item)) {
-        dispararNotificacao('⚠️ ' + item.tipo + ' em ' + item.local, (item.titulo || 'Nova ocorrência') + ' • ' + item.status, 'relato-' + item.id);
-      }
-    });
-  }, [notifAtiva, escopoNotif, regiaoSelecionada, isRiscoCritico, todosAtivos.length]);
+    if (buscaTexto.trim()) {
+      const q = buscaTexto.toLowerCase();
+      const alvo = `${item.titulo || ''} ${item.local || ''} ${item.endereco || ''} ${item.tipo || ''} ${item.descricao || ''}`.toLowerCase();
+      if (!alvo.includes(q)) return false;
+    }
+    return true;
+  });
 
-  let defesaCivil = { nivel: 'Estágio de Normalidade', corCard: 'bg-emerald-50 border-emerald-200 text-emerald-950', corBadge: 'bg-emerald-600 text-white', corBotao: 'bg-emerald-600 hover:bg-emerald-700 text-white', texto: 'Sem alertas meteorológicos severos no momento. Pontos monitorados: ' + infoRegiaoAtual.pontosCriticos };
-  if (isRiscoCritico) {
-    defesaCivil = { nivel: 'Alerta Máximo • Risco Severo', corCard: 'bg-red-50 border-red-300 text-red-950', corBadge: 'bg-red-600 text-white', corBotao: 'bg-red-600 hover:bg-red-700 text-white', texto: (ocorrenciasNaRegiao.length > 0 ? ocorrenciasNaRegiao.length + ' ocorrência(s) ativa(s) na sua região! ' : '') + 'Evite áreas alagáveis e encostas: ' + infoRegiaoAtual.pontosCriticos };
-  } else if (volumeNum >= 10 || probNum >= 75) {
-    defesaCivil = { nivel: 'Estágio de Atenção • Chuva Forte', corCard: 'bg-orange-50 border-orange-300 text-orange-950', corBadge: 'bg-orange-600 text-white', corBotao: 'bg-orange-600 hover:bg-orange-700 text-white', texto: 'Alto índice pluviométrico previsto. Atenção redobrada em: ' + infoRegiaoAtual.pontosCriticos };
-  } else if (volumeNum >= 2 || probNum >= 50) {
-    defesaCivil = { nivel: 'Estágio de Observação', corCard: 'bg-amber-50 border-amber-300 text-amber-950', corBadge: 'bg-amber-500 text-slate-950', corBotao: 'bg-amber-500 hover:bg-amber-600 text-slate-950', texto: 'Pancadas de chuva previstas para Juiz de Fora. Pontos de atenção: ' + infoRegiaoAtual.pontosCriticos };
-  }
+  const ativos = relatosFiltrados.filter((r) => r.status !== 'Normalizado' && r.status !== 'Finalizada' && !String(r.status || '').startsWith('Finalizad'));
+  const encerrados = relatosFiltrados.filter((r) => r.status === 'Normalizado' || r.status === 'Finalizada' || String(r.status || '').startsWith('Finalizad'));
 
-   return (
+  const volumeNum = parseFloat(String(clima?.volume || '0').replace(',', '.')) || 0;
+  const probNum = parseInt(String(clima?.probChuva || '0').replace(/\D/g, ''), 10) || 0;
+  const gravesAtivos = ativos.filter((r) => r.tipo === 'Alagamento' || r.tipo === 'Deslizamento' || r.tipo === 'Via interditada').length;
+
+  let nivel = 'normal';
+  if (volumeNum >= 25 || gravesAtivos >= 3) nivel = 'alerta';
+  else if (volumeNum >= 10 || probNum >= 70 || gravesAtivos >= 1) nivel = 'atencao';
+  else if (volumeNum >= 2 || probNum >= 45) nivel = 'observacao';
+
+  const defesaCivil = {
+    normal: {
+      nivel: 'Normalidade',
+      corCard: 'bg-emerald-50 border-emerald-200 text-emerald-950',
+      corBadge: 'bg-emerald-600 text-white',
+      corBotao: 'bg-white border border-emerald-200 text-emerald-900',
+      texto: `Sem ocorrências críticas em ${infoRegiaoAtual.nome.replace('Juiz de Fora • ', '')}. Monitoramento preventivo ativo.`,
+    },
+    observacao: {
+      nivel: 'Observação',
+      corCard: 'bg-amber-50 border-amber-300 text-amber-950',
+      corBadge: 'bg-amber-500 text-white',
+      corBotao: 'bg-white border border-amber-300 text-amber-900',
+      texto: `Possibilidade de chuva moderada (${clima.probChuva}). Atenção redobrada em: ${infoRegiaoAtual.pontosCriticos}`,
+    },
+    atencao: {
+      nivel: 'Atenção',
+      corCard: 'bg-orange-50 border-orange-300 text-orange-950',
+      corBadge: 'bg-orange-600 text-white',
+      corBotao: 'bg-white border border-orange-300 text-orange-900',
+      texto: `Risco de alagamentos e enxurradas. Evite deslocamentos em: ${infoRegiaoAtual.pontosCriticos}`,
+    },
+    alerta: {
+      nivel: 'Alerta Máximo',
+      corCard: 'bg-red-600 border-red-700 text-white',
+      corBadge: 'bg-white text-red-700',
+      corBotao: 'bg-red-700 border border-red-500 text-white',
+      texto: `Chuva forte ou múltiplas ocorrências críticas! Procure local seguro. Defesa Civil: 199 | Bombeiros: 193.`,
+    },
+  }[nivel];
+
+  return (
     <div className="flex-1 overflow-y-auto pb-24 md:pb-8">
       <header className="bg-white px-4 md:px-8 pt-4 pb-3 flex items-center justify-between border-b border-slate-100 md:hidden">
         <div className="flex items-center gap-1.5">
@@ -231,7 +265,7 @@ export default function Inicio({ usuario, regiaoSelecionada, setRegiaoSelecionad
           )}
         </div>
 
-                <section className={`rounded-3xl p-5 border shadow-sm space-y-3 ${defesaCivil.corCard}`}>
+        <section className={`rounded-3xl p-5 border shadow-sm space-y-3 ${defesaCivil.corCard}`}>
           <div className="flex items-start justify-between gap-2">
             <span className={`inline-flex items-center gap-1.5 text-xs font-extrabold uppercase px-3 py-1 rounded-full ${defesaCivil.corBadge}`}>
               <ShieldAlert size={14} /> {defesaCivil.nivel}
@@ -256,20 +290,19 @@ export default function Inicio({ usuario, regiaoSelecionada, setRegiaoSelecionad
           )}
 
           {abrirClima && (
-
             <div className="bg-white/90 rounded-2xl p-3.5 text-slate-900 space-y-3 border border-black/10">
               <div className="grid grid-cols-3 gap-2 text-center">
                 <div className="bg-slate-50 p-2 rounded-xl"><span className="block text-[11px] text-slate-500">Temperatura</span><strong className="text-sm font-extrabold">{clima.temp || '--'}</strong></div>
                 <div className="bg-slate-50 p-2 rounded-xl"><span className="block text-[11px] text-slate-500">Chuva</span><strong className="text-sm font-extrabold">{clima.probChuva || '0%'}</strong></div>
                 <div className="bg-slate-50 p-2 rounded-xl"><span className="block text-[11px] text-slate-500">Volume</span><strong className="text-sm font-extrabold">{clima.volume || '0 mm'}</strong></div>
               </div>
-              {Array.isArray(clima.previsaoHoras) && clima.previsaoHoras.length > 0 && (
+              {Array.isArray(clima.proximasHoras) && clima.proximasHoras.length > 0 && (
                 <div className="grid grid-cols-3 sm:grid-cols-6 gap-1.5">
-                  {clima.previsaoHoras.map((h, idx) => (
+                  {clima.proximasHoras.map((h, idx) => (
                     <div key={idx} className="bg-slate-50 rounded-xl p-2 text-center border border-slate-200/70">
                       <span className="block text-[11px] font-bold text-slate-500">{h.hora}</span>
-                      <span className="block text-xs font-extrabold text-slate-900">{h.temp}</span>
-                      <span className="block text-[10px] font-bold text-blue-600">{h.chuva}</span>
+                      <span className="block text-xs font-extrabold text-slate-900">{h.temp}°C</span>
+                      <span className="block text-[10px] font-bold text-blue-600">{h.prob}%</span>
                     </div>
                   ))}
                 </div>
@@ -289,69 +322,3 @@ export default function Inicio({ usuario, regiaoSelecionada, setRegiaoSelecionad
           <div className="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-sm space-y-2.5">
             <div className="relative">
               <Search size={16} className="absolute left-3.5 top-3 text-slate-400" />
-              <input type="text" value={buscaTexto} onChange={(e) => setBuscaTexto(e.target.value)} placeholder="Buscar bairro, rua ou ocorrência..." className="w-full pl-10 pr-8 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-800 focus:border-blue-600 focus:outline-none" />
-              {buscaTexto && <button type="button" onClick={() => setBuscaTexto('')} className="absolute right-3 top-3 text-slate-400 cursor-pointer"><X size={16} /></button>}
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2">
-              <button type="button" onClick={() => setApenasMinhaRegiao(!apenasMinhaRegiao)} className={`text-xs font-bold px-3 py-2 rounded-xl border cursor-pointer ${apenasMinhaRegiao ? 'bg-blue-600 text-white border-blue-600' : 'bg-slate-50 text-slate-700 border-slate-200'}`}>
-                {apenasMinhaRegiao ? 'Mostrando minha região' : 'Filtrar minha região'}
-              </button>
-              <div className="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5">
-                               <Calendar size={13} className="text-slate-500" />
-                <input type="date" value={dataFiltro} onChange={(e) => setDataFiltro(e.target.value)} className="bg-transparent text-xs font-semibold text-slate-700 focus:outline-none" />
-                {dataFiltro && <button type="button" onClick={() => setDataFiltro('')} className="text-slate-400 cursor-pointer"><X size={13} /></button>}
-              </div>
-              {(buscaTexto || apenasMinhaRegiao || dataFiltro) && (
-                <button type="button" onClick={() => { setBuscaTexto(''); setApenasMinhaRegiao(false); setDataFiltro(''); }} className="text-xs font-bold text-red-600 hover:underline px-2 cursor-pointer">Limpar</button>
-              )}
-            </div>
-          </div>
-
-          {ativos.length === 0 ? (
-            <div className="bg-white border border-slate-200 rounded-2xl p-6 text-center text-xs text-slate-500">
-              Nenhuma ocorrência ativa encontrada com esses filtros.
-            </div>
-          ) : (
-            <div className="space-y-2.5">
-              {ativos.map((item) => (
-                <div key={item.id} onClick={() => setRelatoAtivo(item)} className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm hover:border-blue-300 transition cursor-pointer flex items-start justify-between gap-3">
-                  <div className="flex items-start gap-3">
-                    <div className="p-2.5 rounded-xl bg-blue-50 text-blue-700 shrink-0">{renderIcone ? renderIcone(item.tipo) : <AlertTriangle size={18} />}</div>
-                    <div>
-                      <span className="text-[11px] font-extrabold uppercase text-red-600">{item.tipo} • {item.status}</span>
-                      <h3 className="text-sm font-extrabold text-slate-900">{item.titulo || item.local}</h3>
-                      <p className="text-xs text-slate-600 mt-0.5">{item.local} {item.hora ? `• ${item.hora}` : ''}</p>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-1">
-                    {excluirRelato && usuario?.contato && item.autorContato === usuario.contato && (
-                      <button type="button" onClick={(e) => { e.stopPropagation(); excluirRelato(item.id); }} className="p-1.5 text-slate-400 hover:text-red-600 cursor-pointer"><Trash2 size={15} /></button>
-                    )}
-                    <ChevronRight size={18} className="text-slate-400" />
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-
-          {encerrados.length > 0 && (
-            <div className="pt-2 space-y-2">
-              <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-500 flex items-center gap-1.5"><ShieldCheck size={14} className="text-emerald-600" /> Normalizados ({encerrados.length})</h3>
-              {encerrados.map((item) => (
-                <div key={item.id} onClick={() => setRelatoAtivo(item)} className="bg-slate-50 border border-slate-200/80 rounded-2xl p-3.5 flex items-center justify-between cursor-pointer">
-                  <div>
-                    <span className="text-xs font-bold text-slate-700">{item.titulo || item.local}</span>
-                    <span className="block text-[11px] text-slate-500">{item.local} • Normalizado</span>
-                  </div>
-                  <ChevronRight size={16} className="text-slate-400" />
-                </div>
-              ))}
-            </div>
-          )}
-        </section>
-      </div>
-    </div>
-  );
-}
-
