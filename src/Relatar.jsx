@@ -148,9 +148,76 @@ export default function Relatar({ regiaoSelecionada, aoVoltar, aoEnviar }) {
           </div>
         </div>
      <button type="submit" disabled={buscandoLocal} className="w-full bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-bold py-3.5 rounded-xl shadow-md transition cursor-pointer">
-       {buscandoLocal ? 'Localizando ponto exato no mapa...' : 'Enviar relato'}
-     </button> 
-      </form>
-    </div>
-  );
-}
+         const [buscandoLocal, setBuscandoLocal] = useState(false);
+
+  const buscarCoordenadasRuaJF = async (textoRua) => {
+    try {
+      const query = encodeURIComponent(`${textoRua}, Juiz de Fora, MG, Brasil`);
+      const resp = await fetch(`https://openstreetmap.org{query}`);
+      const dados = await resp.json();
+      if (Array.isArray(dados) && dados[0]?.lat && dados[0]?.lon) {
+        return [parseFloat(dados[0].lat), parseFloat(dados[0].lon)];
+      }
+    } catch {}
+    return null;
+  };
+
+  const usarLocalizacao = () => {
+    setGpsStatus('Capturando GPS de alta precisão...');
+    if (!navigator.geolocation) {
+      setGpsStatus('GPS indisponível neste aparelho.');
+      return;
+    }
+    setBuscandoLocal(true);
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
+        const lat = pos.coords.latitude;
+        const lon = pos.coords.longitude;
+        setCoords([lat, lon]);
+        try {
+          const resp = await fetch(`https://openstreetmap.org{lat}&lon=${lon}`);
+          const info = await resp.json();
+          const rua = info?.address?.road || info?.address?.pedestrian || '';
+          const bairro = info?.address?.suburb || info?.address?.neighbourhood || '';
+          const textoAuto = [rua, bairro].filter(Boolean).join(' - ');
+          if (textoAuto && !endereco.trim()) setEndereco(textoAuto);
+        } catch {}
+        setBuscandoLocal(false);
+        setGpsStatus(`Localização exata do telefone capturada! (±${Math.round(pos.coords.accuracy)}m)`);
+      },
+      () => {
+        setBuscandoLocal(false);
+        setGpsStatus('Permissão de GPS negada. Ative a localização do celular ou digite a rua.');
+      },
+      { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
+    );
+  };
+
+  const enviar = async (e) => {
+    e.preventDefault();
+    if (!endereco.trim() || buscandoLocal) return;
+
+    setBuscandoLocal(true);
+    let coordsFinais = coords;
+    if (!gpsStatus.includes('capturada')) {
+      const achadas = await buscarCoordenadasRuaJF(endereco.trim());
+      if (achadas) coordsFinais = achadas;
+    }
+    setBuscandoLocal(false);
+
+    const agora = new Date();
+    const horaInicio = `${String(agora.getHours()).padStart(2, '0')}:${String(agora.getMinutes()).padStart(2, '0')}`;
+    const bairro = regiaoSelecionada.replace('Juiz de Fora • ', '');
+
+    aoEnviar({
+      id: Date.now(),
+      tipo,
+      titulo: `Relato de ${tipo.toLowerCase()}`,
+      local: bairro,
+      endereco: endereco.trim(),
+      descricao: descricao.trim(),
+      hora: horaInicio,
+      status: 'Aguardando verificação',
+      coords: coordsFinais,
+    });
+  };
