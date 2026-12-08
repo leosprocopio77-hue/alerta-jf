@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
-import { Shield, Mail, Phone, Lock, Eye, EyeOff, ArrowRight, UserCheck, Umbrella, Users, ShieldCheck, BarChart3, KeyRound } from 'lucide-react';
-import { cadastrarUsuarioNuvem, entrarUsuarioNuvem, redefinirSenhaNuvem } from './supabase';
+ import React, { useState, useEffect } from 'react';
+import { Shield, Mail, Phone, Lock, Eye, EyeOff, ArrowRight, Umbrella, Users, ShieldCheck, BarChart3, KeyRound } from 'lucide-react';
+import { cadastrarUsuarioNuvem, entrarUsuarioNuvem, redefinirSenhaNuvem, buscarEstatisticasUsuarios } from './supabase';
 
 export default function Login({ aoEntrar }) {
   const [tela, setTela] = useState('entrar'); // 'entrar' | 'cadastrar' | 'esqueci'
@@ -11,6 +11,19 @@ export default function Login({ aoEntrar }) {
   const [carregando, setCarregando] = useState(false);
   const [erro, setErro] = useState('');
   const [sucesso, setSucesso] = useState('');
+  const [totalCadastrados, setTotalCadastrados] = useState(1);
+
+  useEffect(() => {
+    let ativo = true;
+    const carregarUsuarios = async () => {
+      const dados = await buscarEstatisticasUsuarios();
+      if (ativo && dados?.totalCadastrados) {
+        setTotalCadastrados(dados.totalCadastrados);
+      }
+    };
+    carregarUsuarios();
+    return () => { ativo = false; };
+  }, []);
 
   const enviarFormulario = async (e) => {
     e.preventDefault();
@@ -151,16 +164,14 @@ export default function Login({ aoEntrar }) {
               <ArrowRight size={18} />
             </button>
 
-            <button type="button" onClick={() => aoEntrar({ nome: 'Visitante', contato: 'Acesso rápido', tipo: 'Visitante' })} className="w-full py-2 text-xs font-semibold text-slate-500 hover:text-blue-700 flex items-center justify-center gap-1.5 cursor-pointer">
-              <UserCheck size={15} /> Continuar sem cadastro (Modo Emergência)
-            </button>
+            <div className="pt-2 border-t border-slate-100 flex items-center justify-center gap-2 text-xs font-semibold text-slate-600">
+              <Users size={15} className="text-blue-600" />
+              <span>
+                <strong className="font-extrabold text-blue-950">{totalCadastrados}</strong>{' '}
+                {totalCadastrados === 1 ? 'usuário cadastrado no AlertaJF' : 'usuários cadastrados no AlertaJF'}
+              </span>
+            </div>
           </form>
         </div>
       </div>
 
-      <footer className="relative z-10 text-center text-[11px] text-blue-200/70 py-3 px-4">
-        Juiz de Fora é a nossa casa • Plataforma colaborativa • Não substitui os alertas oficiais da Defesa Civil (199)
-      </footer>
-    </div>
-  );
-}
