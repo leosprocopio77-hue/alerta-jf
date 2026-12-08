@@ -10,6 +10,15 @@ const REGIOES_JF = [
   { nome: 'Juiz de Fora • Zona Leste', bairros: ['manoel honório', 'bairu', 'progresso', 'santa rita', 'bonfim', 'linhares', 'vila ideal', 'olavo costa', 'são benedito', 'vitorino braga', 'nossa senhora aparecida', 'marumbi', 'três moinhos', 'filgueiras', 'bandeirantes'], pontosCriticos: 'Encostas do Santa Rita, Linhares, Vila Ideal, Olavo Costa e ponte do Manoel Honório.' },
 ];
 
+const COORDS_REGIOES = {
+  'Juiz de Fora • Toda a Cidade': { lat: -21.7642, lon: -43.3503 },
+  'Juiz de Fora • Centro': { lat: -21.7615, lon: -43.3496 },
+  'Juiz de Fora • São Pedro': { lat: -21.7764, lon: -43.3852 },
+  'Juiz de Fora • Benfica': { lat: -21.6936, lon: -43.4419 },
+  'Juiz de Fora • Zona Sul': { lat: -21.7918, lon: -43.3614 },
+  'Juiz de Fora • Zona Leste': { lat: -21.7532, lon: -43.3248 },
+};
+
 export default function Inicio({ usuario, regiaoSelecionada, setRegiaoSelecionada, clima, relatos, setAba, setRelatoAtivo, renderIcone, alterarStatusRelato, excluirRelato }) {
   const [abrirRegioes, setAbrirRegioes] = useState(false);
   const [abrirClima, setAbrirClima] = useState(false);
@@ -18,7 +27,8 @@ export default function Inicio({ usuario, regiaoSelecionada, setRegiaoSelecionad
   const [dataFiltro, setDataFiltro] = useState('');
   const [abrirNotif, setAbrirNotif] = useState(false);
   const [naoLidas, setNaoLidas] = useState(0);
-  const [alertaInmet, setAlertaInmet] = useState(null);
+  const [climaAoVivo, setClimaAoVivo] = useState(null);
+  const [alertaMeteo, setAlertaMeteo] = useState(null);
 
   const [notifAtiva, setNotifAtiva] = useState(() => typeof Notification !== 'undefined' && Notification.permission === 'granted');
   const [escopoNotif, setEscopoNotif] = useState(() => localStorage.getItem('alertajf_notif_escopo') || 'regiao');
@@ -30,24 +40,64 @@ export default function Inicio({ usuario, regiaoSelecionada, setRegiaoSelecionad
 
   useEffect(() => {
     let ativo = true;
-    const buscarInmet = async () => {
+    const buscarClimaTempoReal = async () => {
+      const coord = COORDS_REGIOES[regiaoSelecionada] || COORDS_REGIOES['Juiz de Fora • Toda a Cidade'];
       try {
-        const resp = await fetch('https://inmet.gov.br');
+        const url = `https://open-meteo.com{coord.lat}&longitude=${coord.lon}&current=temperature_2m,precipitation,rain,weather_code,wind_gusts_10m&hourly=temperature_2m,precipitation_probability,precipitation,weather_code&timezone=America%2FSao_Paulo&forecast_days=1`;
+        const resp = await fetch(url);
         if (!resp.ok) return;
-        const json = await resp.json();
-        const lista = [...(json?.hoje || []), ...(json?.futuro || [])];
-        const avisoJF = lista.find((a) => {
-          const texto = JSON.stringify(a).toLowerCase();
-          return texto.includes('juiz de fora') || texto.includes('3136702') || texto.includes('zona da mata');
+        const data = await resp.json();
+        if (!ativo || !data?.current) return;
+
+        const horaAtual = new Date().getHours();
+        const horas = (data.hourly?.time || []).map((t, i) => ({
+          horaNum: new Date(t).getHours(),
+          hora: `${String(new Date(t).getHours()).padStart(2, '0')}:00`,
+          temp: Math.round(data.hourly.temperature_2m?.[i] ?? 0),
+          prob: data.hourly.precipitation_probability?.[i] ?? 0,
+          mm: data.hourly.precipitation?.[i] ?? 0,
+          code: data.hourly.weather_code?.[i] ?? 0,
+        }));
+
+        const proximas = horas.filter((h) => h.horaNum >= horaAtual).slice(0, 6);
+        const maxProb = proximas.reduce((m, h) => Math.max(m, h.prob), 0);
+        const chuvaAtual = Number(data.current.precipitation || 0);
+        const rajada = Math.round(Number(data.current.wind_gusts_10m || 0));
+        const wcode = Number(data.current.weather_code || 0);
+
+        setClimaAoVivo({
+          temp: `${Math.round(data.current.temperature_2m)}°C`,
+          probChuva: `${maxProb}%`,
+          volume: `${chuvaAtual.toFixed(1).replace('.', ',')} mm`,
+          vento: `${rajada} km/h`,
+          atualizadoEm: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
+          proximasHoras: proximas,
         });
-        if (ativo) setAlertaInmet(avisoJF || null);
-      } catch {
-        if (ativo) setAlertaInmet(null);
-      }
+
+        if (wcode >= 95 || chuvaAtual >= 15 || rajada >= 60) {
+          setAlertaMeteo({
+            severidade: 'Perigo • Tempestade / Chuva Forte',
+            descricao: `Instabilidade severa detectada em ${regiaoSelecionada.replace('Juiz de Fora • ', '')}: chuva de ${chuvaAtual.toFixed(1)} mm/h e rajadas de até ${rajada} km/h.`,
+            riscos: 'Risco elevado de alagamentos rápidos, queda de galhos e deslizamentos em encostas.',
+          });
+        } else if (wcode >= 63 || maxProb >= 75 || chuvaAtual >= 5) {
+          setAlertaMeteo({
+            severidade: 'Atenção • Chuva Moderada a Forte',
+            descricao: `Alta probabilidade de chuva (${maxProb}%) nas próximas horas na região de ${regiaoSelecionada.replace('Juiz de Fora • ', '')}.`,
+            riscos: 'Evite áreas historicamente alagáveis e encostas instáveis.',
+          });
+        } else {
+          setAlertaMeteo(null);
+        }
+      } catch {}
     };
-    buscarInmet();
-    return () => { ativo = false; };
-  }, []);
+
+    buscarClimaTempoReal();
+    const timer = setInterval(buscarClimaTempoReal, 300000);
+    return () => { ativo = false; clearInterval(timer); };
+  }, [regiaoSelecionada]);
+
+  const climaEfetivo = climaAoVivo || clima || { temp: '--', probChuva: '0%', volume: '0 mm', proximasHoras: [] };
 
   const infoRegiaoAtual = REGIOES_JF.find((r) => r.nome === regiaoSelecionada) || REGIOES_JF[0];
   const pertenceARegiao = (item) => {
@@ -113,18 +163,18 @@ export default function Inicio({ usuario, regiaoSelecionada, setRegiaoSelecionad
   const ativos = relatosFiltrados.filter((r) => r.status !== 'Normalizado' && r.status !== 'Finalizada' && !String(r.status || '').startsWith('Finalizad'));
   const encerrados = relatosFiltrados.filter((r) => r.status === 'Normalizado' || r.status === 'Finalizada' || String(r.status || '').startsWith('Finalizad'));
 
-  const volumeNum = parseFloat(String(clima?.volume || '0').replace(',', '.')) || 0;
-  const probNum = parseInt(String(clima?.probChuva || '0').replace(/\D/g, ''), 10) || 0;
+  const volumeNum = parseFloat(String(climaEfetivo.volume || '0').replace(',', '.')) || 0;
+  const probNum = parseInt(String(climaEfetivo.probChuva || '0').replace(/\D/g, ''), 10) || 0;
   const gravesAtivos = ativos.filter((r) => r.tipo === 'Alagamento' || r.tipo === 'Deslizamento' || r.tipo === 'Via interditada').length;
 
   let nivel = 'normal';
-  if (volumeNum >= 25 || gravesAtivos >= 3) nivel = 'alerta';
-  else if (volumeNum >= 10 || probNum >= 70 || gravesAtivos >= 1) nivel = 'atencao';
-  else if (volumeNum >= 2 || probNum >= 45) nivel = 'observacao';
+  if (volumeNum >= 15 || gravesAtivos >= 3) nivel = 'alerta';
+  else if (volumeNum >= 5 || probNum >= 75 || gravesAtivos >= 1) nivel = 'atencao';
+  else if (volumeNum >= 1 || probNum >= 45) nivel = 'observacao';
 
   const defesaCivil = {
     normal: { nivel: 'Normalidade', corCard: 'bg-emerald-50 border-emerald-200 text-emerald-950', corBadge: 'bg-emerald-600 text-white', corBotao: 'bg-white border border-emerald-200 text-emerald-900', texto: `Sem ocorrências críticas em ${infoRegiaoAtual.nome.replace('Juiz de Fora • ', '')}. Monitoramento preventivo ativo.` },
-    observacao: { nivel: 'Observação', corCard: 'bg-amber-50 border-amber-300 text-amber-950', corBadge: 'bg-amber-500 text-white', corBotao: 'bg-white border border-amber-300 text-amber-900', texto: `Possibilidade de chuva moderada (${clima.probChuva}). Atenção redobrada em: ${infoRegiaoAtual.pontosCriticos}` },
+    observacao: { nivel: 'Observação', corCard: 'bg-amber-50 border-amber-300 text-amber-950', corBadge: 'bg-amber-500 text-white', corBotao: 'bg-white border border-amber-300 text-amber-900', texto: `Possibilidade de chuva moderada (${climaEfetivo.probChuva}). Atenção redobrada em: ${infoRegiaoAtual.pontosCriticos}` },
     atencao: { nivel: 'Atenção', corCard: 'bg-orange-50 border-orange-300 text-orange-950', corBadge: 'bg-orange-600 text-white', corBotao: 'bg-white border border-orange-300 text-orange-900', texto: `Risco de alagamentos e enxurradas. Evite deslocamentos em: ${infoRegiaoAtual.pontosCriticos}` },
     alerta: { nivel: 'Alerta Máximo', corCard: 'bg-red-600 border-red-700 text-white', corBadge: 'bg-white text-red-700', corBotao: 'bg-red-700 border border-red-500 text-white', texto: `Chuva forte ou múltiplas ocorrências críticas! Procure local seguro. Defesa Civil: 199 | Bombeiros: 193.` },
   }[nivel];
