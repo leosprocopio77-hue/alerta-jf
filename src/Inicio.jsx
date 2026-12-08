@@ -279,3 +279,16 @@ export default function Inicio({ regiaoSelecionada, setRegiaoSelecionada, clima,
                         title="Excluir ocorrência"
                         className="p-1.5 rounded-lg text-red-500 hover:bg-red-100 transition cursor-pointer"
                       >
+                        <Trash2 size={15} />
+                      </button>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
