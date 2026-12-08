@@ -202,4 +202,29 @@ export default function Login({ aoEntrar }) {
                 </div>
               )}
             </div>
+            {erro && <p className="text-xs font-semibold text-[#E5484D] bg-red-50 border border-red-200 px-3.5 py-2.5 rounded-[12px]">{erro}</p>}
+            {sucesso && <p className="text-xs font-semibold text-[#159B67] bg-emerald-50 border border-emerald-200 px-3.5 py-2.5 rounded-[12px]">{sucesso}</p>}
+
+            <button
+              type="submit"
+              disabled={carregando}
+              className="w-full h-[52px] bg-[#155EEF] hover:bg-blue-700 disabled:opacity-60 text-white font-bold text-sm rounded-[14px] shadow-md flex items-center justify-center gap-2 transition cursor-pointer"
+            >
+              <span>{carregando ? 'Aguarde...' : tela === 'cadastrar' ? 'Criar minha conta' : tela === 'esqueci' ? 'Salvar nova senha' : 'Entrar no AlertaJF'}</span>
+              <ArrowRight size={18} />
+            </button>
+
+            <p className="text-[11px] text-center text-[#66758A] pt-1">
+              Comunidade ativa: <strong className="text-[#17243B]">{totalCadastrados}</strong> {totalCadastrados === 1 ? 'morador conectado' : 'moradores conectados'} em Juiz de Fora
+            </p>
+          </form>
+        </div>
+      </div>
+
+      <footer className="relative z-10 text-center py-4 text-[11px] text-blue-200/80">
+        AlertaJF • Monitoramento comunitário • Juiz de Fora – MG
+      </footer>
+    </div>
+  );
+}
 
