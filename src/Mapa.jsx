@@ -256,3 +256,21 @@ export default function Mapa({ usuario, relatos, relatoAtivo, setRelatoAtivo, se
                   </button>
                 )}
                 {alterarStatusRelato && !finalizado && (
+                                 <button type="button" onClick={marcarFinalizado} className="text-xs font-bold px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 inline-flex items-center gap-1 cursor-pointer">
+                    <CheckCircle2 size={13} /> Finalizada
+                  </button>
+                )}
+                {excluirRelato && (
+                  <button type="button" onClick={() => { excluirRelato(relatoAtivo.id); setRelatoAtivo(null); }} className="ml-auto text-xs font-bold px-3 py-1.5 rounded-xl bg-red-50 text-red-700 border border-red-200 hover:bg-red-100 inline-flex items-center gap-1 cursor-pointer">
+                    <Trash2 size={13} /> Excluir
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
