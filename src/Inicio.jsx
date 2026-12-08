@@ -1,6 +1,6 @@
  import React, { useState, useEffect, useRef } from 'react';
 import { Shield, Bell, BellRing, MapPin, ChevronDown, CheckCircle2, CloudRain, ShieldAlert, PenTool, Search, Calendar, X, AlertTriangle, Trash2, ChevronRight, ShieldCheck, Users } from 'lucide-react';
-  
+
 const REGIOES_JF = [
   { nome: 'Juiz de Fora • Toda a Cidade', bairros: [], pontosCriticos: 'Todos os corredores, encostas e bairros monitorados em Juiz de Fora.' },
   { nome: 'Juiz de Fora • Centro', bairros: ['centro', 'granbery', 'santa helena', 'são mateus', 'alto dos passos', 'boa vista', 'morro da glória', 'mariano procópio', 'fábrica', 'vale do ipê', 'getúlio vargas', 'rio branco', 'independência', 'halfeld', 'mergulhão'], pontosCriticos: 'Av. Rio Branco, Mergulhão, Av. Getúlio Vargas e Av. Brasil (Centro).' },
@@ -18,7 +18,6 @@ export default function Inicio({ usuario, regiaoSelecionada, setRegiaoSelecionad
   const [dataFiltro, setDataFiltro] = useState('');
   const [abrirNotif, setAbrirNotif] = useState(false);
   const [naoLidas, setNaoLidas] = useState(0);
-  const [statsUsuarios, setStatsUsuarios] = useState({ totalCadastrados: 1, onlineAgora: 1 });
   const [alertaInmet, setAlertaInmet] = useState(null);
 
   const [notifAtiva, setNotifAtiva] = useState(() => typeof Notification !== 'undefined' && Notification.permission === 'granted');
@@ -29,10 +28,9 @@ export default function Inicio({ usuario, regiaoSelecionada, setRegiaoSelecionad
 
   const idsVistosRef = useRef(null);
 
-    useEffect(() => {
-    setStatsUsuarios({ totalCadastrados: 1, onlineAgora: 1 });
-  }, [usuario]);
-
+  useEffect(() => {
+    let ativo = true;
+    const buscarInmet = async () => {
       try {
         const resp = await fetch('https://inmet.gov.br');
         if (!resp.ok) return;
@@ -50,25 +48,6 @@ export default function Inicio({ usuario, regiaoSelecionada, setRegiaoSelecionad
     buscarInmet();
     return () => { ativo = false; };
   }, []);
-
-  useEffect(() => {
-    let ativo = true;
-    const atualizarPresenca = async () => {
-      try {
-        if (usuario?.contato) await registrarPresencaNuvem(usuario.contato);
-        const dados = await contarUsuariosNuvem();
-        if (ativo && dados) {
-          setStatsUsuarios({
-            totalCadastrados: Math.max(1, dados.totalCadastrados || 1),
-            onlineAgora: Math.max(1, dados.onlineAgora || 1),
-          });
-        }
-      } catch {}
-    };
-    atualizarPresenca();
-    const timer = setInterval(atualizarPresenca, 20000);
-    return () => { ativo = false; clearInterval(timer); };
-  }, [usuario]);
 
   const infoRegiaoAtual = REGIOES_JF.find((r) => r.nome === regiaoSelecionada) || REGIOES_JF[0];
   const pertenceARegiao = (item) => {
@@ -149,6 +128,7 @@ export default function Inicio({ usuario, regiaoSelecionada, setRegiaoSelecionad
     atencao: { nivel: 'Atenção', corCard: 'bg-orange-50 border-orange-300 text-orange-950', corBadge: 'bg-orange-600 text-white', corBotao: 'bg-white border border-orange-300 text-orange-900', texto: `Risco de alagamentos e enxurradas. Evite deslocamentos em: ${infoRegiaoAtual.pontosCriticos}` },
     alerta: { nivel: 'Alerta Máximo', corCard: 'bg-red-600 border-red-700 text-white', corBadge: 'bg-white text-red-700', corBotao: 'bg-red-700 border border-red-500 text-white', texto: `Chuva forte ou múltiplas ocorrências críticas! Procure local seguro. Defesa Civil: 199 | Bombeiros: 193.` },
   }[nivel];
+
   return (
     <div className="flex-1 overflow-y-auto pb-24 md:pb-8">
       <header className="bg-white px-4 md:px-8 pt-4 pb-3 flex items-center justify-between border-b border-slate-100 md:hidden">
@@ -163,228 +143,3 @@ export default function Inicio({ usuario, regiaoSelecionada, setRegiaoSelecionad
       </header>
 
       <div className="p-4 md:p-8 max-w-5xl mx-auto space-y-5">
-        <div className="flex flex-wrap items-center justify-between gap-2 bg-white border border-slate-200 rounded-2xl px-4 py-2.5 shadow-sm">
-          <div className="flex items-center gap-3 text-xs font-semibold text-slate-700">
-            <span className="inline-flex items-center gap-1.5 text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-              {statsUsuarios.onlineAgora} online agora
-            </span>
-            <span className="inline-flex items-center gap-1.5 text-blue-900 bg-blue-50 border border-blue-200 px-2.5 py-1 rounded-full">
-              <Users size={13} />
-              {statsUsuarios.totalCadastrados} {statsUsuarios.totalCadastrados === 1 ? 'cadastrado' : 'cadastrados'}
-            </span>
-          </div>
-          <button type="button" onClick={() => { setAbrirNotif(!abrirNotif); setNaoLidas(0); }} className="hidden md:inline-flex items-center gap-1.5 text-xs font-bold text-slate-700 hover:text-blue-700 cursor-pointer">
-            {notifAtiva ? <BellRing size={16} className="text-blue-600" /> : <Bell size={16} />}
-            Alertas ({naoLidas})
-          </button>
-        </div>
-
-        {abrirNotif && (
-          <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-md space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="text-sm font-extrabold text-slate-900">Central de Alertas</span>
-              <button type="button" onClick={() => setAbrirNotif(false)} className="text-slate-400 hover:text-slate-700 cursor-pointer"><X size={18} /></button>
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              {!notifAtiva ? (
-                <button type="button" onClick={ativarNotificacoes} className="bg-blue-600 text-white text-xs font-bold px-3.5 py-2 rounded-xl cursor-pointer">Ativar notificações no aparelho</button>
-              ) : (
-                <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded-xl">Notificações ativas</span>
-              )}
-              <select value={escopoNotif} onChange={(e) => { setEscopoNotif(e.target.value); localStorage.setItem('alertajf_notif_escopo', e.target.value); }} className="text-xs font-semibold border border-slate-200 rounded-xl px-3 py-2 bg-slate-50">
-                <option value="regiao">Apenas minha região</option>
-                <option value="todas">Toda Juiz de Fora</option>
-              </select>
-            </div>
-            {historicoAlertas.length > 0 && (
-              <div className="space-y-1.5 max-h-40 overflow-y-auto">
-                {historicoAlertas.map((a) => (
-                  <div key={a.id} className="text-xs bg-slate-50 p-2.5 rounded-xl border border-slate-100">
-                    <div className="flex justify-between font-bold text-slate-800"><span>{a.titulo}</span><span className="text-slate-400">{a.hora}</span></div>
-                    <p className="text-slate-600 mt-0.5">{a.corpo}</p>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        )}
-
-        <div className="relative">
-          <button type="button" onClick={() => setAbrirRegioes(!abrirRegioes)} className="w-full bg-white border border-slate-200 rounded-2xl px-4 py-3 shadow-sm flex items-center justify-between cursor-pointer">
-            <div className="flex items-center gap-2.5">
-              <MapPin size={18} className="text-blue-600" />
-              <div className="text-left">
-                <span className="block text-[11px] font-bold text-slate-400 uppercase">Região monitorada</span>
-                <span className="text-sm font-extrabold text-slate-900">{regiaoSelecionada}</span>
-              </div>
-            </div>
-            <ChevronDown size={18} className="text-slate-500" />
-          </button>
-          {abrirRegioes && (
-            <div className="mt-1.5 bg-white border border-slate-200 rounded-2xl shadow-lg overflow-hidden">
-              {REGIOES_JF.map((reg) => (
-                <button key={reg.nome} type="button" onClick={() => { setRegiaoSelecionada(reg.nome); setAbrirRegioes(false); }} className={`w-full text-left px-4 py-3 text-sm font-bold flex items-center justify-between hover:bg-blue-50 cursor-pointer ${reg.nome === regiaoSelecionada ? 'bg-blue-50 text-blue-700' : 'text-slate-700'}`}>
-                  <span>{reg.nome}</span>
-                  {reg.nome === regiaoSelecionada && <CheckCircle2 size={16} />}
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-
-        <section className={`rounded-3xl p-5 border shadow-sm space-y-3 ${defesaCivil.corCard}`}>
-          <div className="flex items-start justify-between gap-2">
-            <span className={`inline-flex items-center gap-1.5 text-xs font-extrabold uppercase px-3 py-1 rounded-full ${defesaCivil.corBadge}`}>
-              <ShieldAlert size={14} /> {defesaCivil.nivel}
-            </span>
-            <button type="button" onClick={() => setAbrirClima(!abrirClima)} className={`text-xs font-bold px-3 py-1.5 rounded-xl flex items-center gap-1 cursor-pointer ${defesaCivil.corBotao}`}>
-              <CloudRain size={14} /> {clima.temp || '--'} • {clima.probChuva || '0%'} <ChevronDown size={14} />
-            </button>
-          </div>
-          <p className="text-xs md:text-sm font-medium leading-relaxed">{defesaCivil.texto}</p>
-
-          {alertaInmet && (
-            <div className="bg-white/95 border border-black/15 rounded-2xl p-3 text-slate-900 space-y-1">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] font-extrabold uppercase tracking-wider bg-slate-900 text-white px-2.5 py-0.5 rounded-full">
-                  Aviso Oficial INMET • {alertaInmet.severidade || 'Ativo'}
-                </span>
-                {alertaInmet.fim && <span className="text-[11px] font-semibold text-slate-500">Até {alertaInmet.fim}</span>}
-              </div>
-              <p className="text-xs font-extrabold text-slate-900">{alertaInmet.descricao || alertaInmet.evento || 'Alerta meteorológico vigente para Juiz de Fora'}</p>
-              {alertaInmet.riscos && <p className="text-[11px] text-slate-600 leading-snug">{Array.isArray(alertaInmet.riscos) ? alertaInmet.riscos[0] : alertaInmet.riscos}</p>}
-            </div>
-          )}
-
-          {abrirClima && (
-            <div className="bg-white/90 rounded-2xl p-3.5 text-slate-900 space-y-3 border border-black/10">
-              <div className="grid grid-cols-3 gap-2 text-center">
-                <div className="bg-slate-50 p-2 rounded-xl"><span className="block text-[11px] text-slate-500">Temperatura</span><strong className="text-sm font-extrabold">{clima.temp || '--'}</strong></div>
-                <div className="bg-slate-50 p-2 rounded-xl"><span className="block text-[11px] text-slate-500">Chuva</span><strong className="text-sm font-extrabold">{clima.probChuva || '0%'}</strong></div>
-                <div className="bg-slate-50 p-2 rounded-xl"><span className="block text-[11px] text-slate-500">Volume</span><strong className="text-sm font-extrabold">{clima.volume || '0 mm'}</strong></div>
-              </div>
-              {Array.isArray(clima.proximasHoras) && clima.proximasHoras.length > 0 && (
-                <div className="grid grid-cols-3 sm:grid-cols-6 gap-1.5">
-                  {clima.proximasHoras.map((h, idx) => (
-                    <div key={idx} className="bg-slate-50 rounded-xl p-2 text-center border border-slate-200/70">
-                      <span className="block text-[11px] font-bold text-slate-500">{h.hora}</span>
-                      <span className="block text-xs font-extrabold text-slate-900">{h.temp}°C</span>
-                      <span className="block text-[10px] font-bold text-blue-600">{h.prob}%</span>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          )}
-        </section>
-        <section className="space-y-3">
-          <div className="flex items-center justify-between">
-            <h2 className="text-lg font-extrabold text-slate-900">Ocorrências em Juiz de Fora</h2>
-            <button type="button" onClick={() => setAba('relatar')} className="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5 cursor-pointer">
-              <PenTool size={14} /> Novo relato
-            </button>
-          </div>
-
-          <div className="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-sm space-y-2.5">
-            <div className="relative">
-              <Search size={16} className="absolute left-3.5 top-3 text-slate-400" />
-              <input type="text" value={buscaTexto} onChange={(e) => setBuscaTexto(e.target.value)} placeholder="Buscar bairro, rua ou ocorrência..." className="w-full pl-10 pr-8 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-800 focus:border-blue-600 focus:outline-none" />
-              {buscaTexto && <button type="button" onClick={() => setBuscaTexto('')} className="absolute right-3 top-3 text-slate-400 cursor-pointer"><X size={16} /></button>}
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2">
-              <button type="button" onClick={() => setApenasMinhaRegiao(!apenasMinhaRegiao)} className={`text-xs font-bold px-3 py-2 rounded-xl border cursor-pointer ${apenasMinhaRegiao ? 'bg-blue-600 text-white border-blue-600' : 'bg-slate-50 text-slate-700 border-slate-200'}`}>
-                {apenasMinhaRegiao ? 'Mostrando minha região' : 'Filtrar minha região'}
-              </button>
-              <div className="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5">
-                <Calendar size={13} className="text-slate-500" />
-                <input type="date" value={dataFiltro} onChange={(e) => setDataFiltro(e.target.value)} className="bg-transparent text-xs font-semibold text-slate-700 focus:outline-none" />
-                {dataFiltro && <button type="button" onClick={() => setDataFiltro('')} className="text-slate-400 cursor-pointer"><X size={13} /></button>}
-              </div>
-              {(buscaTexto || apenasMinhaRegiao || dataFiltro) && (
-                <button type="button" onClick={() => { setBuscaTexto(''); setApenasMinhaRegiao(false); setDataFiltro(''); }} className="text-xs font-bold text-red-600 hover:underline px-2 cursor-pointer">Limpar</button>
-              )}
-            </div>
-          </div>
-
-          {ativos.length === 0 ? (
-            <div className="bg-white border border-slate-200 rounded-2xl p-6 text-center text-xs text-slate-500">
-              Nenhuma ocorrência ativa encontrada com esses filtros.
-            </div>
-          ) : (
-            <div className="space-y-2.5">
-              {ativos.map((item) => {
-                const souAutor = Boolean(usuario?.contato && item.autorContato === usuario.contato);
-                return (
-                  <div key={item.id} onClick={() => { setRelatoAtivo(item); setAba('mapa'); }} className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm hover:border-blue-300 transition cursor-pointer space-y-2.5">
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="flex items-start gap-3">
-                        <div className="p-2.5 rounded-xl bg-blue-50 text-blue-700 shrink-0">{renderIcone ? renderIcone(item.tipo) : <AlertTriangle size={18} />}</div>
-                        <div>
-                          <span className={`text-[11px] font-extrabold uppercase ${item.status === 'Em andamento' ? 'text-amber-600' : 'text-red-600'}`}>
-                            {item.tipo} • {item.status}
-                          </span>
-                          <h3 className="text-sm font-extrabold text-slate-900">{item.endereco || item.titulo || item.local}</h3>
-                          <p className="text-xs text-slate-600 mt-0.5">
-                            {item.local} {item.hora ? `• ${item.hora}` : ''}
-                          </p>
-                          {item.descricao && <p className="text-xs text-slate-500 mt-1 line-clamp-2">{item.descricao}</p>}
-                        </div>
-                      </div>
-                      <ChevronRight size={18} className="text-slate-400 shrink-0 mt-1" />
-                    </div>
-                    {souAutor && (
-                      <div onClick={(e) => e.stopPropagation()} className="pt-2 border-t border-slate-100 flex flex-wrap items-center gap-2">
-                        {alterarStatusRelato && item.status !== 'Em andamento' && (
-                          <button type="button" onClick={() => alterarStatusRelato(item.id, 'Em andamento')} className="text-[11px] font-bold px-2.5 py-1.5 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 cursor-pointer">
-                            Em andamento
-                          </button>
-                        )}
-                        {alterarStatusRelato && (
-                          <button type="button" onClick={() => alterarStatusRelato(item.id, 'Finalizada')} className="text-[11px] font-bold px-2.5 py-1.5 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 cursor-pointer">
-                            Finalizada
-                          </button>
-                        )}
-                        {excluirRelato && (
-                          <button type="button" onClick={() => excluirRelato(item.id)} className="ml-auto text-[11px] font-bold px-2.5 py-1.5 rounded-lg bg-red-50 text-red-700 border border-red-200 hover:bg-red-100 inline-flex items-center gap-1 cursor-pointer">
-                            <Trash2 size={12} /> Excluir
-                          </button>
-                        )}
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          )}
-
-          {encerrados.length > 0 && (
-            <div className="pt-2 space-y-2">
-              <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-500 flex items-center gap-1.5"><ShieldCheck size={14} className="text-emerald-600" /> Finalizadas / Normalizadas ({encerrados.length})</h3>
-              {encerrados.map((item) => {
-                const souAutor = Boolean(usuario?.contato && item.autorContato === usuario.contato);
-                return (
-                  <div key={item.id} onClick={() => { setRelatoAtivo(item); setAba('mapa'); }} className="bg-slate-50 border border-slate-200/80 rounded-2xl p-3.5 flex items-center justify-between gap-2 cursor-pointer">
-                    <div>
-                      <span className="text-xs font-bold text-slate-700">{item.endereco || item.titulo || item.local}</span>
-                      <span className="block text-[11px] text-slate-500">{item.local} • {item.status}</span>
-                    </div>
-                    <div className="flex items-center gap-1.5">
-                      {souAutor && excluirRelato && (
-                        <button type="button" onClick={(e) => { e.stopPropagation(); excluirRelato(item.id); }} className="p-1.5 text-slate-400 hover:text-red-600 cursor-pointer" title="Excluir ocorrência">
-                          <Trash2 size={15} />
-                        </button>
-                      )}
-                      <ChevronRight size={16} className="text-slate-400" />
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </section>
-      </div>
-    </div>
-  );
-}
