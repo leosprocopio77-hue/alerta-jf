@@ -64,8 +64,7 @@ export default function Inicio({ usuario, regiaoSelecionada, setRegiaoSelecionad
         } catch {}
       }
     });
-  }, [relatos, escopoNotif, regiaoSelecionada]);
-
+    }, [relatos]); escopoNotif, regiaoSelecionada]);
   const ativarNotificacoes = async () => {
     if (typeof Notification === 'undefined') return;
     const perm = await Notification.requestPermission();
