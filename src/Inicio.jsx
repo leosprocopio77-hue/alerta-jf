@@ -114,7 +114,8 @@ export default function Inicio({ regiaoSelecionada, setRegiaoSelecionada, clima,
             Ver zonas de risco no mapa
           </button>
         </div>
-       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           <div onClick={() => setAbrirClima(!abrirClima)} className="bg-gradient-to-r from-blue-600 to-blue-500 rounded-2xl p-5 text-white shadow-md flex items-center justify-between cursor-pointer hover:brightness-105 transition">
             <div className="flex items-center gap-4">
               <div className="bg-white/20 p-3.5 rounded-xl"><CloudRain size={34} /></div>
@@ -131,8 +132,7 @@ export default function Inicio({ regiaoSelecionada, setRegiaoSelecionada, clima,
             </div>
             <ChevronRight size={24} />
           </div>
-
-          {todosAtivos.length > 0 ? (
+         {todosAtivos.length > 0 ? (
             <div className="bg-amber-50 border border-amber-200 rounded-2xl p-5 shadow-sm flex flex-col justify-between">
               <div className="flex items-center gap-3">
                 <div className="bg-amber-500 text-white p-2.5 rounded-xl"><AlertTriangle size={24} /></div>
@@ -189,6 +189,7 @@ export default function Inicio({ regiaoSelecionada, setRegiaoSelecionada, clima,
             )}
           </div>
         )}
+
         <button onClick={() => setAba('relatar')} className="w-full bg-white border border-slate-200 rounded-2xl p-4 text-left shadow-sm hover:border-blue-400 transition cursor-pointer flex items-center justify-between">
           <div className="flex items-center gap-3.5">
             <div className="w-11 h-11 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center shrink-0"><PenTool size={20} /></div>
@@ -199,6 +200,7 @@ export default function Inicio({ regiaoSelecionada, setRegiaoSelecionada, clima,
           </div>
           <ChevronRight size={20} className="text-slate-400" />
         </button>
+
         <div className="space-y-3">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <h3 className="font-bold text-slate-900 text-base md:text-lg flex items-center gap-2">
@@ -252,24 +254,6 @@ export default function Inicio({ regiaoSelecionada, setRegiaoSelecionada, clima,
               <CheckCircle2 size={17} className="text-emerald-600" /> Normalizadas recentemente ({encerrados.length})
             </h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              {encerrados.length > 0 && (
-          <div>
-            <h3 className="font-bold text-slate-600 text-sm md:text-base mb-2.5 flex items-center gap-2">
-              <CheckCircle2 size={17} className="text-emerald-600" /> Normalizadas recentemente ({encerrados.length})
-            </h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              {encerrados.length > 0 && (
-          <div>
-            <h3 className="font-bold text-slate-600 text-sm md:text-base mb-2.5 flex items-center gap-2">
-              <CheckCircle2 size={17} className="text-emerald-600" /> Normalizadas recentemente ({encerrados.length})
-            </h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-               {encerrados.length > 0 && (
-          <div>
-            <h3 className="font-bold text-slate-600 text-sm md:text-base mb-2.5 flex items-center gap-2">
-              <CheckCircle2 size={17} className="text-emerald-600" /> Normalizadas recentemente ({encerrados.length})
-            </h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               {encerrados.map((item) => (
                 <div
                   key={item.id}
@@ -295,17 +279,3 @@ export default function Inicio({ regiaoSelecionada, setRegiaoSelecionada, clima,
                         title="Excluir ocorrência"
                         className="p-1.5 rounded-lg text-red-500 hover:bg-red-100 transition cursor-pointer"
                       >
-                        <Trash2 size={15} />
-                      </button>
-                    )}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-      </div>
-    </div>
-           </div>
-  );
-}
