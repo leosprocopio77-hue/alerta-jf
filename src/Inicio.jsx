@@ -152,6 +152,17 @@ export default function Inicio({ regiaoSelecionada, setRegiaoSelecionada, clima,
                   <p className="text-xs md:text-sm text-emerald-800">Situação normal nos bairros monitorados</p>
                 </div>
               </div>
+              <button onClick={() => setAba('mapa')} className="mt-3 w-full bg-amber-400 hover:bg-amber-500 text-slate-950 font-bold text-sm py-2.5 rounded-xl cursor-pointer">Ver detalhes no mapa</button>
+            </div>
+          ) : (
+            <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-5 shadow-sm flex flex-col justify-between">
+              <div className="flex items-center gap-3">
+                <div className="bg-emerald-600 text-white p-2.5 rounded-xl"><ShieldCheck size={24} /></div>
+                <div>
+                  <h3 className="font-bold text-slate-900 text-base md:text-lg">Nenhuma ocorrência ativa em Juiz de Fora no momento</h3>
+                  <p className="text-xs md:text-sm text-emerald-800">Situação normal nos bairros monitorados</p>
+                </div>
+              </div>
               <button onClick={() => setAba('mapa')} className="mt-3 w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm py-2.5 rounded-xl cursor-pointer">Abrir mapa da cidade</button>
             </div>
           )}
@@ -188,10 +199,8 @@ export default function Inicio({ regiaoSelecionada, setRegiaoSelecionada, clima,
               <p className="text-xs text-slate-500 text-center py-2">A previsão hora a hora carrega automaticamente ao abrir no celular ou em rede sem bloqueio.</p>
             )}
           </div>
-        )}
-
-        <button onClick={() => setAba('relatar')} className="w-full bg-white border border-slate-200 rounded-2xl p-4 text-left shadow-sm hover:border-blue-400 transition cursor-pointer flex items-center justify-between">
-          <div className="flex items-center gap-3.5">
+        )}          
+       <div className="flex items-center gap-3.5">
             <div className="w-11 h-11 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center shrink-0"><PenTool size={20} /></div>
             <div>
               <p className="font-bold text-slate-900 text-sm md:text-base">Relatar ocorrência</p>
@@ -308,6 +317,5 @@ export default function Inicio({ regiaoSelecionada, setRegiaoSelecionada, clima,
         )}
       </div>
     </div>
-  </div>
   );
 }
