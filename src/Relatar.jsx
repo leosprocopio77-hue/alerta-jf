@@ -10,38 +10,31 @@ const COORDENADAS_BAIRROS = {
   'Juiz de Fora • Zona Leste': [-21.7589, -43.3285],
 };
 
-const BAIRROS_CONHECIDOS_JF = [
-  { nome: 'São Bernardo', coords: [-21.7546, -43.3372] },
-  { nome: 'Santa Rita', coords: [-21.7652, -43.3318] },
-  { nome: 'Manoel Honório', coords: [-21.7535, -43.3412] },
-  { nome: 'Bairu', coords: [-21.7518, -43.3378] },
-  { nome: 'Progresso', coords: [-21.7565, -43.3268] },
-  { nome: 'Linhares', coords: [-21.7515, -43.3212] },
-  { nome: 'Bonfim', coords: [-21.7612, -43.3335] },
-  { nome: 'Vitorino Braga', coords: [-21.7685, -43.3375] },
-  { nome: 'Vila Ideal', coords: [-21.7815, -43.3410] },
-  { nome: 'Olavo Costa', coords: [-21.7842, -43.3435] },
-  { nome: 'Centro', coords: [-21.7618, -43.3496] },
-  { nome: 'Granbery', coords: [-21.7672, -43.3455] },
-  { nome: 'São Mateus', coords: [-21.7728, -43.3522] },
-  { nome: 'Alto dos Passos', coords: [-21.7768, -43.3528] },
-  { nome: 'Cascatinha', coords: [-21.7865, -43.3612] },
-  { nome: 'Teixeiras', coords: [-21.7888, -43.3555] },
-  { nome: 'Ipiranga', coords: [-21.7965, -43.3522] },
-  { nome: 'Santa Luzia', coords: [-21.7988, -43.3485] },
-  { nome: 'Dom Bosco', coords: [-21.7712, -43.3615] },
-  { nome: 'São Pedro', coords: [-21.7765, -43.3725] },
-  { nome: 'Aeroporto', coords: [-21.7852, -43.3855] },
-  { nome: 'Borboleta', coords: [-21.7798, -43.3822] },
-  { nome: 'Mariano Procópio', coords: [-21.7475, -43.3578] },
-  { nome: 'Fábrica', coords: [-21.7445, -43.3625] },
-  { nome: 'Industrial', coords: [-21.7165, -43.4015] },
-  { nome: 'Benfica', coords: [-21.6936, -43.4419] },
-  { nome: 'Nova Era', coords: [-21.7045, -43.4285] },
-  { nome: 'Santa Cruz', coords: [-21.6825, -43.4522] },
-  { nome: 'Barbosa Lage', coords: [-21.7125, -43.4185] },
-  { nome: 'Poço Rico', coords: [-21.7658, -43.3402] },
-  { nome: 'Costa Carvalho', coords: [-21.7695, -43.3328] },
+const RUAS_PRINCIPAIS_JF = [
+  { nome: 'Rua Goiás', bairro: 'São Bernardo', coords: [-21.7556, -43.3341] },
+  { nome: 'Rua Goias', bairro: 'São Bernardo', coords: [-21.7556, -43.3341] },
+  { nome: 'Avenida Rio Branco', bairro: 'Centro', coords: [-21.7615, -43.3496] },
+  { nome: 'Av Rio Branco', bairro: 'Centro', coords: [-21.7615, -43.3496] },
+  { nome: 'Avenida Brasil', bairro: 'Centro', coords: [-21.7568, -43.3435] },
+  { nome: 'Av Brasil', bairro: 'Centro', coords: [-21.7568, -43.3435] },
+  { nome: 'Avenida Presidente Itamar Franco', bairro: 'São Mateus', coords: [-21.7715, -43.3522] },
+  { nome: 'Av Independência', bairro: 'São Mateus', coords: [-21.7715, -43.3522] },
+  { nome: 'Avenida Getúlio Vargas', bairro: 'Centro', coords: [-21.7582, -43.3478] },
+  { nome: 'Rua Halfeld', bairro: 'Centro', coords: [-21.7608, -43.3485] },
+  { nome: 'Rua Batista de Oliveira', bairro: 'Centro', coords: [-21.7625, -43.3475] },
+  { nome: 'Rua Santo Antônio', bairro: 'Centro', coords: [-21.7632, -43.3505] },
+  { nome: 'Rua São Mateus', bairro: 'São Mateus', coords: [-21.7728, -43.3522] },
+  { nome: 'Rua Espírito Santo', bairro: 'Centro', coords: [-21.7642, -43.3503] },
+  { nome: 'Rua Santa Rita', bairro: 'Centro', coords: [-21.7622, -43.3488] },
+  { nome: 'Avenida Olegário Maciel', bairro: 'Paineiras', coords: [-21.7675, -43.3565] },
+  { nome: 'Avenida Presidente Costa e Silva', bairro: 'São Pedro', coords: [-21.7765, -43.3725] },
+  { nome: 'Avenida Juscelino Kubitschek', bairro: 'Benfica', coords: [-21.6936, -43.4419] },
+  { nome: 'Av JK', bairro: 'Benfica', coords: [-21.6936, -43.4419] },
+  { nome: 'Avenida Deusdedith Salgado', bairro: 'Teixeiras', coords: [-21.7912, -43.3568] },
+  { nome: 'Rua Bernardo Mascarenhas', bairro: 'Fábrica', coords: [-21.7445, -43.3625] },
+  { nome: 'Rua Henrique Burnier', bairro: 'Mariano Procópio', coords: [-21.7475, -43.3578] },
+  { nome: 'Rua Cesário Alvim', bairro: 'São Bernardo', coords: [-21.7568, -43.3375] },
+  { nome: 'Rua Fausto Machado', bairro: 'São Bernardo', coords: [-21.7542, -43.3352] },
 ];
 
 export default function Relatar({ regiaoSelecionada, aoVoltar, aoEnviar }) {
@@ -64,6 +57,17 @@ export default function Relatar({ regiaoSelecionada, aoVoltar, aoEnviar }) {
   ];
 
       const buscarSugestoesRuasJF = async (texto) => {
+           const normalizar = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    const viaNorm = normalizar(apenasViaSemNumero);
+    RUAS_PRINCIPAIS_JF.forEach((r) => {
+      if (normalizar(r.nome).includes(viaNorm) || viaNorm.includes(normalizar(r.nome))) {
+        const label = `${r.nome} - ${r.bairro}`;
+        if (!resultados.some((x) => x.label === label)) {
+          resultados.push({ label, rua: r.nome, bairro: r.bairro, coords: r.coords });
+        }
+      }
+    });
+
     const limpo = texto.trim();
     if (limpo.length < 3) {
       setSugestoes([]);
