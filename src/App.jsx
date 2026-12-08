@@ -8,6 +8,17 @@ import Relatar from './Relatar';
 import Perfil from './Perfil';
 import { buscarRelatosNuvem, salvarRelatoNuvem, atualizarStatusRelatoNuvem, excluirRelatoNuvem } from './supabase';
 
+export default function App() {
+  const [usuario, setUsuario] = useState(() => {
+    const salvo = localStorage.getItem('alertajf_usuario');
+    return salvo ? JSON.parse(salvo) : null;
+  });
+
+  const [aba, setAba] = useState('inicio');
+  const [regiaoSelecionada, setRegiaoSelecionada] = useState('Juiz de Fora • Toda a Cidade');
+  const [relatos, setRelatos] = useState([]);
+  const [relatoAtivo, setRelatoAtivo] = useState(null);
+
   useEffect(() => {
     let ultimoHash = '';
     const carregar = async () => {
@@ -25,13 +36,8 @@ import { buscarRelatosNuvem, salvarRelatoNuvem, atualizarStatusRelatoNuvem, excl
     const intervalo = setInterval(carregar, 30000);
     return () => clearInterval(intervalo);
   }, []);
-    carregar();
-    const intervalo = setInterval(carregar, 30000);
-    return () => clearInterval(intervalo);
-  }, []);
 
   if (!usuario) return <Login aoEntrar={(dados) => setUsuario(dados)} />;
-
   const adicionarRelato = async (novo) => {
     const relatoComAutor = {
       ...novo,
