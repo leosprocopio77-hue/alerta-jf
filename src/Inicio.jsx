@@ -136,5 +136,5 @@ export default function Inicio({ usuario, regiaoSelecionada, setRegiaoSelecionad
         </button>
       </header>
 
-      <div className="p-4 md:p-8 max-w-5xl mx-auto space-y-5">
+       <div className="p-4 md:p-8 max-w-5xl mx-auto space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-2 bg-white border border-slate-200 rounded-2xl px-4 py-2.5 shadow-sm">
