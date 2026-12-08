@@ -1,7 +1,7 @@
  import React, { useState } from 'react';
-import { Shield, ShieldAlert, Bell, ChevronDown, CloudRain, AlertTriangle, PenTool, Droplets, Clock, X, CheckCircle2, ShieldCheck, Calendar, ChevronRight } from 'lucide-react';
+import { Shield, ShieldAlert, Bell, ChevronDown, CloudRain, AlertTriangle, PenTool, Droplets, Clock, X, CheckCircle2, ShieldCheck, Calendar, ChevronRight, Trash2 } from 'lucide-react';
 
-export default function Inicio({ regiaoSelecionada, setRegiaoSelecionada, clima, relatos, setAba, setRelatoAtivo, renderIcone }) {
+export default function Inicio({ regiaoSelecionada, setRegiaoSelecionada, clima, relatos, setAba, setRelatoAtivo, renderIcone, excluirRelato }) {
   const [abrirClima, setAbrirClima] = useState(false);
   const [dataFiltro, setDataFiltro] = useState('');
 
@@ -221,15 +221,26 @@ export default function Inicio({ regiaoSelecionada, setRegiaoSelecionada, clima,
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               {ativos.map((item) => (
-                <div key={item.id} onClick={() => { setRelatoAtivo(item); setAba('mapa'); }} className="bg-white border border-slate-200 rounded-xl p-3.5 flex items-center justify-between shadow-sm hover:border-blue-300 cursor-pointer">
-                  <div className="flex items-center gap-3">
+                <div key={item.id} onClick={() => { setRelatoAtivo(item); setAba('mapa'); }} className="bg-white border border-slate-200 rounded-xl p-3.5 flex items-center justify-between shadow-sm hover:border-blue-300 cursor-pointer gap-2">
+                  <div className="flex items-center gap-3 min-w-0">
                     <div className="w-10 h-10 rounded-full bg-blue-50 flex items-center justify-center shrink-0">{renderIcone(item.tipo, 18)}</div>
-                    <div>
-                      <p className="font-bold text-slate-800 text-sm">{item.titulo} • {item.local}</p>
+                    <div className="min-w-0">
+                      <p className="font-bold text-slate-800 text-sm truncate">{item.titulo} • {item.local}</p>
                       <p className="text-xs text-slate-500">{item.data ? `${item.data} • ` : ''}Início: {item.hora} • <span className="text-amber-700 font-semibold">{item.status}</span></p>
                     </div>
                   </div>
-                  <ChevronRight size={18} className="text-slate-400" />
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    {excluirRelato && (
+                      <button
+                        onClick={(e) => { e.stopPropagation(); excluirRelato(item.id); }}
+                        title="Excluir ocorrência"
+                        className="p-2 rounded-lg text-red-500 hover:bg-red-50 transition cursor-pointer"
+                      >
+                        <Trash2 size={16} />
+                      </button>
+                    )}
+                    <ChevronRight size={18} className="text-slate-400" />
+                  </div>
                 </div>
               ))}
             </div>
@@ -241,20 +252,7 @@ export default function Inicio({ regiaoSelecionada, setRegiaoSelecionada, clima,
             <h3 className="font-bold text-slate-600 text-sm md:text-base mb-2.5 flex items-center gap-2">
               <CheckCircle2 size={17} className="text-emerald-600" /> Normalizadas recentemente ({encerrados.length})
             </h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 opacity-85">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               {encerrados.map((item) => (
-                <div key={item.id} onClick={() => { setRelatoAtivo(item); setAba('mapa'); }} className="bg-slate-100 border border-slate-200 rounded-xl p-3 flex items-center justify-between cursor-pointer">
-                  <div>
-                    <p className="font-bold text-slate-700 text-xs">{item.titulo} • {item.local}</p>
-                    <p className="text-[11px] text-emerald-700 font-semibold">{item.data ? `${item.data} • ` : ''}Início: {item.hora} | {item.status}</p>
-                  </div>
-                  <span className="text-slate-400 text-xs">Ver</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-      </div>
-    </div>
-  );
-}
+                <div key={item.id} onClick={() => { setRelatoAtivo(item); setAba('mapa'); }} className="bg-slate-100 border border-slate-200 rounded-xl p-3 flex items-center justify-between cursor-pointer hover:border-slate-300 gap-2">
+                  <div className="min-w-0">
