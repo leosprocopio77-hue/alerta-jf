@@ -254,9 +254,47 @@ export default function Inicio({ regiaoSelecionada, setRegiaoSelecionada, clima,
               <CheckCircle2 size={17} className="text-emerald-600" /> Normalizadas recentemente ({encerrados.length})
             </h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              {encerrados.length > 0 && (
+          <div>
+            <h3 className="font-bold text-slate-600 text-sm md:text-base mb-2.5 flex items-center gap-2">
+              <CheckCircle2 size={17} className="text-emerald-600" /> Normalizadas recentemente ({encerrados.length})
+            </h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               {encerrados.map((item) => (
-                <div key={item.id} onClick={() => { setRelatoAtivo(item); setAba('mapa'); }} className="bg-slate-100 border border-slate-200 rounded-xl p-3 flex items-center justify-between cursor-pointer hover:border-slate-300 gap-2">
-<div className="min-w-0">
+                <div
+                  key={item.id}
+                  onClick={() => {
+                    setRelatoAtivo(item);
+                    setAba('mapa');
+                  }}
+                  className="bg-slate-100 border border-slate-200 rounded-xl p-3 flex items-center justify-between cursor-pointer hover:border-slate-300 gap-2"
+                >
+                  <div className="min-w-0">
                     <p className="font-bold text-slate-700 text-xs truncate">{item.titulo} • {item.local}</p>
                     <p className="text-[11px] text-emerald-700 font-semibold">{item.data ? `${item.data} • ` : ''}Início: {item.hora} | {item.status}</p>
                   </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <span className="text-slate-500 text-xs font-semibold">Ver</span>
+                    {excluirRelato && (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          excluirRelato(item.id);
+                        }}
+                        title="Excluir ocorrência"
+                        className="p-1.5 rounded-lg text-red-500 hover:bg-red-100 transition cursor-pointer"
+                      >
+                        <Trash2 size={15} />
+                      </button>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
