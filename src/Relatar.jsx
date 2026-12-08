@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+ import React, { useState } from 'react';
 import { Waves, Trees, Mountain, Ban, MapPin, Crosshair, Camera, AlertTriangle } from 'lucide-react';
 
 const COORDENADAS_BAIRROS = {
+  'Juiz de Fora • Toda a Cidade': [-21.7642, -43.3503],
   'Juiz de Fora • Centro': [-21.7618, -43.3496],
   'Juiz de Fora • São Pedro': [-21.7765, -43.3725],
   'Juiz de Fora • Benfica': [-21.7254, -43.3752],
@@ -16,6 +17,7 @@ export default function Relatar({ regiaoSelecionada, aoVoltar, aoEnviar }) {
   const [coords, setCoords] = useState(COORDENADAS_BAIRROS[regiaoSelecionada] || [-21.7642, -43.3503]);
   const [gpsStatus, setGpsStatus] = useState('');
   const [fotoNome, setFotoNome] = useState('');
+  const [buscandoLocal, setBuscandoLocal] = useState(false);
 
   const tipos = [
     { nome: 'Alagamento', icone: <Waves size={28} className="text-blue-700" /> },
@@ -23,132 +25,6 @@ export default function Relatar({ regiaoSelecionada, aoVoltar, aoEnviar }) {
     { nome: 'Deslizamento', icone: <Mountain size={28} className="text-amber-800" /> },
     { nome: 'Via interditada', icone: <Ban size={28} className="text-red-600" /> },
   ];
-
-  const usarLocalizacao = () => {
-    setGpsStatus('Buscando GPS...');
-    if (!navigator.geolocation) {
-      setGpsStatus('GPS indisponível neste aparelho.');
-      return;
-    }
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        setCoords([pos.coords.latitude, pos.coords.longitude]);
-        setGpsStatus('Localização exata capturada!');
-        if (!endereco) setEndereco('Localização marcada via GPS');
-      },
-      () => setGpsStatus('Permissão de GPS negada. Digite o endereço acima.')
-    );
-  };
-
-  const enviar = (e) => {
-    e.preventDefault();
-    if (!endereco.trim()) return;
-
-    const agora = new Date();
-    const horaInicio = `${String(agora.getHours()).padStart(2, '0')}:${String(agora.getMinutes()).padStart(2, '0')}`;
-    const bairro = regiaoSelecionada.replace('Juiz de Fora • ', '');
-
-    aoEnviar({
-      id: Date.now(),
-      tipo,
-      titulo: `Relato de ${tipo.toLowerCase()}`,
-      local: bairro,
-      endereco: endereco.trim(),
-      descricao: descricao.trim(),
-      hora: horaInicio,
-      status: 'Aguardando verificação',
-      coords,
-    });
-  };
-
-  return (
-    <div className="p-4 md:p-8 pb-24 space-y-5">
-      <header className="flex items-center justify-between border-b border-slate-200 pb-3">
-        <button type="button" onClick={aoVoltar} className="text-slate-700 font-bold text-xl cursor-pointer px-2">&lsaquo;</button>
-        <h2 className="font-bold text-blue-950 text-lg">Relatar ocorrência</h2>
-        <span className="w-6" />
-      </header>
-
-      <form onSubmit={enviar} className="space-y-5">
-        <div>
-          <label className="block text-sm font-bold text-blue-950 mb-2.5">Tipo de ocorrência</label>
-          <div className="grid grid-cols-2 gap-3">
-            {tipos.map((item) => {
-              const ativo = tipo === item.nome;
-              return (
-                <button
-                  key={item.nome}
-                  type="button"
-                  onClick={() => setTipo(item.nome)}
-                  className={`p-4 rounded-2xl border-2 flex flex-col items-center justify-center gap-2 transition cursor-pointer ${
-                    ativo
-                      ? 'border-blue-600 bg-blue-50/70 shadow-sm'
-                      : 'border-slate-200 bg-white hover:border-slate-300'
-                  }`}
-                >
-                  {item.icone}
-                  <span className="text-xs md:text-sm font-bold text-slate-900">{item.nome}</span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        <div className="space-y-2.5">
-          <label className="block text-sm font-bold text-blue-950">Local da ocorrência</label>
-          <div className="relative">
-            <MapPin size={18} className="absolute left-3.5 top-3.5 text-slate-400" />
-            <input
-              type="text"
-              required
-              placeholder="Endereço, bairro ou ponto de referência"
-              value={endereco}
-              onChange={(e) => setEndereco(e.target.value)}
-              className="w-full pl-10 pr-3.5 py-3 rounded-xl border border-slate-300 bg-white text-sm text-slate-800 focus:border-blue-600 focus:outline-none"
-            />
-          </div>
-
-          <button
-            type="button"
-            onClick={usarLocalizacao}
-            className="w-full py-2.5 px-4 rounded-xl border border-blue-200 bg-blue-50/50 hover:bg-blue-50 text-blue-700 font-bold text-xs flex items-center justify-center gap-2 cursor-pointer"
-          >
-            <Crosshair size={16} /> Usar minha localização
-          </button>
-          {gpsStatus && <p className="text-xs text-blue-700 font-semibold text-center">{gpsStatus}</p>}
-        </div>
-
-        <div>
-          <label className="block text-sm font-bold text-blue-950 mb-1.5">Descreva o que aconteceu</label>
-          <textarea
-            rows={3}
-            placeholder="Conte detalhes sobre a ocorrência... (ex.: rua, ponto de referência, situação)"
-            value={descricao}
-            onChange={(e) => setDescricao(e.target.value)}
-            className="w-full p-3.5 rounded-xl border border-slate-300 bg-white text-sm text-slate-800 focus:border-blue-600 focus:outline-none"
-          />
-        </div>
-
-        <div>
-          <label className="block text-sm font-bold text-blue-950 mb-1.5">Adicionar foto (opcional)</label>
-          <label className="border-2 border-dashed border-slate-300 rounded-2xl p-4 flex flex-col items-center justify-center gap-1.5 bg-white hover:border-blue-400 cursor-pointer">
-            <Camera size={24} className="text-slate-400" />
-            <span className="text-xs font-semibold text-slate-600">
-              {fotoNome ? `Foto selecionada: ${fotoNome}` : 'Toque para adicionar foto'}
-            </span>
-            <input type="file" accept="image/*" className="hidden" onChange={(e) => setFotoNome(e.target.files?.[0]?.name || '')} />
-          </label>
-        </div>
-
-        <div className="bg-amber-50 border border-amber-200 rounded-xl p-3.5 flex items-start gap-2.5">
-          <AlertTriangle size={18} className="text-amber-600 shrink-0 mt-0.5" />
-          <div className="text-xs">
-            <p className="font-bold text-slate-900">Não se exponha ao risco para registrar.</p>
-            <p className="text-amber-800">Sua segurança vem primeiro.</p>
-          </div>
-        </div>
-     <button type="submit" disabled={buscandoLocal} className="w-full bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-bold py-3.5 rounded-xl shadow-md transition cursor-pointer">
-         const [buscandoLocal, setBuscandoLocal] = useState(false);
 
   const buscarCoordenadasRuaJF = async (textoRua) => {
     try {
@@ -207,7 +83,7 @@ export default function Relatar({ regiaoSelecionada, aoVoltar, aoEnviar }) {
 
     const agora = new Date();
     const horaInicio = `${String(agora.getHours()).padStart(2, '0')}:${String(agora.getMinutes()).padStart(2, '0')}`;
-    const bairro = regiaoSelecionada.replace('Juiz de Fora • ', '');
+    const bairro = (regiaoSelecionada || 'Juiz de Fora • Toda a Cidade').replace('Juiz de Fora • ', '');
 
     aoEnviar({
       id: Date.now(),
@@ -221,3 +97,103 @@ export default function Relatar({ regiaoSelecionada, aoVoltar, aoEnviar }) {
       coords: coordsFinais,
     });
   };
+
+  return (
+    <div className="p-4 md:p-8 pb-24 space-y-5">
+      <header className="flex items-center justify-between border-b border-slate-200 pb-3">
+        <button type="button" onClick={aoVoltar} className="text-slate-700 font-bold text-xl cursor-pointer px-2">&lsaquo;</button>
+        <h2 className="font-bold text-blue-950 text-lg">Relatar ocorrência</h2>
+        <span className="w-6" />
+      </header>
+
+      <form onSubmit={enviar} className="space-y-5">
+        <div>
+          <label className="block text-sm font-bold text-blue-950 mb-2.5">Tipo de ocorrência</label>
+          <div className="grid grid-cols-2 gap-3">
+            {tipos.map((item) => {
+              const ativo = tipo === item.nome;
+              return (
+                <button
+                  key={item.nome}
+                  type="button"
+                  onClick={() => setTipo(item.nome)}
+                  className={`p-4 rounded-2xl border-2 flex flex-col items-center justify-center gap-2 transition cursor-pointer ${
+                    ativo
+                      ? 'border-blue-600 bg-blue-50/70 shadow-sm'
+                      : 'border-slate-200 bg-white hover:border-slate-300'
+                  }`}
+                >
+                  {item.icone}
+                  <span className="text-xs md:text-sm font-bold text-slate-900">{item.nome}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="space-y-2.5">
+          <label className="block text-sm font-bold text-blue-950">Local da ocorrência</label>
+          <div className="relative">
+            <MapPin size={18} className="absolute left-3.5 top-3.5 text-slate-400" />
+            <input
+              type="text"
+              required
+              placeholder="Endereço, bairro ou ponto de referência"
+              value={endereco}
+              onChange={(e) => { setEndereco(e.target.value); if (gpsStatus) setGpsStatus(''); }}
+              className="w-full pl-10 pr-3.5 py-3 rounded-xl border border-slate-300 bg-white text-sm text-slate-800 focus:border-blue-600 focus:outline-none"
+            />
+          </div>
+
+          <button
+            type="button"
+            onClick={usarLocalizacao}
+            disabled={buscandoLocal}
+            className="w-full py-2.5 px-4 rounded-xl border border-blue-200 bg-blue-50/50 hover:bg-blue-50 disabled:opacity-60 text-blue-700 font-bold text-xs flex items-center justify-center gap-2 cursor-pointer"
+          >
+            <Crosshair size={16} /> Usar minha localização exata (GPS)
+          </button>
+          {gpsStatus && <p className="text-xs text-blue-700 font-semibold text-center">{gpsStatus}</p>}
+        </div>
+
+        <div>
+          <label className="block text-sm font-bold text-blue-950 mb-1.5">Descreva o que aconteceu</label>
+          <textarea
+            rows={3}
+            placeholder="Conte detalhes sobre a ocorrência... (ex.: rua, ponto de referência, situação)"
+            value={descricao}
+            onChange={(e) => setDescricao(e.target.value)}
+            className="w-full p-3.5 rounded-xl border border-slate-300 bg-white text-sm text-slate-800 focus:border-blue-600 focus:outline-none"
+          />
+        </div>
+
+        <div>
+          <label className="block text-sm font-bold text-blue-950 mb-1.5">Adicionar foto (opcional)</label>
+          <label className="border-2 border-dashed border-slate-300 rounded-2xl p-4 flex flex-col items-center justify-center gap-1.5 bg-white hover:border-blue-400 cursor-pointer">
+            <Camera size={24} className="text-slate-400" />
+            <span className="text-xs font-semibold text-slate-600">
+              {fotoNome ? `Foto selecionada: ${fotoNome}` : 'Toque para adicionar foto'}
+            </span>
+            <input type="file" accept="image/*" className="hidden" onChange={(e) => setFotoNome(e.target.files?.[0]?.name || '')} />
+          </label>
+        </div>
+
+        <div className="bg-amber-50 border border-amber-200 rounded-xl p-3.5 flex items-start gap-2.5">
+          <AlertTriangle size={18} className="text-amber-600 shrink-0 mt-0.5" />
+          <div className="text-xs">
+            <p className="font-bold text-slate-900">Não se exponha ao risco para registrar.</p>
+            <p className="text-amber-800">Sua segurança vem primeiro.</p>
+          </div>
+        </div>
+
+        <button
+          type="submit"
+          disabled={buscandoLocal}
+          className="w-full bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-bold py-3.5 rounded-xl shadow-md transition cursor-pointer"
+        >
+          {buscandoLocal ? 'Localizando ponto exato no mapa...' : 'Enviar relato'}
+        </button>
+      </form>
+    </div>
+  );
+}
