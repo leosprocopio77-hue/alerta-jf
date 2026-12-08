@@ -232,6 +232,7 @@ export default function Inicio({ regiaoSelecionada, setRegiaoSelecionada, clima,
                   <div className="flex items-center gap-1.5 shrink-0">
                     {excluirRelato && (
                       <button
+                        type="button"
                         onClick={(e) => { e.stopPropagation(); excluirRelato(item.id); }}
                         title="Excluir ocorrência"
                         className="p-2 rounded-lg text-red-500 hover:bg-red-50 transition cursor-pointer"
@@ -255,4 +256,3 @@ export default function Inicio({ regiaoSelecionada, setRegiaoSelecionada, clima,
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               {encerrados.map((item) => (
                 <div key={item.id} onClick={() => { setRelatoAtivo(item); setAba('mapa'); }} className="bg-slate-100 border border-slate-200 rounded-xl p-3 flex items-center justify-between cursor-pointer hover:border-slate-300 gap-2">
-                  <div className="min-w-0">
