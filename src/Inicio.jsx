@@ -89,25 +89,23 @@ export default function Inicio({ regiaoSelecionada, setRegiaoSelecionada, clima,
     localStorage.setItem('alertajf_notif_escopo', novoEscopo);
   };
 
-  const handleDataChange = (e) => {
-    const nums = e.target.value.replace(/\D/g, '').slice(0, 8);
-    let fmt = nums;
-    if (nums.length > 2) fmt = nums.slice(0, 2) + '/' + nums.slice(2);
-    if (nums.length > 4) fmt = nums.slice(0, 2) + '/' + nums.slice(2, 4) + '/' + nums.slice(4);
-    setDataFiltro(fmt);
+  const formatarDataISOparaBR = (iso) => {
+    if (!iso || !iso.includes('-')) return iso;
+    const [ano, mes, dia] = iso.split('-');
+    return dia + '/' + mes + '/' + ano;
   };
 
   const filtrarLista = (lista) => {
     return lista.filter((r) => {
       if (apenasMinhaRegiao && !pertenceARegiao(r)) return false;
       if (!dataFiltro) return true;
-      if (r.data) return r.data.includes(dataFiltro);
+      const dataBr = formatarDataISOparaBR(dataFiltro);
+      if (r.data) return r.data.includes(dataBr);
       const hoje = new Date();
       const hojeBr = String(hoje.getDate()).padStart(2, '0') + '/' + String(hoje.getMonth() + 1).padStart(2, '0') + '/' + hoje.getFullYear();
-      return hojeBr.includes(dataFiltro);
+      return hojeBr.includes(dataBr);
     });
   };
-
   const ordenarPorRegiao = (lista) => {
     return [...lista].sort((a, b) => (pertenceARegiao(b) ? 1 : 0) - (pertenceARegiao(a) ? 1 : 0));
   };
@@ -441,12 +439,26 @@ export default function Inicio({ regiaoSelecionada, setRegiaoSelecionada, clima,
                 {apenasMinhaRegiao ? 'Só ' + regiaoSelecionada.replace('Juiz de Fora • ', '') : 'Filtrar minha região'}
               </button>
 
-              <div className="flex items-center gap-2 bg-white border border-slate-200 rounded-xl px-3 py-1.5 shadow-sm">
+               <label className="flex items-center gap-2 bg-white border border-slate-200 hover:border-blue-300 rounded-xl px-3 py-1.5 shadow-sm cursor-pointer">
                 <Calendar size={15} className="text-blue-600 shrink-0" />
                 <span className="text-xs font-semibold text-slate-600">Data:</span>
-                <input type="text" inputMode="numeric" placeholder="dd/mm/aaaa" maxLength={10} value={dataFiltro} onChange={handleDataChange} className="w-24 text-xs font-bold text-slate-800 bg-transparent focus:outline-none placeholder:text-slate-400 placeholder:font-normal" />
-                {dataFiltro && <button onClick={() => setDataFiltro('')} className="text-[11px] font-bold text-red-600 hover:underline ml-1 cursor-pointer">Limpar</button>}
-              </div>
+                <input
+                  type="date"
+                  value={dataFiltro}
+                  onChange={(e) => setDataFiltro(e.target.value)}
+                  onClick={(e) => e.target.showPicker && e.target.showPicker()}
+                  className="text-xs font-bold text-slate-800 bg-transparent focus:outline-none cursor-pointer"
+                />
+                {dataFiltro && (
+                  <button
+                    type="button"
+                    onClick={(e) => { e.preventDefault(); setDataFiltro(''); }}
+                    className="text-[11px] font-bold text-red-600 hover:underline ml-1 cursor-pointer"
+                  >
+                    Limpar
+                  </button>
+                )}
+              </label>
             </div>
           </div>
 
