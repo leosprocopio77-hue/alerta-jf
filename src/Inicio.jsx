@@ -3,15 +3,15 @@ import { Shield, ShieldAlert, Bell, BellRing, ChevronDown, CloudRain, AlertTrian
 
 const INFO_REGIOES = {
   'Juiz de Fora • Centro': {
-    palavras: ['centro', 'brasil', 'mergulhão', 'mergulhao', 'rio branco', 'halfeld', 'independência', 'independencia', 'manoel honório', 'manoel honorio', 'santa helena', 'morro da glória', 'morro da gloria'],
+    palavras: ['centro', 'brasil', 'mergulhao', 'mergulhão', 'rio branco', 'halfeld', 'independencia', 'independência', 'manoel honorio', 'manoel honório', 'santa helena', 'morro da gloria', 'morro da glória'],
     pontosCriticos: 'Av. Brasil, Mergulhão, Av. Independência e margens do Rio Paraibuna.'
   },
   'Juiz de Fora • São Pedro': {
-    palavras: ['são pedro', 'sao pedro', 'ufjf', 'cruzeiro', 'martelos', 'borboleta', 'aeroporto', 'santos dumont'],
+    palavras: ['sao pedro', 'são pedro', 'ufjf', 'cruzeiro', 'martelos', 'borboleta', 'aeroporto', 'santos dumont'],
     pontosCriticos: 'Via São Pedro, Av. Presidente Costa e Silva, acesso à UFJF e Córrego São Pedro.'
   },
   'Juiz de Fora • Benfica': {
-    palavras: ['benfica', 'zona norte', 'jk', 'barbosa lage', 'santa cruz', 'nova era', 'francisco bernardino', 'industrial', 'milho branco', 'cerâmica', 'ceramica'],
+    palavras: ['benfica', 'zona norte', 'jk', 'barbosa lage', 'santa cruz', 'nova era', 'francisco bernardino', 'industrial', 'milho branco', 'ceramica', 'cerâmica'],
     pontosCriticos: 'Av. Juscelino Kubitschek, Barbosa Lage, Industrial, Santa Cruz e ribeirões da Zona Norte.'
   },
   'Juiz de Fora • Zona Sul': {
@@ -19,7 +19,7 @@ const INFO_REGIOES = {
     pontosCriticos: 'Ladeira Alexandre Leonel, Cascatinha, Santa Luzia, Ipiranga e encostas do Dom Bosco.'
   },
   'Juiz de Fora • Zona Leste': {
-    palavras: ['zona leste', 'linhares', 'santa rita', 'bonfim', 'progresso', 'são benedito', 'sao benedito', 'bairu', 'vitorino braga', 'bandeirantes'],
+    palavras: ['zona leste', 'linhares', 'santa rita', 'bonfim', 'progresso', 'sao benedito', 'são benedito', 'bairu', 'vitorino braga', 'bandeirantes'],
     pontosCriticos: 'Encostas de Santa Rita, Linhares, São Benedito, Vitorino Braga e Av. Garibaldi Campinhos.'
   }
 };
@@ -41,7 +41,7 @@ export default function Inicio({ regiaoSelecionada, setRegiaoSelecionada, clima,
   const infoRegiaoAtual = INFO_REGIOES[regiaoSelecionada] || INFO_REGIOES['Juiz de Fora • Centro'];
 
   const pertenceARegiao = (item) => {
-    const texto = `${item.local || ''} ${item.titulo || ''} ${item.descricao || ''}`.toLowerCase();
+    const texto = [item.local, item.titulo, item.descricao].join(' ').toLowerCase();
     return infoRegiaoAtual.palavras.some((p) => texto.includes(p));
   };
 
@@ -69,9 +69,10 @@ export default function Inicio({ regiaoSelecionada, setRegiaoSelecionada, clima,
         if (perm === 'granted') {
           setNotifAtiva(true);
           localStorage.setItem('alertajf_notif_ativa', 'true');
-          dispararNotificacao('Alertas Ativados • AlertaJF', `Você receberá avisos de risco severo e novas ocorrências (${escopoNotif === 'regiao' ? regiaoSelecionada : 'Toda Juiz de Fora'}).`);
+          const areaTexto = escopoNotif === 'regiao' ? regiaoSelecionada : 'Toda Juiz de Fora';
+          dispararNotificacao('Alertas Ativados • AlertaJF', 'Avisos de risco severo e novas ocorrências ativos para: ' + areaTexto);
         } else {
-          alert('Permissão de notificação bloqueada no navegador. Libere nas configurações do site para receber avisos no celular.');
+          alert('Permissão de notificação bloqueada no navegador. Libere nas configurações do site.');
         }
       } else {
         setNotifAtiva(true);
@@ -91,8 +92,8 @@ export default function Inicio({ regiaoSelecionada, setRegiaoSelecionada, clima,
   const handleDataChange = (e) => {
     const nums = e.target.value.replace(/\D/g, '').slice(0, 8);
     let fmt = nums;
-    if (nums.length > 2) fmt = `${nums.slice(0, 2)}/${nums.slice(2)}`;
-    if (nums.length > 4) fmt = `${nums.slice(0, 2)}/${nums.slice(2, 4)}/${nums.slice(4)}`;
+    if (nums.length > 2) fmt = nums.slice(0, 2) + '/' + nums.slice(2);
+    if (nums.length > 4) fmt = nums.slice(0, 2) + '/' + nums.slice(2, 4) + '/' + nums.slice(4);
     setDataFiltro(fmt);
   };
 
@@ -102,7 +103,7 @@ export default function Inicio({ regiaoSelecionada, setRegiaoSelecionada, clima,
       if (!dataFiltro) return true;
       if (r.data) return r.data.includes(dataFiltro);
       const hoje = new Date();
-      const hojeBr = `${String(hoje.getDate()).padStart(2, '0')}/${String(hoje.getMonth() + 1).padStart(2, '0')}/${hoje.getFullYear()}`;
+      const hojeBr = String(hoje.getDate()).padStart(2, '0') + '/' + String(hoje.getMonth() + 1).padStart(2, '0') + '/' + hoje.getFullYear();
       return hojeBr.includes(dataFiltro);
     });
   };
@@ -123,8 +124,8 @@ export default function Inicio({ regiaoSelecionada, setRegiaoSelecionada, clima,
     if (isRiscoCritico && !riscoCriticoNotificadoRef.current) {
       riscoCriticoNotificadoRef.current = true;
       dispararNotificacao(
-        '🚨 ALERTA MÁXIMO • Risco Severo em JF',
-        `Chuva intensa (${clima.volume}). Pontos críticos na sua região: ${infoRegiaoAtual.pontosCriticos} Emergência: 199.`
+        'ALERTA MÁXIMO • Risco Severo em JF',
+        'Chuva intensa (' + clima.volume + '). Pontos críticos: ' + infoRegiaoAtual.pontosCriticos + ' Emergência: 199.'
       );
     } else if (!isRiscoCritico) {
       riscoCriticoNotificadoRef.current = false;
@@ -138,8 +139,8 @@ export default function Inicio({ regiaoSelecionada, setRegiaoSelecionada, clima,
         const deveNotificar = escopoNotif === 'cidade' || pertenceARegiao(item);
         if (deveNotificar) {
           dispararNotificacao(
-            `⚠️ Nova ocorrência: ${item.titulo}`,
-            `${item.local} • Status: ${item.status || 'Em análise'}`
+            'Nova ocorrência: ' + item.titulo,
+            item.local + ' • Status: ' + (item.status || 'Em análise')
           );
         }
       }
@@ -151,7 +152,7 @@ export default function Inicio({ regiaoSelecionada, setRegiaoSelecionada, clima,
     corCard: 'bg-emerald-50 border-emerald-200 text-emerald-950',
     corBadge: 'bg-emerald-600 text-white',
     corBotao: 'bg-emerald-600 hover:bg-emerald-700 text-white',
-    texto: `Sem previsão de chuvas fortes. Monitoramento de rotina em ${regiaoSelecionada.replace('Juiz de Fora • ', '')} (${infoRegiaoAtual.pontosCriticos})`
+    texto: 'Sem previsão de chuvas fortes. Monitoramento de rotina em ' + regiaoSelecionada.replace('Juiz de Fora • ', '') + ' (' + infoRegiaoAtual.pontosCriticos + ')'
   };
 
   if (isRiscoCritico) {
@@ -160,7 +161,7 @@ export default function Inicio({ regiaoSelecionada, setRegiaoSelecionada, clima,
       corCard: 'bg-red-50 border-red-300 text-red-950',
       corBadge: 'bg-red-600 text-white',
       corBotao: 'bg-red-600 hover:bg-red-700 text-white',
-      texto: `Chuva intensa em JF! Evite: ${infoRegiaoAtual.pontosCriticos} Emergência Defesa Civil: 199.`
+      texto: 'Chuva intensa em JF! Evite: ' + infoRegiaoAtual.pontosCriticos + ' Emergência Defesa Civil: 199.'
     };
   } else if (volumeNum >= 10 || probNum >= 75) {
     defesaCivil = {
@@ -168,7 +169,7 @@ export default function Inicio({ regiaoSelecionada, setRegiaoSelecionada, clima,
       corCard: 'bg-orange-50 border-orange-300 text-orange-950',
       corBadge: 'bg-orange-600 text-white',
       corBotao: 'bg-orange-600 hover:bg-orange-700 text-white',
-      texto: `Alto índice pluviométrico previsto. Atenção redobrada em: ${infoRegiaoAtual.pontosCriticos}`
+      texto: 'Alto índice pluviométrico previsto. Atenção redobrada em: ' + infoRegiaoAtual.pontosCriticos
     };
   } else if (volumeNum >= 2 || probNum >= 50) {
     defesaCivil = {
@@ -176,7 +177,7 @@ export default function Inicio({ regiaoSelecionada, setRegiaoSelecionada, clima,
       corCard: 'bg-amber-50 border-amber-300 text-amber-950',
       corBadge: 'bg-amber-500 text-slate-950',
       corBotao: 'bg-amber-500 hover:bg-amber-600 text-slate-950',
-      texto: `Pancadas de chuva previstas para Juiz de Fora. Pontos de atenção: ${infoRegiaoAtual.pontosCriticos}`
+      texto: 'Pancadas de chuva previstas para Juiz de Fora. Pontos de atenção: ' + infoRegiaoAtual.pontosCriticos
     };
   }
   return (
@@ -244,9 +245,7 @@ export default function Inicio({ regiaoSelecionada, setRegiaoSelecionada, clima,
             <button
               type="button"
               onClick={() => { setAbrirNotif(!abrirNotif); setNaoLidas(0); }}
-              className={`relative border rounded-xl px-3.5 py-2.5 flex items-center gap-2 text-xs font-bold shadow-sm transition cursor-pointer ${
-                notifAtiva ? 'bg-blue-50 border-blue-300 text-blue-800' : 'bg-white border-slate-200 text-slate-700 hover:border-blue-300'
-              }`}
+              className={'relative border rounded-xl px-3.5 py-2.5 flex items-center gap-2 text-xs font-bold shadow-sm transition cursor-pointer ' + (notifAtiva ? 'bg-blue-50 border-blue-300 text-blue-800' : 'bg-white border-slate-200 text-slate-700 hover:border-blue-300')}
             >
               {notifAtiva ? <BellRing size={17} className="text-blue-600" /> : <Bell size={17} />}
               <span className="hidden sm:inline">{notifAtiva ? 'Alertas Ativos' : 'Notificações'}</span>
@@ -277,9 +276,7 @@ export default function Inicio({ regiaoSelecionada, setRegiaoSelecionada, clima,
               <button
                 type="button"
                 onClick={alternarNotificacao}
-                className={`px-4 py-2 rounded-xl text-xs font-bold cursor-pointer transition ${
-                  notifAtiva ? 'bg-emerald-600 text-white hover:bg-emerald-700' : 'bg-blue-600 text-white hover:bg-blue-700'
-                }`}
+                className={'px-4 py-2 rounded-xl text-xs font-bold cursor-pointer transition ' + (notifAtiva ? 'bg-emerald-600 text-white hover:bg-emerald-700' : 'bg-blue-600 text-white hover:bg-blue-700')}
               >
                 {notifAtiva ? 'Ativadas ✓ (Clique p/ desativar)' : 'Ativar Alertas Agora'}
               </button>
@@ -291,9 +288,7 @@ export default function Inicio({ regiaoSelecionada, setRegiaoSelecionada, clima,
                 <button
                   type="button"
                   onClick={() => mudarEscopoNotif('cidade')}
-                  className={`p-3 rounded-xl border text-left transition cursor-pointer ${
-                    escopoNotif === 'cidade' ? 'bg-blue-50 border-blue-500 text-blue-950' : 'bg-white border-slate-200 text-slate-700'
-                  }`}
+                  className={'p-3 rounded-xl border text-left transition cursor-pointer ' + (escopoNotif === 'cidade' ? 'bg-blue-50 border-blue-500 text-blue-950' : 'bg-white border-slate-200 text-slate-700')}
                 >
                   <p className="text-xs font-extrabold">Toda Juiz de Fora</p>
                   <p className="text-[11px] opacity-80 mt-0.5">Notificar risco severo e qualquer ocorrência nova na cidade</p>
@@ -301,9 +296,7 @@ export default function Inicio({ regiaoSelecionada, setRegiaoSelecionada, clima,
                 <button
                   type="button"
                   onClick={() => mudarEscopoNotif('regiao')}
-                  className={`p-3 rounded-xl border text-left transition cursor-pointer ${
-                    escopoNotif === 'regiao' ? 'bg-blue-50 border-blue-500 text-blue-950' : 'bg-white border-slate-200 text-slate-700'
-                  }`}
+                  className={'p-3 rounded-xl border text-left transition cursor-pointer ' + (escopoNotif === 'regiao' ? 'bg-blue-50 border-blue-500 text-blue-950' : 'bg-white border-slate-200 text-slate-700')}
                 >
                   <p className="text-xs font-extrabold">Apenas minha região ({regiaoSelecionada.replace('Juiz de Fora • ', '')})</p>
                   <p className="text-[11px] opacity-80 mt-0.5">Focar nos alertas e ocorrências do bairro/região selecionado</p>
@@ -328,23 +321,24 @@ export default function Inicio({ regiaoSelecionada, setRegiaoSelecionada, clima,
           </div>
         )}
 
-        <div className={`border rounded-2xl p-4 md:p-5 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4 ${defesaCivil.corCard}`}>
+        <div className={'border rounded-2xl p-4 md:p-5 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4 ' + defesaCivil.corCard}>
           <div className="flex items-start gap-3.5">
-            <div className={`p-2.5 rounded-xl shrink-0 ${defesaCivil.corBadge}`}>
+            <div className={'p-2.5 rounded-xl shrink-0 ' + defesaCivil.corBadge}>
               <ShieldAlert size={24} />
             </div>
             <div>
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="text-[11px] font-extrabold uppercase tracking-wider opacity-75">Defesa Civil • {regiaoSelecionada} (199)</span>
-                <span className={`text-xs font-bold px-2.5 py-0.5 rounded-full ${defesaCivil.corBadge}`}>{defesaCivil.nivel}</span>
+                <span className={'text-xs font-bold px-2.5 py-0.5 rounded-full ' + defesaCivil.corBadge}>{defesaCivil.nivel}</span>
               </div>
               <p className="text-xs md:text-sm font-medium mt-1.5 leading-relaxed">{defesaCivil.texto}</p>
             </div>
           </div>
-          <button onClick={() => setAba('mapa')} className={`px-4 py-2.5 rounded-xl font-bold text-xs md:text-sm shrink-0 cursor-pointer transition ${defesaCivil.corBotao}`}>
+          <button onClick={() => setAba('mapa')} className={'px-4 py-2.5 rounded-xl font-bold text-xs md:text-sm shrink-0 cursor-pointer transition ' + defesaCivil.corBotao}>
             Ver zonas de risco no mapa
           </button>
         </div>
+
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           <div onClick={() => setAbrirClima(!abrirClima)} className="bg-gradient-to-r from-blue-600 to-blue-500 rounded-2xl p-5 text-white shadow-md flex items-center justify-between cursor-pointer hover:brightness-105 transition">
             <div className="flex items-center gap-4">
