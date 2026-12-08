@@ -39,7 +39,6 @@ export default function Inicio({ usuario, regiaoSelecionada, setRegiaoSelecionad
   }, [usuario?.contato]);
 
   const infoRegiaoAtual = REGIOES_JF.find((r) => r.nome === regiaoSelecionada) || REGIOES_JF[0];
-    const infoRegiaoAtual = REGIOES_JF.find((r) => r.nome === regiaoSelecionada) || REGIOES_JF[0];
   const pertenceARegiao = (item) => {
     if (infoRegiaoAtual.nome === 'Juiz de Fora • Toda a Cidade') return true;
     const texto = ((item.local || '') + ' ' + (item.endereco || '') + ' ' + (item.titulo || '')).toLowerCase();
