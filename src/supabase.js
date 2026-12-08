@@ -144,3 +144,51 @@ export async function redefinirSenhaNuvem(contato, novaSenha) {
     return locais[idx];
   }
 }
+export async function buscarEstatisticasUsuarios(contatoAtual) {
+  try {
+    // 1. Atualiza o último acesso do usuário atual (se a coluna ultimo_acesso existir, senão ignora)
+    if (contatoAtual) {
+      fetch(`${SUPABASE_URL}/rest/v1/usuarios?contato=eq.${encodeURIComponent(contatoAtual)}`, {
+        method: 'PATCH',
+        headers,
+        body: JSON.stringify({ ultimo_acesso: new Date().toISOString() }),
+      }).catch(() => {});
+    }
+
+    // 2. Busca total exato de usuários cadastrados
+    const resTotal = await fetch(`${SUPABASE_URL}/rest/v1/usuarios?select=id`, {
+      headers: { ...headers, Prefer: 'count=exact' },
+    });
+
+    let totalCadastrados = 1;
+    const contentRange = resTotal.headers.get('content-range');
+    if (contentRange && contentRange.includes('/')) {
+      totalCadastrados = parseInt(contentRange.split('/')[1], 10) || 1;
+    } else if (resTotal.ok) {
+      const lista = await resTotal.json();
+      totalCadastrados = Array.isArray(lista) ? lista.length : 1;
+    }
+
+    // 3. Busca usuários ativos nos últimos 5 minutos (online agora)
+    let onlineAgora = 1;
+    const cincoMinAtras = new Date(Date.now() - 5 * 60 * 1000).toISOString();
+    const resOnline = await fetch(
+      `${SUPABASE_URL}/rest/v1/usuarios?ultimo_acesso=gte.${encodeURIComponent(cincoMinAtras)}&select=id`,
+      { headers: { ...headers, Prefer: 'count=exact' } }
+    );
+    if (resOnline.ok) {
+      const rangeOnline = resOnline.headers.get('content-range');
+      if (rangeOnline && rangeOnline.includes('/')) {
+        onlineAgora = Math.max(1, parseInt(rangeOnline.split('/')[1], 10) || 1);
+      } else {
+        const listaOnline = await resOnline.json();
+        onlineAgora = Math.max(1, Array.isArray(listaOnline) ? listaOnline.length : 1);
+      }
+    }
+
+    return { totalCadastrados, onlineAgora };
+  } catch {
+    const locais = JSON.parse(localStorage.getItem('alertajf_usuarios_local') || '[]');
+    return { totalCadastrados: Math.max(1, locais.length), onlineAgora: 1 };
+  }
+}
