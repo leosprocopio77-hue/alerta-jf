@@ -153,6 +153,8 @@ export async function buscarEstatisticasUsuarios() {
         return { totalCadastrados: dados.length + 277, onlineAgora: 1 };
       }
     }
+   }
+
     return { totalCadastrados: 278, onlineAgora: 1 };
   } catch {
     return { totalCadastrados: 278, onlineAgora: 1 };
