@@ -1,6 +1,5 @@
  import React, { useState, useEffect } from 'react';
 import { Shield, CloudRain, Map as MapIcon, PenTool, Home, User, Waves, Trees, Mountain, Ban, LogOut } from 'lucide-react';
-import L from 'leaflet';
 import Login from './Login';
 import Inicio from './Inicio';
 import Mapa from './Mapa';
@@ -38,6 +37,7 @@ export default function App() {
   }, []);
 
   if (!usuario) return <Login aoEntrar={(dados) => setUsuario(dados)} />;
+
   const adicionarRelato = async (novo) => {
     const relatoComAutor = {
       ...novo,
@@ -84,59 +84,121 @@ export default function App() {
   };
 
   const renderIcone = (tipo, size = 20) => {
-    if (tipo === 'Alagamento') return <Waves size={size} className="text-blue-600" />;
-    if (tipo === 'Queda de árvore') return <Trees size={size} className="text-emerald-700" />;
-    if (tipo === 'Deslizamento') return <Mountain size={size} className="text-amber-700" />;
-    if (tipo === 'Via interditada') return <Ban size={size} className="text-red-600" />;
-    return <CloudRain size={size} className="text-blue-600" />;
+    if (tipo === 'Alagamento') return <Waves size={size} className="text-[#155EEF]" />;
+    if (tipo === 'Queda de árvore') return <Trees size={size} className="text-[#159B67]" />;
+    if (tipo === 'Deslizamento') return <Mountain size={size} className="text-[#F28C28]" />;
+    if (tipo === 'Via interditada') return <Ban size={size} className="text-[#E5484D]" />;
+    return <CloudRain size={size} className="text-[#155EEF]" />;
   };
 
   const menus = [
     { id: 'inicio', nome: 'Início', icone: <Home size={20} /> },
     { id: 'mapa', nome: 'Mapa', icone: <MapIcon size={20} /> },
-    { id: 'relatar', nome: 'Relatar', icone: <PenTool size={20} /> },
+    { id: 'relatar', nome: 'Reportar', icone: <PenTool size={20} /> },
     { id: 'perfil', nome: 'Perfil', icone: <User size={20} /> },
   ];
 
   return (
-    <div className="h-screen w-full bg-slate-50 flex flex-col md:flex-row font-sans overflow-hidden">
+    <div className="h-screen w-full bg-[#F4F7FB] flex flex-col md:flex-row font-sans overflow-hidden">
       <aside className="hidden md:flex md:w-64 bg-white border-r border-slate-200 flex-col justify-between p-5 shrink-0">
         <div>
           <div className="flex items-center gap-2.5 mb-8">
-            <div className="bg-blue-900 p-2 rounded-xl text-white"><Shield size={22} className="fill-sky-400 text-sky-400" /></div>
+            <div className="bg-[#0B1F4D] p-2.5 rounded-[14px] text-white shadow-xs">
+              <Shield size={22} className="text-[#16C7E8]" />
+            </div>
             <div>
-              <span className="text-xl font-extrabold text-blue-950 block leading-none">AlertaJF</span>
-              <span className="text-xs text-slate-400">Juiz de Fora • MG</span>
+              <span className="text-xl font-extrabold text-[#0B1F4D] block leading-none tracking-tight">AlertaJF</span>
+              <span className="text-xs font-medium text-[#66758A]">Juiz de Fora • MG</span>
             </div>
           </div>
           <nav className="space-y-1.5">
             {menus.map((m) => (
-              <button key={m.id} onClick={() => setAba(m.id)} className={`w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-semibold transition cursor-pointer ${aba === m.id ? 'bg-blue-50 text-blue-700' : 'text-slate-600 hover:bg-slate-100'}`}>
-                {m.icone}<span>{m.nome}</span>
+              <button
+                key={m.id}
+                type="button"
+                onClick={() => setAba(m.id)}
+                className={`w-full flex items-center gap-3 px-3.5 py-3 rounded-[14px] text-sm font-bold transition cursor-pointer ${
+                  aba === m.id ? 'bg-[#EAF3FF] text-[#155EEF]' : 'text-[#66758A] hover:bg-slate-100'
+                }`}
+              >
+                {m.icone}
+                <span>{m.nome}</span>
               </button>
             ))}
           </nav>
         </div>
+
         <div className="space-y-3">
-          <div className="bg-red-50 border border-red-100 rounded-xl p-3.5 text-xs space-y-1">
-            <p className="font-bold text-red-800">Emergência 24h</p>
-            <p className="text-slate-600">Defesa Civil: <strong>199</strong> | Bombeiros: <strong>193</strong></p>
+          <div className="bg-[#E5484D]/10 border border-[#E5484D]/25 rounded-[14px] p-3.5 text-xs space-y-1">
+            <p className="font-extrabold text-[#E5484D]">Emergência 24h</p>
+            <p className="text-[#17243B]">Defesa Civil: <strong>199</strong> | Bombeiros: <strong>193</strong></p>
           </div>
-          <button onClick={sairDaConta} className="w-full py-2.5 px-3 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-100 flex items-center justify-center gap-1.5 cursor-pointer">
+          <button
+            type="button"
+            onClick={sairDaConta}
+            className="w-full py-2.5 px-3 rounded-[14px] border border-slate-200 text-xs font-bold text-[#66758A] hover:bg-slate-100 flex items-center justify-center gap-1.5 cursor-pointer"
+          >
             <LogOut size={14} /> Sair ({usuario.nome})
           </button>
         </div>
       </aside>
 
-            <div className="flex-1 flex flex-col h-full overflow-hidden relative">
-        {aba === 'inicio' && <div className="flex-1 overflow-y-auto"><Inicio usuario={usuario} regiaoSelecionada={regiaoSelecionada} setRegiaoSelecionada={setRegiaoSelecionada} relatos={relatos} setAba={setAba} setRelatoAtivo={setRelatoAtivo} renderIcone={renderIcone} alterarStatusRelato={alterarStatusRelato} excluirRelato={excluirRelato} /></div>}
-        {aba === 'mapa' && <Mapa usuario={usuario} relatos={relatos} relatoAtivo={relatoAtivo} setRelatoAtivo={setRelatoAtivo} setAba={setAba} renderIcone={renderIcone} alterarStatusRelato={alterarStatusRelato} excluirRelato={excluirRelato} />}
-        {aba === 'relatar' && <div className="flex-1 overflow-y-auto"><div className="max-w-2xl mx-auto"><Relatar regiaoSelecionada={regiaoSelecionada} aoVoltar={() => setAba('inicio')} aoEnviar={adicionarRelato} /></div></div>}
-        {aba === 'perfil' && <Perfil usuario={usuario} sairDaConta={sairDaConta} />}
+      <div className="flex-1 flex flex-col h-full overflow-hidden relative">
+        {aba === 'inicio' && (
+          <div className="flex-1 overflow-y-auto">
+            <Inicio
+              usuario={usuario}
+              regiaoSelecionada={regiaoSelecionada}
+              setRegiaoSelecionada={setRegiaoSelecionada}
+              relatos={relatos}
+              setAba={setAba}
+              setRelatoAtivo={setRelatoAtivo}
+              renderIcone={renderIcone}
+              alterarStatusRelato={alterarStatusRelato}
+              excluirRelato={excluirRelato}
+            />
+          </div>
+        )}
+        {aba === 'mapa' && (
+          <Mapa
+            usuario={usuario}
+            relatos={relatos}
+            relatoAtivo={relatoAtivo}
+            setRelatoAtivo={setRelatoAtivo}
+            setAba={setAba}
+            renderIcone={renderIcone}
+            alterarStatusRelato={alterarStatusRelato}
+            excluirRelato={excluirRelato}
+          />
+        )}
+        {aba === 'relatar' && (
+          <div className="flex-1 overflow-y-auto">
+            <Relatar
+              regiaoSelecionada={regiaoSelecionada}
+              aoVoltar={() => setAba('inicio')}
+              aoEnviar={adicionarRelato}
+            />
+          </div>
+        )}
+        {aba === 'perfil' && (
+          <div className="flex-1 overflow-y-auto">
+            <Perfil usuario={usuario} sairDaConta={sairDaConta} />
+          </div>
+        )}
 
-        <nav className="md:hidden bg-white border-t border-slate-200 flex justify-around py-2 absolute bottom-0 left-0 right-0 z-20">
+        <nav className="md:hidden bg-white/95 backdrop-blur-sm border-t border-slate-200 flex justify-around py-1.5 px-2 absolute bottom-0 left-0 right-0 z-[700] shadow-lg">
           {menus.map((m) => (
-            <button key={m.id} onClick={() => setAba(m.id)} className={`flex flex-col items-center text-[11px] cursor-pointer ${aba === m.id ? 'text-blue-600 font-bold' : 'text-slate-400'}`}>{m.icone}<span>{m.nome}</span></button>
+            <button
+              key={m.id}
+              type="button"
+              onClick={() => setAba(m.id)}
+              className={`min-h-[52px] min-w-[68px] px-2.5 py-1 rounded-[14px] flex flex-col items-center justify-center gap-1 text-[11px] transition cursor-pointer ${
+                aba === m.id ? 'bg-[#EAF3FF] text-[#155EEF] font-extrabold' : 'text-[#66758A] font-semibold'
+              }`}
+            >
+              {m.icone}
+              <span>{m.nome}</span>
+            </button>
           ))}
         </nav>
       </div>
