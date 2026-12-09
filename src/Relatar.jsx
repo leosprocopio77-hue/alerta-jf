@@ -11,6 +11,39 @@ const COORDENADAS_BAIRROS = {
 };
 
 const RUAS_PRINCIPAIS_JF = [
+  // Interdições recentes e ocorrências (Relatório PJF / Defesa Civil)
+  { nome: 'Rua Joaquim Marques Coimbra', bairro: 'Marumbi', coords: [-21.7512, -43.3145] },
+  { nome: 'Rua Antônio Ribeiro de Almeida', bairro: 'Linhares', coords: [-21.7508, -43.3195] },
+  { nome: 'Rua Benjamin Constant', bairro: 'Centro', coords: [-21.7595, -43.3472] },
+
+  // Vias com histórico de interdição / encostas em Juiz de Fora
+  { nome: 'Estrada Engenheiro Gentil Forn', bairro: 'Morro da Glória / Vale do Ipê', coords: [-21.7565, -43.3635] },
+  { nome: 'Rua Luiz Zuddio', bairro: 'Serro Azul', coords: [-21.7735, -43.3812] },
+  { nome: 'Rua Luiz Rocha', bairro: 'Eldorado', coords: [-21.7458, -43.3325] },
+  { nome: 'Rua Antônio Chimico Corrêa', bairro: 'Bom Clima', coords: [-21.7385, -43.3385] },
+  { nome: 'Rua Luiz José Esteves', bairro: 'São Bernardo', coords: [-21.7552, -43.3338] },
+  { nome: 'Rua Carlos Alves', bairro: 'Bonfim', coords: [-21.7618, -43.3325] },
+  { nome: 'Rua Dr. Geraldo Paleta', bairro: 'Santa Rita', coords: [-21.7662, -43.3305] },
+  { nome: 'Rua Miguel Jacob', bairro: 'Grajaú', coords: [-21.7585, -43.3265] },
+  { nome: 'Rua João Luiz Alves', bairro: 'Vila Ideal', coords: [-21.7822, -43.3405] },
+  { nome: 'Rua Antônio Hespanhol Celeste', bairro: 'Jardim Olímpia', coords: [-21.7945, -43.3465] },
+  { nome: 'Rua Dr. Augusto Eckmann', bairro: 'Jardim Natal', coords: [-21.7245, -43.3865] },
+  { nome: 'Rua Bernardo Mascarenhas', bairro: 'Fábrica - Curva da Miséria', coords: [-21.7445, -43.3625] },
+  { nome: 'Estrada Athos Branco da Rosa', bairro: 'Parque Serra Verde', coords: [-21.7745, -43.3185] },
+  { nome: 'Rua Jorge Angel Livraga', bairro: 'Solidariedade', coords: [-21.7795, -43.3245] },
+  { nome: 'Rua José Claro Dia', bairro: 'Dom Bosco', coords: [-21.7715, -43.3622] },
+  { nome: 'Rua Ouro Fino', bairro: 'Bonfim', coords: [-21.7625, -43.3315] },
+  { nome: 'Rua Cosette de Alencar', bairro: 'Morro da Glória', coords: [-21.7568, -43.3565] },
+  { nome: 'Rua Maria Florice dos Santos', bairro: 'Três Moinhos', coords: [-21.7545, -43.3245] },
+  { nome: 'Rua Missões', bairro: 'Meggliolário', coords: [-21.7415, -43.3445] },
+  { nome: 'Rua João Luzia', bairro: 'Linhares / Três Moinhos', coords: [-21.7525, -43.3228] },
+  { nome: 'Rua Tenente Lucas Drumond', bairro: 'Jardim Natal', coords: [-21.7262, -43.3882] },
+  { nome: 'Rua Pretestato Silva', bairro: 'Santa Cecília', coords: [-21.7785, -43.3468] },
+  { nome: 'Rua Artesão Antônio de Oliveira', bairro: 'Adolpho Vireque', coords: [-21.7712, -43.3945] },
+  { nome: 'Rua Senador Feliciano Penna', bairro: 'Santa Terezinha', coords: [-21.7465, -43.3442] },
+  { nome: 'Rua José Sobreira', bairro: 'Linhares', coords: [-21.7512, -43.3188] },
+
+  // Corredores e vias principais já cadastradas
   { nome: 'Rua Goiás', bairro: 'São Bernardo', coords: [-21.7556, -43.3341] },
   { nome: 'Avenida Rio Branco', bairro: 'Centro', coords: [-21.7615, -43.3496] },
   { nome: 'Av Rio Branco', bairro: 'Centro', coords: [-21.7615, -43.3496] },
@@ -30,7 +63,6 @@ const RUAS_PRINCIPAIS_JF = [
   { nome: 'Avenida Juscelino Kubitschek', bairro: 'Benfica', coords: [-21.6936, -43.4419] },
   { nome: 'Av JK', bairro: 'Benfica', coords: [-21.6936, -43.4419] },
   { nome: 'Avenida Deusdedith Salgado', bairro: 'Teixeiras', coords: [-21.7912, -43.3568] },
-  { nome: 'Rua Bernardo Mascarenhas', bairro: 'Fábrica', coords: [-21.7445, -43.3625] },
   { nome: 'Rua Henrique Burnier', bairro: 'Mariano Procópio', coords: [-21.7475, -43.3578] },
   { nome: 'Rua Cesário Alvim', bairro: 'São Bernardo', coords: [-21.7568, -43.3375] },
   { nome: 'Rua Fausto Machado', bairro: 'São Bernardo', coords: [-21.7542, -43.3352] },
@@ -68,6 +100,15 @@ const BAIRROS_CONHECIDOS_JF = [
   { nome: 'Barbosa Lage', coords: [-21.7125, -43.4185] },
   { nome: 'Poço Rico', coords: [-21.7658, -43.3402] },
   { nome: 'Costa Carvalho', coords: [-21.7695, -43.3328] },
+   { nome: 'Marumbi', coords: [-21.7512, -43.3145] },
+  { nome: 'Eldorado', coords: [-21.7458, -43.3325] },
+  { nome: 'Bom Clima', coords: [-21.7385, -43.3385] },
+  { nome: 'Grajaú', coords: [-21.7585, -43.3265] },
+  { nome: 'Jardim Natal', coords: [-21.7245, -43.3865] },
+  { nome: 'Três Moinhos', coords: [-21.7545, -43.3245] },
+  { nome: 'Santa Terezinha', coords: [-21.7465, -43.3442] },
+  { nome: 'Santa Cecília', coords: [-21.7785, -43.3468] },
+  { nome: 'Morro da Glória', coords: [-21.7568, -43.3565] },
 ];
 
 const normalizar = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
