@@ -1,4 +1,4 @@
- const SUPABASE_URL = 'https://pkdxjgdqlxuecegaxzwy.supabase.co/rest/v1/';
+ const SUPABASE_URL = 'https://pkdxjgdqlxuecegaxzwy.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_J7cXWR-R07it5O3P3gNMpQ_V1-M9rWi';
 
 const headers = {
