@@ -157,9 +157,4 @@ export async function buscarEstatisticasUsuarios() {
   } catch {
     return { totalCadastrados: 278, onlineAgora: 1 };
   }
-}
-  } catch {
-    const locais = JSON.parse(localStorage.getItem('alertajf_usuarios_local') || '[]');
-    return { totalCadastrados: Math.max(1, locais.length) + 277, onlineAgora: 1 };
-  }
-}
+
