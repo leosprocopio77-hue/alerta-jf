@@ -59,6 +59,7 @@ export default function Ocorrencias({
             {totalAtivas} em andamento • {totalFinalizadas} finalizada(s)
           </p>
         </div>
+        </div>
       {/* Busca e Filtros */}
       <div className="bg-white border border-slate-200/90 rounded-[20px] p-3.5 shadow-xs space-y-3">
         <div className="relative">
