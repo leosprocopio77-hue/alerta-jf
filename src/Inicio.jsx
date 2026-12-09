@@ -141,3 +141,72 @@ export default function Inicio({
               <MapPin size={18} className="text-[#155EEF] shrink-0" />
               <span className="text-sm font-extrabold text-[#17243B] truncate">{regiaoSelecionada}</span>
             </div>
+          <p className="text-xs font-medium text-[#17243B] leading-relaxed">{statusRegiao.msg}</p>
+          <p className="text-[11px] text-[#66758A]"><strong className="text-[#17243B]">Pontos de atenção:</strong> {infoRegiao.pontos}</p>
+
+        <div className="pt-2 border-t border-slate-100 space-y-3">
+          <div className="flex items-center justify-between">
+            <h3 className="text-sm font-extrabold text-[#17243B]">Ocorrências na região</h3>
+            <span className="text-[11px] font-bold bg-[#EAF3FF] text-[#155EEF] px-2.5 py-1 rounded-full">{relatosFiltrados.length} {relatosFiltrados.length === 1 ? 'registro' : 'registros'}</span>
+          </div>
+          <div className="grid grid-cols-1 gap-2">
+            <div className="relative">
+              <Search size={16} className="absolute left-3.5 top-3.5 text-[#66758A]" />
+              <input type="text" value={buscaTexto} onChange={(e) => setBuscaTexto(e.target.value)} placeholder="Buscar rua, bairro ou tipo..." className="w-full h-[46px] pl-10 pr-3 rounded-[12px] border border-slate-200 bg-slate-50 text-sm text-[#17243B] focus:bg-white focus:border-[#155EEF] focus:outline-none" />
+            </div>
+            <div className="relative">
+              <Calendar size={16} className="absolute left-3.5 top-3.5 text-[#66758A]" />
+              <input type="date" value={dataFiltro} onChange={(e) => setDataFiltro(e.target.value)} className="w-full h-[46px] pl-10 pr-3 rounded-[12px] border border-slate-200 bg-slate-50 text-sm text-[#17243B] focus:bg-white focus:border-[#155EEF] focus:outline-none" />
+            </div>
+          </div>
+        </div>
+
+        <div className="space-y-2.5">
+          {relatosFiltrados.length === 0 ? (
+            <div className="text-center py-6 px-4 bg-[#EAF3FF]/50 border border-dashed border-blue-200 rounded-[16px] space-y-2">
+              <ShieldAlert size={24} className="mx-auto text-[#155EEF]" />
+              <p className="text-xs font-bold text-[#17243B]">Nenhuma ocorrência encontrada nesta região.</p>
+              <p className="text-[11px] text-[#66758A]">Viu alagamento, queda de árvore ou via interditada? Registre para alertar outros moradores.</p>
+            </div>
+          ) : (
+            relatosFiltrados.map((item) => {
+              const ehAutor = usuario?.contato && item.autorContato && String(usuario.contato).trim() === String(item.autorContato).trim();
+              const statusCor = item.status === 'Finalizada' ? 'bg-[#159B67]/15 text-[#159B67]' : item.status === 'Em andamento' ? 'bg-[#155EEF]/15 text-[#155EEF]' : 'bg-[#F28C28]/15 text-[#C2650E]';
+              return (
+                <div key={item.id} className="border border-slate-200 rounded-[16px] p-3.5 space-y-2.5 bg-white">
+                  <button type="button" onClick={() => { setRelatoAtivo(item); setAba('mapa'); }} className="w-full text-left flex items-center justify-between gap-3 cursor-pointer">
+                    <div className="flex items-start gap-3 min-w-0">
+                      <div className="w-10 h-10 rounded-[12px] bg-[#EAF3FF] flex items-center justify-center shrink-0 mt-0.5">
+                        {renderIcone ? renderIcone(item.tipo, 19) : <AlertTriangle size={19} className="text-[#155EEF]" />}
+                      </div>
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <span className="text-xs font-extrabold text-[#17243B]">{item.titulo || item.tipo}</span>
+                          <span className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full ${statusCor}`}>{item.status || 'Ativa'}</span>
+                        </div>
+                        <p className="text-xs text-[#66758A] truncate mt-0.5">{item.endereco || item.local || item.regiao}</p>
+                        <span className="text-[11px] text-[#66758A] block mt-0.5">{item.hora || 'Hoje'} {item.autorNome ? `• por ${item.autorNome}` : ''}</span>
+                      </div>
+                    </div>
+                    <ChevronRight size={18} className="text-[#66758A] shrink-0" />
+                  </button>
+                  {ehAutor && (
+                    <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100">
+                      <button type="button" onClick={() => alterarStatusRelato && alterarStatusRelato(item.id, 'Em andamento')} className="h-9 text-[11px] font-bold px-3 rounded-[10px] bg-[#EAF3FF] text-[#155EEF] cursor-pointer">Em andamento</button>
+                      <button type="button" onClick={() => alterarStatusRelato && alterarStatusRelato(item.id, 'Finalizada')} className="h-9 text-[11px] font-bold px-3 rounded-[10px] bg-[#159B67]/15 text-[#159B67] cursor-pointer">Finalizada</button>
+                      <button type="button" onClick={() => excluirRelato && excluirRelato(item.id)} className="ml-auto h-9 text-[11px] font-bold px-3 rounded-[10px] bg-[#E5484D]/12 text-[#E5484D] inline-flex items-center gap-1 cursor-pointer"><Trash2 size={13} /> Excluir</button>
+                    </div>
+                  )}
+                </div>
+              );
+            })
+          )}
+        </div>
+      </section>
+
+      <button type="button" onClick={() => setAba('relatar')} className="w-full h-[52px] rounded-[14px] bg-[#155EEF] active:bg-blue-700 text-white font-extrabold text-sm shadow-md flex items-center justify-center gap-2 cursor-pointer">
+        <PenTool size={18} /> Relatar ocorrência em Juiz de Fora
+      </button>
+    </div>
+  );
+}
