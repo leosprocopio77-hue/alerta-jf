@@ -398,8 +398,6 @@ export default function Relatar({ regiaoSelecionada, aoVoltar, aoEnviar }) {
             </p>
             <div
               ref={miniMapContainerRef}
-            <div
-              ref={miniMapContainerRef}
               className="w-full h-48 rounded-[16px] overflow-hidden border border-slate-200 z-0"
             />
           </div>
