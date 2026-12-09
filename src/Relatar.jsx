@@ -271,6 +271,24 @@ export default function Relatar({ regiaoSelecionada, aoVoltar, aoEnviar }) {
           <div className="grid grid-cols-2 gap-2.5">
             {tipos.map((item) => {
               const ativo = tipo === item.nome;
+                   return (
+                <button
+                  key={item.nome}
+                  type="button"
+                  onClick={() => setTipo(item.nome)}
+                  className={`min-h-[86px] rounded-[16px] p-3 border-2 flex flex-col items-center justify-center gap-2 text-center transition cursor-pointer ${
+                    ativo
+                      ? 'bg-[#EAF3FF] border-[#155EEF] text-[#0B1F4D] shadow-xs'
+                      : 'bg-slate-50/70 border-slate-200 text-[#66758A] active:bg-slate-100'
+                  }`}
+                >
+                  {item.icone}
+                  <span className="text-xs font-extrabold leading-tight">{item.nome}</span>
+                </button>
+              );
+            })}
+          </div>
+        </section>
         <section className="bg-white border border-slate-200/90 rounded-[20px] p-4 shadow-sm space-y-3">
           <div className="flex items-center justify-between gap-2">
             <label className="text-xs font-extrabold uppercase tracking-wide text-[#0B1F4D]">
