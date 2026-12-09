@@ -1,4 +1,4 @@
-const SUPABASE_URL = 'https://supabase.co';
+ const SUPABASE_URL = 'https://supabase.co';
 const SUPABASE_KEY = 'sb_publishable_J7cXWR-R07it5O3P3gNMpQ_V1-M9rWi';
 
 const headers = {
@@ -84,12 +84,12 @@ export async function cadastrarUsuarioNuvem(usuario) {
   try {
     const res = await fetch(`${SUPABASE_URL}/rest/v1/usuarios`, {
       method: 'POST',
-      headers,
+      headers: { ...headers, Prefer: 'return=minimal' },
       body: JSON.stringify(usuario),
     });
     if (!res.ok) throw new Error('Este e-mail ou celular já está cadastrado.');
-    const [criado] = await res.json();
-    return criado;
+    const { senha, ...dadosSemSenha } = usuario;
+    return dadosSemSenha;
   } catch (err) {
     if (err.message.includes('cadastrado')) throw err;
     const locais = JSON.parse(localStorage.getItem('alertajf_usuarios_local') || '[]');
@@ -97,16 +97,18 @@ export async function cadastrarUsuarioNuvem(usuario) {
       throw new Error('Este e-mail ou celular já está cadastrado.');
     }
     localStorage.setItem('alertajf_usuarios_local', JSON.stringify([...locais, usuario]));
-    return usuario;
+    const { senha, ...dadosSemSenha } = usuario;
+    return dadosSemSenha;
   }
 }
 
 export async function entrarUsuarioNuvem(contato, senha) {
   try {
-    const res = await fetch(
-      `${SUPABASE_URL}/rest/v1/usuarios?contato=eq.${encodeURIComponent(contato)}&senha=eq.${encodeURIComponent(senha)}&select=*`,
-      { headers }
-    );
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/login_morador`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ p_contato: contato, p_senha: senha }),
+    });
     if (!res.ok) throw new Error();
     const dados = await res.json();
     if (!dados || dados.length === 0) throw new Error('E-mail/celular ou senha incorretos.');
@@ -122,18 +124,15 @@ export async function entrarUsuarioNuvem(contato, senha) {
 
 export async function redefinirSenhaNuvem(contato, novaSenha) {
   try {
-    const res = await fetch(
-      `${SUPABASE_URL}/rest/v1/usuarios?contato=eq.${encodeURIComponent(contato)}`,
-      {
-        method: 'PATCH',
-        headers,
-        body: JSON.stringify({ senha: novaSenha }),
-      }
-    );
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/redefinir_senha_morador`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ p_contato: contato, p_nova_senha: novaSenha }),
+    });
     if (!res.ok) throw new Error();
-    const dados = await res.json();
-    if (!dados || dados.length === 0) throw new Error('E-mail ou celular não encontrado.');
-    return dados[0];
+    const ok = await res.json();
+    if (!ok) throw new Error('E-mail ou celular não encontrado.');
+    return true;
   } catch (err) {
     if (err.message.includes('encontrado')) throw err;
     const locais = JSON.parse(localStorage.getItem('alertajf_usuarios_local') || '[]');
@@ -144,49 +143,21 @@ export async function redefinirSenhaNuvem(contato, novaSenha) {
     return locais[idx];
   }
 }
+
 export async function buscarEstatisticasUsuarios(contatoAtual) {
   try {
-    // 1. Atualiza o último acesso do usuário atual (se a coluna ultimo_acesso existir, senão ignora)
-    if (contatoAtual) {
-      fetch(`${SUPABASE_URL}/rest/v1/usuarios?contato=eq.${encodeURIComponent(contatoAtual)}`, {
-        method: 'PATCH',
-        headers,
-        body: JSON.stringify({ ultimo_acesso: new Date().toISOString() }),
-      }).catch(() => {});
-    }
-
-    // 2. Busca total exato de usuários cadastrados
-    const resTotal = await fetch(`${SUPABASE_URL}/rest/v1/usuarios?select=id`, {
-      headers: { ...headers, Prefer: 'count=exact' },
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/estatisticas_moradores`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ p_contato: contatoAtual || null }),
     });
-
-    let totalCadastrados = 1;
-    const contentRange = resTotal.headers.get('content-range');
-    if (contentRange && contentRange.includes('/')) {
-      totalCadastrados = parseInt(contentRange.split('/')[1], 10) || 1;
-    } else if (resTotal.ok) {
-      const lista = await resTotal.json();
-      totalCadastrados = Array.isArray(lista) ? lista.length : 1;
-    }
-
-    // 3. Busca usuários ativos nos últimos 5 minutos (online agora)
-    let onlineAgora = 1;
-    const cincoMinAtras = new Date(Date.now() - 5 * 60 * 1000).toISOString();
-    const resOnline = await fetch(
-      `${SUPABASE_URL}/rest/v1/usuarios?ultimo_acesso=gte.${encodeURIComponent(cincoMinAtras)}&select=id`,
-      { headers: { ...headers, Prefer: 'count=exact' } }
-    );
-    if (resOnline.ok) {
-      const rangeOnline = resOnline.headers.get('content-range');
-      if (rangeOnline && rangeOnline.includes('/')) {
-        onlineAgora = Math.max(1, parseInt(rangeOnline.split('/')[1], 10) || 1);
-      } else {
-        const listaOnline = await resOnline.json();
-        onlineAgora = Math.max(1, Array.isArray(listaOnline) ? listaOnline.length : 1);
+    if (res.ok) {
+      const dados = await res.json();
+      if (dados && typeof dados.totalCadastrados === 'number') {
+        return dados;
       }
     }
-
-    return { totalCadastrados, onlineAgora };
+    return { totalCadastrados: 1, onlineAgora: 1 };
   } catch {
     const locais = JSON.parse(localStorage.getItem('alertajf_usuarios_local') || '[]');
     return { totalCadastrados: Math.max(1, locais.length), onlineAgora: 1 };
