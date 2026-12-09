@@ -120,8 +120,8 @@ export default function Relatar({ regiaoSelecionada, aoVoltar, aoEnviar }) {
     const iconePino = L.divIcon({
       className: 'custom-pin-ajuste',
       html: `<div style="width:28px;height:28px;border-radius:9999px;background:#E5484D;border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,0.35);"></div>`,
-      iconSize:,
-      iconAnchor:,
+      iconSize:[28, 28],
+      iconAnchor:[14, 14],
     });
 
     const marker = L.marker(coords, { draggable: true, icon: iconePino }).addTo(map);
