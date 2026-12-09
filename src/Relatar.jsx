@@ -205,13 +205,6 @@ export default function Relatar({ regiaoSelecionada, aoVoltar, aoEnviar }) {
     setSugestoes([]);
   };
 
-  const selecionarSugestao = (item) => {
-    setEndereco(item.label);
-    if (item.bairro) setBairroDetectado(item.bairro);
-    setSugestoes([]);
-    buscarRuaExata(item.label);
-  };
-
   const usarGps = () => {
     if (!navigator.geolocation) {
       setStatusBusca('GPS indisponível neste navegador.');
