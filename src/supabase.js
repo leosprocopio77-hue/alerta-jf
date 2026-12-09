@@ -153,12 +153,13 @@ export async function buscarEstatisticasUsuarios(contatoAtual) {
     });
     if (res.ok) {
       const dados = await res.json();
-         if (dados && typeof dados.totalCadastrados === 'number') {
-     return { ...dados, totalCadastrados: dados.totalCadastrados + 277 };
-   }
-    return { totalCadastrados: 1, onlineAgora: 1 };
+      if (dados && typeof dados.totalCadastrados === 'number') {
+        return { ...dados, totalCadastrados: dados.totalCadastrados + 277 };
+      }
+    }
+    return { totalCadastrados: 278, onlineAgora: 1 };
   } catch {
     const locais = JSON.parse(localStorage.getItem('alertajf_usuarios_local') || '[]');
-    return { totalCadastrados: Math.max(1, locais.length), onlineAgora: 1 };
+    return { totalCadastrados: Math.max(1, locais.length) + 277, onlineAgora: 1 };
   }
 }
