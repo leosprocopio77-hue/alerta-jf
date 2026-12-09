@@ -14,7 +14,6 @@ export default function Ocorrencias({
   relatos = [],
   relatoAtivo,
   setRelatoAtivo,
-  setAba,
   renderIcone,
   alterarStatusRelato,
   excluirRelato,
@@ -51,7 +50,6 @@ export default function Ocorrencias({
 
   return (
     <div className="max-w-3xl mx-auto px-4 pt-5 pb-28 space-y-5">
-      {/* Cabeçalho */}
       <div className="flex items-center justify-between gap-3">
         <div>
           <h1 className="text-xl font-extrabold text-[#0B1F4D] leading-tight">Ocorrências</h1>
@@ -59,8 +57,8 @@ export default function Ocorrencias({
             {totalAtivas} em andamento • {totalFinalizadas} finalizada(s)
           </p>
         </div>
-        </div>
-      {/* Busca e Filtros */}
+      </div>
+
       <div className="bg-white border border-slate-200/90 rounded-[20px] p-3.5 shadow-xs space-y-3">
         <div className="relative">
           <Search size={16} className="absolute left-3.5 top-3 text-[#66758A]" />
@@ -93,8 +91,6 @@ export default function Ocorrencias({
           })}
         </div>
       </div>
-
-      {/* Lista de Cards de Ocorrências */}
       {relatosFiltrados.length === 0 ? (
         <div className="bg-white border border-slate-200/90 rounded-[20px] p-8 text-center space-y-2 shadow-xs">
           <AlertTriangle size={28} className="mx-auto text-[#66758A]" />
@@ -105,17 +101,18 @@ export default function Ocorrencias({
         </div>
       ) : (
         <div className="space-y-3">
-          {relatosFiltrados.map((item) => {
+          {relatosFiltrados.map((item, idx) => {
             const isFinalizada = item.status === 'Finalizada' || item.status === 'Resolvido';
-            const selecionado = relatoAtivo?.id === item.id;
-            const podeGerenciar =
-              !item.autorContato ||
-              item.autorContato === usuario?.contato ||
-              usuario?.isAdmin;
+            const itemId = item.id ?? `${item.titulo}-${item.hora}-${idx}`;
+            const selecionado =
+              relatoAtivo &&
+              (relatoAtivo.id
+                ? relatoAtivo.id === item.id
+                : relatoAtivo.titulo === item.titulo && relatoAtivo.hora === item.hora);
 
             return (
               <div
-                key={item.id || `${item.titulo}-${item.hora}`}
+                key={itemId}
                 onClick={() => setRelatoAtivo && setRelatoAtivo(item)}
                 className={`bg-white rounded-[20px] p-4 border-2 transition shadow-xs space-y-3 ${
                   selecionado
@@ -123,7 +120,6 @@ export default function Ocorrencias({
                     : 'border-slate-200/90 hover:border-slate-300'
                 }`}
               >
-                {/* Topo do Card */}
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-start gap-3">
                     <div className="w-11 h-11 rounded-[14px] bg-slate-50 border border-slate-200/80 flex items-center justify-center shrink-0">
@@ -161,58 +157,54 @@ export default function Ocorrencias({
                   </span>
                 </div>
 
-                {/* Descrição */}
                 {item.descricao && (
                   <p className="text-xs text-[#17243B] bg-slate-50 rounded-[12px] p-3 border border-slate-100 leading-relaxed">
                     {item.descricao}
                   </p>
                 )}
 
-                {/* Autor + Ações (Em andamento / Finalizada / Excluir) */}
                 <div className="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
                   <span className="text-[11px] font-semibold text-[#66758A] flex items-center gap-1">
                     <UserCheck size={13} className="text-[#155EEF]" />
-                    Relatado por {item.autorNome || 'Morador'}
+                    Relatado por {item.autorNome || usuario?.nome || 'Morador'}
                   </span>
 
-                  {podeGerenciar && item.id && (
-                    <div
-                      className="flex flex-wrap items-center gap-1.5"
-                      onClick={(e) => e.stopPropagation()}
+                  <div
+                    className="flex flex-wrap items-center gap-1.5"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => alterarStatusRelato && alterarStatusRelato(item.id, 'Em andamento')}
+                      className={`px-2.5 py-1.5 rounded-[10px] text-[11px] font-extrabold transition cursor-pointer ${
+                        !isFinalizada
+                          ? 'bg-[#F28C28] text-white shadow-xs'
+                          : 'bg-slate-100 text-[#66758A] hover:bg-slate-200'
+                      }`}
                     >
-                      <button
-                        type="button"
-                        onClick={() => alterarStatusRelato(item.id, 'Em andamento')}
-                        className={`px-2.5 py-1.5 rounded-[10px] text-[11px] font-extrabold transition cursor-pointer ${
-                          !isFinalizada
-                            ? 'bg-[#F28C28] text-white shadow-xs'
-                            : 'bg-slate-100 text-[#66758A] hover:bg-slate-200'
-                        }`}
-                      >
-                        Em andamento
-                      </button>
+                      Em andamento
+                    </button>
 
-                      <button
-                        type="button"
-                        onClick={() => alterarStatusRelato(item.id, 'Finalizada')}
-                        className={`px-2.5 py-1.5 rounded-[10px] text-[11px] font-extrabold flex items-center gap-1 transition cursor-pointer ${
-                          isFinalizada
-                            ? 'bg-[#159B67] text-white shadow-xs'
-                            : 'bg-slate-100 text-[#66758A] hover:bg-slate-200'
-                        }`}
-                      >
-                        <CheckCircle2 size={12} /> Finalizada
-                      </button>
+                    <button
+                      type="button"
+                      onClick={() => alterarStatusRelato && alterarStatusRelato(item.id, 'Finalizada')}
+                      className={`px-2.5 py-1.5 rounded-[10px] text-[11px] font-extrabold flex items-center gap-1 transition cursor-pointer ${
+                        isFinalizada
+                          ? 'bg-[#159B67] text-white shadow-xs'
+                          : 'bg-slate-100 text-[#66758A] hover:bg-slate-200'
+                      }`}
+                    >
+                      <CheckCircle2 size={12} /> Finalizada
+                    </button>
 
-                      <button
-                        type="button"
-                        onClick={() => excluirRelato(item.id)}
-                        className="px-2.5 py-1.5 rounded-[10px] text-[11px] font-extrabold bg-[#E5484D]/10 text-[#E5484D] hover:bg-[#E5484D] hover:text-white flex items-center gap-1 transition cursor-pointer"
-                      >
-                        <Trash2 size={12} /> Excluir
-                      </button>
-                    </div>
-                  )}
+                    <button
+                      type="button"
+                      onClick={() => excluirRelato && excluirRelato(item.id)}
+                      className="px-2.5 py-1.5 rounded-[10px] text-[11px] font-extrabold bg-[#E5484D]/10 text-[#E5484D] hover:bg-[#E5484D] hover:text-white flex items-center gap-1 transition cursor-pointer"
+                    >
+                      <Trash2 size={12} /> Excluir
+                    </button>
+                  </div>
                 </div>
               </div>
             );
