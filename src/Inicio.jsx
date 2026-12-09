@@ -322,3 +322,199 @@ export default function Inicio({ usuario, regiaoSelecionada, setRegiaoSelecionad
     </div>
   );
 }
+  return (
+    <div className="w-full max-w-3xl mx-auto px-3.5 sm:px-6 pt-3 pb-28 space-y-4 overflow-x-hidden">
+      {/* Cabeçalho Institucional Mobile-First (#0B1F4D) */}
+      <header className="bg-gradient-to-r from-[#0B1F4D] to-[#122D6E] text-white rounded-[20px] p-4 shadow-sm">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-10 h-10 rounded-[12px] bg-[#155EEF] flex items-center justify-center shrink-0">
+              <Shield size={20} className="fill-[#16C7E8] text-white" />
+            </div>
+            <div className="min-w-0">
+              <span className="text-[11px] font-semibold text-[#16C7E8] block leading-tight">
+                Olá, {primeiroNome} • Juiz de Fora
+              </span>
+              <h1 className="text-base font-extrabold tracking-tight truncate">AlertaJF</h1>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            aria-label="Notificações e alertas"
+            onClick={() => { setAbrirNotif(!abrirNotif); setNaoLidas(0); }}
+            className="relative w-11 h-11 rounded-[12px] bg-white/10 active:bg-white/20 flex items-center justify-center text-white shrink-0 cursor-pointer"
+          >
+            <Bell size={20} />
+            {naoLidas > 0 && (
+              <span className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-[#E5484D] text-white text-[10px] font-extrabold flex items-center justify-center">
+                {naoLidas}
+              </span>
+            )}
+          </button>
+        </div>
+
+        {/* Atalhos Rápidos com o Polegar (48px de altura) */}
+        <div className="grid grid-cols-2 gap-2.5 mt-3.5 pt-3.5 border-t border-white/10">
+          <button
+            type="button"
+            onClick={() => setAba('mapa')}
+            className="h-[48px] rounded-[12px] bg-white/12 active:bg-white/20 text-white font-bold text-xs flex items-center justify-center gap-2 cursor-pointer"
+          >
+            <MapIcon size={17} className="text-[#16C7E8]" />
+            <span>Ver Mapa</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setAba('relatar')}
+            className="h-[48px] rounded-[12px] bg-[#155EEF] active:bg-blue-700 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-xs cursor-pointer"
+          >
+            <PenTool size={17} />
+            <span>Relatar Agora</span>
+          </button>
+        </div>
+      </header>
+
+      {/* Painel de Notificações Mobile */}
+      {abrirNotif && (
+        <div className="bg-white border border-slate-200 rounded-[20px] p-4 shadow-md space-y-3">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-extrabold text-[#17243B]">Notificações e Alertas</span>
+            <button
+              type="button"
+              aria-label="Fechar notificações"
+              onClick={() => setAbrirNotif(false)}
+              className="w-9 h-9 rounded-lg flex items-center justify-center text-[#66758A] cursor-pointer"
+            >
+              <X size={18} />
+            </button>
+          </div>
+          {!notifAtiva && (
+            <button
+              type="button"
+              onClick={ativarNotificacoes}
+              className="w-full h-[46px] rounded-[12px] bg-[#155EEF] text-white text-xs font-bold cursor-pointer"
+            >
+              Ativar avisos no celular
+            </button>
+          )}
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={() => { setEscopoNotif('regiao'); localStorage.setItem('alertajf_notif_escopo', 'regiao'); }}
+              className={`flex-1 h-[42px] rounded-[10px] text-xs font-bold border cursor-pointer ${escopoNotif === 'regiao' ? 'bg-[#EAF3FF] border-[#155EEF] text-[#155EEF]' : 'border-slate-200 text-[#66758A]'}`}
+            >
+              Só minha região
+            </button>
+            <button
+              type="button"
+              onClick={() => { setEscopoNotif('todas'); localStorage.setItem('alertajf_notif_escopo', 'todas'); }}
+              className={`flex-1 h-[42px] rounded-[10px] text-xs font-bold border cursor-pointer ${escopoNotif === 'todas' ? 'bg-[#EAF3FF] border-[#155EEF] text-[#155EEF]' : 'border-slate-200 text-[#66758A]'}`}
+            >
+              Toda Juiz de Fora
+            </button>
+          </div>
+          {historicoAlertas.length === 0 ? (
+            <p className="text-xs text-[#66758A] text-center py-2">Nenhuma notificação recente.</p>
+          ) : (
+            <div className="space-y-2 max-h-48 overflow-y-auto">
+              {historicoAlertas.map((n, i) => (
+                <div key={`${n.id}-${i}`} className="bg-[#EAF3FF]/60 rounded-[12px] p-2.5 text-xs">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-bold text-[#0B1F4D]">{n.titulo}</span>
+                    <span className="text-[10px] font-semibold text-[#66758A]">{n.hora}</span>
+                  </div>
+                  <p className="text-[#66758A] mt-0.5">{n.corpo}</p>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Card 1: Previsão do Tempo • INMET / JF */}
+      <PrevisaoInmet regiaoSelecionada={regiaoSelecionada} />
+
+      {/* Card 2: Região Monitorada + Ocorrências */}
+      <section className="bg-white border border-slate-200/90 rounded-[20px] p-4 sm:p-5 shadow-sm space-y-4">
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-xs font-extrabold uppercase tracking-wide text-[#0B1F4D]">Região Monitorada</span>
+          <span className={`inline-flex items-center gap-1.5 text-xs font-extrabold px-3 py-1 rounded-full ${nivelSeguranca.corBadge}`}>
+            {ativasNaRegiao > 0 ? <AlertTriangle size={13} /> : <CheckCircle2 size={13} />}
+            {nivelSeguranca.nivel}
+          </span>
+        </div>
+
+        {/* Seletor de Região com alvo de toque 48px */}
+        <div className="relative">
+          <button
+            type="button"
+            onClick={() => setAbrirRegioes(!abrirRegioes)}
+            className="w-full min-h-[50px] flex items-center justify-between gap-2 bg-[#EAF3FF]/60 active:bg-[#EAF3FF] border border-blue-200/80 rounded-[14px] px-3.5 py-2.5 text-left cursor-pointer"
+          >
+            <div className="flex items-center gap-2.5 min-w-0">
+              <MapPin size={18} className="text-[#155EEF] shrink-0" />
+              <span className="text-sm font-extrabold text-[#17243B] truncate">{regiaoSelecionada}</span>
+            </div>
+            <ChevronDown size={18} className={`text-[#66758A] shrink-0 transition-transform ${abrirRegioes ? 'rotate-180' : ''}`} />
+          </button>
+
+          {abrirRegioes && (
+            <div className="mt-1.5 bg-white border border-slate-200 rounded-[16px] shadow-lg overflow-hidden divide-y divide-slate-100">
+              {REGIOES_JF.map((reg) => (
+                <button
+                  key={reg.nome}
+                  type="button"
+                  onClick={() => { setRegiaoSelecionada(reg.nome); setAbrirRegioes(false); }}
+                  className={`w-full min-h-[48px] text-left px-4 py-3 text-xs font-bold flex items-center justify-between cursor-pointer ${regiaoSelecionada === reg.nome ? 'bg-[#EAF3FF] text-[#155EEF]' : 'text-[#17243B] active:bg-slate-50'}`}
+                >
+                  <span>{reg.nome}</span>
+                  {regiaoSelecionada === reg.nome && <span className="w-2 h-2 rounded-full bg-[#155EEF]" />}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <div className="bg-slate-50 border border-slate-200/70 rounded-[14px] p-3.5 space-y-1">
+          <p className="text-xs font-medium text-[#17243B] leading-relaxed">{nivelSeguranca.texto}</p>
+          <p className="text-[11px] text-[#66758A]">
+            <strong className="text-[#17243B]">Pontos de atenção:</strong> {infoRegiaoAtual.pontosCriticos}
+          </p>
+        </div>
+
+        {/* Filtros Mobile em 1 Coluna */}
+        <div className="pt-2 border-t border-slate-100 space-y-3">
+          <div className="flex items-center justify-between">
+            <h3 className="text-sm font-extrabold text-[#17243B]">Ocorrências na região</h3>
+            <span className="text-[11px] font-bold bg-[#EAF3FF] text-[#155EEF] px-2.5 py-1 rounded-full">
+              {relatosFiltrados.length} {relatosFiltrados.length === 1 ? 'registro' : 'registros'}
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 gap-2">
+            <div className="relative">
+              <Search size={16} className="absolute left-3.5 top-3.5 text-[#66758A]" />
+              <input
+                type="text"
+                value={buscaTexto}
+                onChange={(e) => setBuscaTexto(e.target.value)}
+                placeholder="Buscar rua, bairro ou tipo..."
+                className="w-full h-[46px] pl-10 pr-3 rounded-[12px] border border-slate-200 bg-slate-50 text-sm text-[#17243B] focus:bg-white focus:border-[#155EEF] focus:outline-none"
+              />
+            </div>
+            <div className="relative">
+              <Calendar size={16} className="absolute left-3.5 top-3.5 text-[#66758A]" />
+              <input
+                type="date"
+                value={dataFiltro}
+                onChange={(e) => setDataFiltro(e.target.value)}
+                className="w-full h-[46px] pl-10 pr-3 rounded-[12px] border border-slate-200 bg-slate-50 text-sm text-[#17243B] focus:bg-white focus:border-[#155EEF] focus:outline-none"
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* Lista de Ocorrências */}
+        <div className="space-y-2.5">
+          {relatosFiltrados.length === 0 ? (
