@@ -93,7 +93,6 @@ export default function Relatar({ regiaoSelecionada, aoVoltar, aoEnviar }) {
       }));
     setSugestoes(filtradas);
   }, [endereco]);
-
   const buscarRuaExata = async (textoBusca) => {
     const limpo = String(textoBusca || endereco).trim();
     if (limpo.length < 3) {
@@ -187,7 +186,8 @@ export default function Relatar({ regiaoSelecionada, aoVoltar, aoEnviar }) {
     const regiaoLimpa = String(regiaoSelecionada || '').replace('Juiz de Fora • ', '');
     const localFinal =
       bairroDetectado || (regiaoLimpa && regiaoLimpa !== 'Toda a Cidade' ? regiaoLimpa : 'Juiz de Fora');
-        await aoEnviar({
+
+    await aoEnviar({
       tipo,
       titulo: `${tipo} • ${endereco.trim() || localFinal}`,
       local: localFinal,
@@ -197,44 +197,9 @@ export default function Relatar({ regiaoSelecionada, aoVoltar, aoEnviar }) {
       status: 'Ativo',
       coords,
     });
+
     setEnviando(false);
   };
-    setEnviando(false);
-  };
-
-  return (
-    <div className="max-w-2xl mx-auto px-4 pt-5 pb-28 space-y-5">
-      <div className="flex items-center gap-3">
-        <button
-          type="button"
-          onClick={aoVoltar}
-          className="w-10 h-10 rounded-[14px] bg-white border border-slate-200 flex items-center justify-center text-[#0B1F4D] shadow-xs cursor-pointer"
-        >
-          <ArrowLeft size={18} />
-        </button>
-        <div>
-          <h1 className="text-xl font-extrabold text-[#0B1F4D] leading-tight">Reportar Ocorrência</h1>
-          <p className="text-xs font-medium text-[#66758A]">Ajude moradores a evitarem áreas de risco agora</p>
-        </div>
-      </div>
-
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <section className="bg-white border border-slate-200/90 rounded-[20px] p-4 shadow-sm space-y-3">
-          <h2 className="text-xs font-extrabold uppercase tracking-wider text-[#0B1F4D]">
-            1. Qual ocorrência você está vendo?
-          </h2>
-          <div className="grid grid-cols-2 gap-2.5">
-            {tipos.map((item) => {
-              const ativo = tipo === item.nome;
-              return (
-                <button
-                  key={item.nome}
-                  type="button"
-                  onClick={() => setTipo(item.nome)}
-                  className={`min-h-[86px] rounded-[16px] p-3 border-2 flex flex-col items-center justify-center gap-2 text-center transition cursor-pointer ${
-                    ativo
-                    setEnviando(false);
-                   };
   return (
     <div className="max-w-2xl mx-auto px-4 pt-5 pb-28 space-y-5">
       <div className="flex items-center gap-3">
