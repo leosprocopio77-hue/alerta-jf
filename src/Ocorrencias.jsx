@@ -175,7 +175,7 @@ export default function Ocorrencias({
                   >
                     <button
                       type="button"
-                      onClick={() => alterarStatusRelato && alterarStatusRelato(item.id, 'Em andamento')}
+                      onClick={() => alterarStatusRelato && alterarStatusRelato(item, 'Em andamento')}
                       className={`px-2.5 py-1.5 rounded-[10px] text-[11px] font-extrabold transition cursor-pointer ${
                         !isFinalizada
                           ? 'bg-[#F28C28] text-white shadow-xs'
@@ -187,7 +187,7 @@ export default function Ocorrencias({
 
                     <button
                       type="button"
-                      onClick={() => alterarStatusRelato && alterarStatusRelato(item.id, 'Finalizada')}
+                     onClick={() => alterarStatusRelato && alterarStatusRelato(item, 'Finalizada')}
                       className={`px-2.5 py-1.5 rounded-[10px] text-[11px] font-extrabold flex items-center gap-1 transition cursor-pointer ${
                         isFinalizada
                           ? 'bg-[#159B67] text-white shadow-xs'
@@ -199,7 +199,7 @@ export default function Ocorrencias({
 
                     <button
                       type="button"
-                      onClick={() => excluirRelato && excluirRelato(item.id)}
+                      onClick={() => excluirRelato && excluirRelato(item)}
                       className="px-2.5 py-1.5 rounded-[10px] text-[11px] font-extrabold bg-[#E5484D]/10 text-[#E5484D] hover:bg-[#E5484D] hover:text-white flex items-center gap-1 transition cursor-pointer"
                     >
                       <Trash2 size={12} /> Excluir
