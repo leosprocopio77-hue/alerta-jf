@@ -1,8 +1,8 @@
  import React, { useState, useEffect } from 'react';
-import { Shield, CloudRain, Map as MapIcon, PenTool, Home, User, Waves, Trees, Mountain, Ban, LogOut } from 'lucide-react';
+import { Shield, CloudRain, AlertTriangle, PenTool, Home, User, Waves, Trees, Mountain, Ban, LogOut } from 'lucide-react';
 import Login from './Login';
 import Inicio from './Inicio';
-import Mapa from './Mapa';
+import Ocorrencias from './Ocorrencias';
 import Relatar from './Relatar';
 import Perfil from './Perfil';
 import { buscarRelatosNuvem, salvarRelatoNuvem, atualizarStatusRelatoNuvem, excluirRelatoNuvem } from './supabase';
@@ -52,7 +52,7 @@ export default function App() {
       setRelatos((prev) => [relatoComAutor, ...prev]);
       setRelatoAtivo(relatoComAutor);
     }
-    setAba('mapa');
+    setAba('ocorrencias');
   };
 
   const alterarStatusRelato = async (id, novoStatus) => {
@@ -93,13 +93,15 @@ export default function App() {
 
   const menus = [
     { id: 'inicio', nome: 'Início', icone: <Home size={20} /> },
-    { id: 'mapa', nome: 'Mapa', icone: <MapIcon size={20} /> },
+    { id: 'ocorrencias', nome: 'Ocorrências', icone: <AlertTriangle size={20} /> },
     { id: 'relatar', nome: 'Reportar', icone: <PenTool size={20} /> },
     { id: 'perfil', nome: 'Perfil', icone: <User size={20} /> },
   ];
 
+  const isAbaOcorrencias = aba === 'ocorrencias' || aba === 'mapa';
+
   return (
-        <div className="min-h-[100dvh] md:h-screen w-full bg-[#F4F7FB] flex flex-col md:flex-row font-sans md:overflow-hidden">
+    <div className="min-h-[100dvh] md:h-screen w-full bg-[#F4F7FB] flex flex-col md:flex-row font-sans md:overflow-hidden">
       <aside className="hidden md:flex md:w-64 bg-white border-r border-slate-200 flex-col justify-between p-5 shrink-0">
         <div>
           <div className="flex items-center gap-2.5 mb-8">
@@ -112,19 +114,22 @@ export default function App() {
             </div>
           </div>
           <nav className="space-y-1.5">
-            {menus.map((m) => (
-              <button
-                key={m.id}
-                type="button"
-                onClick={() => setAba(m.id)}
-                className={`w-full flex items-center gap-3 px-3.5 py-3 rounded-[14px] text-sm font-bold transition cursor-pointer ${
-                  aba === m.id ? 'bg-[#EAF3FF] text-[#155EEF]' : 'text-[#66758A] hover:bg-slate-100'
-                }`}
-              >
-                {m.icone}
-                <span>{m.nome}</span>
-              </button>
-            ))}
+            {menus.map((m) => {
+              const ativo = aba === m.id || (m.id === 'ocorrencias' && isAbaOcorrencias);
+              return (
+                <button
+                  key={m.id}
+                  type="button"
+                  onClick={() => setAba(m.id)}
+                  className={`w-full flex items-center gap-3 px-3.5 py-3 rounded-[14px] text-sm font-bold transition cursor-pointer ${
+                    ativo ? 'bg-[#EAF3FF] text-[#155EEF]' : 'text-[#66758A] hover:bg-slate-100'
+                  }`}
+                >
+                  {m.icone}
+                  <span>{m.nome}</span>
+                </button>
+              );
+            })}
           </nav>
         </div>
 
@@ -159,17 +164,19 @@ export default function App() {
             />
           </div>
         )}
-        {aba === 'mapa' && (
-          <Mapa
-            usuario={usuario}
-            relatos={relatos}
-            relatoAtivo={relatoAtivo}
-            setRelatoAtivo={setRelatoAtivo}
-            setAba={setAba}
-            renderIcone={renderIcone}
-            alterarStatusRelato={alterarStatusRelato}
-            excluirRelato={excluirRelato}
-          />
+        {isAbaOcorrencias && (
+          <div className="flex-1 overflow-y-auto">
+            <Ocorrencias
+              usuario={usuario}
+              relatos={relatos}
+              relatoAtivo={relatoAtivo}
+              setRelatoAtivo={setRelatoAtivo}
+              setAba={setAba}
+              renderIcone={renderIcone}
+              alterarStatusRelato={alterarStatusRelato}
+              excluirRelato={excluirRelato}
+            />
+          </div>
         )}
         {aba === 'relatar' && (
           <div className="flex-1 overflow-y-auto">
@@ -185,20 +192,23 @@ export default function App() {
             <Perfil usuario={usuario} sairDaConta={sairDaConta} />
           </div>
         )}
-                <nav className="md:hidden fixed bottom-0 left-0 right-0 z-[999] bg-white/95 backdrop-blur-md border-t border-slate-200 flex justify-around items-center pt-1.5 pb-[calc(0.375rem+env(safe-area-inset-bottom))] px-2 shadow-[0_-4px_16px_rgba(11,31,77,0.08)]">
-          {menus.map((m) => (
-            <button
-              key={m.id}
-              type="button"
-              onClick={() => setAba(m.id)}
-              className={`min-h-[52px] min-w-[68px] px-2.5 py-1 rounded-[14px] flex flex-col items-center justify-center gap-1 text-[11px] transition cursor-pointer ${
-                aba === m.id ? 'bg-[#EAF3FF] text-[#155EEF] font-extrabold' : 'text-[#66758A] font-semibold'
-              }`}
-            >
-              {m.icone}
-              <span>{m.nome}</span>
-            </button>
-          ))}
+        <nav className="md:hidden fixed bottom-0 left-0 right-0 z-[999] bg-white/95 backdrop-blur-md border-t border-slate-200 flex justify-around items-center pt-1.5 pb-[calc(0.375rem+env(safe-area-inset-bottom))] px-2 shadow-[0_-4px_16px_rgba(11,31,77,0.08)]">
+          {menus.map((m) => {
+            const ativo = aba === m.id || (m.id === 'ocorrencias' && isAbaOcorrencias);
+            return (
+              <button
+                key={m.id}
+                type="button"
+                onClick={() => setAba(m.id)}
+                className={`min-h-[52px] min-w-[68px] px-2.5 py-1 rounded-[14px] flex flex-col items-center justify-center gap-1 text-[11px] transition cursor-pointer ${
+                  ativo ? 'bg-[#EAF3FF] text-[#155EEF] font-extrabold' : 'text-[#66758A] font-semibold'
+                }`}
+              >
+                {m.icone}
+                <span>{m.nome}</span>
+              </button>
+            );
+          })}
         </nav>
       </div>
     </div>
