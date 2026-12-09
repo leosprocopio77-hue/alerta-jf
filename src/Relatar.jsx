@@ -167,7 +167,6 @@ export default function Relatar({ regiaoSelecionada, aoVoltar, aoEnviar }) {
      try {
            const photonUrl = 'https://komoot.io' + encodeURIComponent(ruaBusca + ', Juiz de Fora, MG') + '&lat=-21.7606&lon=-43.3496&limit=5';
       const respPhoton = await fetch(photonUrl);  
-   const respPhoton = await fetch(photonUrl);
    const dataPhoton = await respPhoton.json();
    const feat = Array.isArray(dataPhoton?.features)
      ? dataPhoton.features.find((f) => {
