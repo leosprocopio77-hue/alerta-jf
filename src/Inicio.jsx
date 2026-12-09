@@ -96,7 +96,7 @@ export default function Inicio({
             <MapIcon size={17} className="text-[#16C7E8]" /><span>Ver Mapa</span>
           </button>
           <button type="button" onClick={() => setAba('relatar')} className="h-[48px] rounded-[12px] bg-[#155EEF] active:bg-blue-700 text-white font-bold text-xs flex items-center justify-center gap-2 cursor-pointer">
-            <PenTool size={17} /><span>Relatar Agora</span>
+            <PenTool size={17} /><span>Reportar Agora</span>
           </button>
         </div>
       </header>
@@ -207,7 +207,7 @@ export default function Inicio({
       </section>
 
       <button type="button" onClick={() => setAba('relatar')} className="w-full h-[52px] rounded-[14px] bg-[#155EEF] active:bg-blue-700 text-white font-extrabold text-sm shadow-md flex items-center justify-center gap-2 cursor-pointer">
-        <PenTool size={18} /> Relatar ocorrência em Juiz de Fora
+        <PenTool size={18} /> Reportar ocorrência em Juiz de Fora
       </button>
     </div>
   );
