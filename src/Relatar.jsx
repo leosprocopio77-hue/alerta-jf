@@ -15,41 +15,41 @@ import {
 import L from 'leaflet';
 
 const RUAS_PRINCIPAIS_JF = [
-  { nome: 'Rua Joaquim Marques Coimbra', bairro: 'Marumbi' },
-  { nome: 'Rua Antônio Ribeiro de Almeida', bairro: 'Linhares' },
-  { nome: 'Rua Benjamin Constant', bairro: 'Centro' },
-  { nome: 'Estrada Engenheiro Gentil Forn', bairro: 'Morro da Glória' },
-  { nome: 'Rua Luiz Zuddio', bairro: 'Serro Azul' },
-  { nome: 'Rua Luiz Rocha', bairro: 'Eldorado' },
-  { nome: 'Rua Antônio Chimico Corrêa', bairro: 'Bom Clima' },
-  { nome: 'Rua Luiz José Esteves', bairro: 'São Bernardo' },
-  { nome: 'Rua Carlos Alves', bairro: 'Bonfim' },
-  { nome: 'Rua Dr. Geraldo Paleta', bairro: 'Santa Rita' },
-  { nome: 'Rua Miguel Jacob', bairro: 'Grajaú' },
-  { nome: 'Rua João Luiz Alves', bairro: 'Vila Ideal' },
-  { nome: 'Rua Antônio Hespanhol Celeste', bairro: 'Jardim Olímpia' },
-  { nome: 'Rua Dr. Augusto Eckmann', bairro: 'Jardim Natal' },
-  { nome: 'Rua Bernardo Mascarenhas', bairro: 'Fábrica' },
-  { nome: 'Estrada Athos Branco da Rosa', bairro: 'Parque Serra Verde' },
-  { nome: 'Rua Jorge Angel Livraga', bairro: 'Solidariedade' },
-  { nome: 'Rua José Claro Dia', bairro: 'Dom Bosco' },
-  { nome: 'Rua Ouro Fino', bairro: 'Bonfim' },
-  { nome: 'Rua Cosette de Alencar', bairro: 'Morro da Glória' },
-  { nome: 'Rua Maria Florice dos Santos', bairro: 'Três Moinhos' },
-  { nome: 'Rua Missões', bairro: 'Meggliolário' },
-  { nome: 'Rua João Luzia', bairro: 'Linhares' },
-  { nome: 'Rua Tenente Lucas Drumond', bairro: 'Jardim Natal' },
-  { nome: 'Rua Pretestato Silva', bairro: 'Santa Cecília' },
-  { nome: 'Rua Artesão Antônio de Oliveira', bairro: 'Adolpho Vireque' },
-  { nome: 'Rua Senador Feliciano Penna', bairro: 'Santa Terezinha' },
-  { nome: 'Rua José Sobreira', bairro: 'Linhares' },
-  { nome: 'Avenida Rio Branco', bairro: 'Centro' },
-  { nome: 'Avenida Brasil', bairro: 'Centro' },
-  { nome: 'Avenida Presidente Itamar Franco', bairro: 'São Mateus' },
-  { nome: 'Avenida Getúlio Vargas', bairro: 'Centro' },
-  { nome: 'Rua Halfeld', bairro: 'Centro' },
-  { nome: 'Avenida Presidente Costa e Silva', bairro: 'São Pedro' },
-  { nome: 'Avenida Juscelino Kubitschek', bairro: 'Benfica' },
+  { nome: 'Rua Joaquim Marques Coimbra', bairro: 'Marumbi', coords: [-21.7478, -43.3142] },
+  { nome: 'Rua Antônio Ribeiro de Almeida', bairro: 'Linhares', coords: [-21.7429, -43.3075] },
+  { nome: 'Rua Benjamin Constant', bairro: 'Centro', coords: [-21.7634, -43.3468] },
+  { nome: 'Estrada Engenheiro Gentil Forn', bairro: 'Morro da Glória', coords: [-21.7518, -43.3662] },
+  { nome: 'Rua Luiz Zuddio', bairro: 'Serro Azul', coords: [-21.7412, -43.3845] },
+  { nome: 'Rua Luiz Rocha', bairro: 'Eldorado', coords: [-21.7375, -43.3541] },
+  { nome: 'Rua Antônio Chimico Corrêa', bairro: 'Bom Clima', coords: [-21.7341, -43.3298] },
+  { nome: 'Rua Luiz José Esteves', bairro: 'São Bernardo', coords: [-21.7495, -43.3324] },
+  { nome: 'Rua Carlos Alves', bairro: 'Bonfim', coords: [-21.7556, -43.3292] },
+  { nome: 'Rua Dr. Geraldo Paleta', bairro: 'Santa Rita', coords: [-21.7589, -43.3258] },
+  { nome: 'Rua Miguel Jacob', bairro: 'Grajaú', coords: [-21.7615, -43.3285] },
+  { nome: 'Rua João Luiz Alves', bairro: 'Vila Ideal', coords: [-21.7712, -43.3364] },
+  { nome: 'Rua Antônio Hespanhol Celeste', bairro: 'Jardim Olímpia', coords: [-21.7785, -43.3392] },
+  { nome: 'Rua Dr. Augusto Eckmann', bairro: 'Jardim Natal', coords: [-21.7248, -43.3765] },
+  { nome: 'Rua Bernardo Mascarenhas', bairro: 'Fábrica', coords: [-21.7425, -43.3618] },
+  { nome: 'Estrada Athos Branco da Rosa', bairro: 'Parque Serra Verde', coords: [-21.7689, -43.3115] },
+  { nome: 'Rua Jorge Angel Livraga', bairro: 'Solidariedade', coords: [-21.7312, -43.3412] },
+  { nome: 'Rua José Claro Dia', bairro: 'Dom Bosco', coords: [-21.7782, -43.3621] },
+  { nome: 'Rua Ouro Fino', bairro: 'Bonfim', coords: [-21.7542, -43.3275] },
+  { nome: 'Rua Cosette de Alencar', bairro: 'Morro da Glória', coords: [-21.7538, -43.3612] },
+  { nome: 'Rua Maria Florice dos Santos', bairro: 'Três Moinhos', coords: [-21.7521, -43.3198] },
+  { nome: 'Rua Missões', bairro: 'Meggliolário', coords: [-21.7485, -43.3265] },
+  { nome: 'Rua João Luzia', bairro: 'Linhares', coords: [-21.7456, -43.3098] },
+  { nome: 'Rua Tenente Lucas Drumond', bairro: 'Jardim Natal', coords: [-21.7265, -43.3742] },
+  { nome: 'Rua Pretestato Silva', bairro: 'Santa Cecília', coords: [-21.7765, -43.3512] },
+  { nome: 'Rua Artesão Antônio de Oliveira', bairro: 'Adolpho Vireque', coords: [-21.7845, -43.3685] },
+  { nome: 'Rua Senador Feliciano Penna', bairro: 'Santa Terezinha', coords: [-21.7438, -43.3472] },
+  { nome: 'Rua José Sobreira', bairro: 'Linhares', coords: [-21.7441, -43.3062] },
+  { nome: 'Avenida Rio Branco', bairro: 'Centro', coords: [-21.7606, -43.3496] },
+  { nome: 'Avenida Brasil', bairro: 'Centro', coords: [-21.7582, -43.3452] },
+  { nome: 'Avenida Presidente Itamar Franco', bairro: 'São Mateus', coords: [-21.7718, -43.3585] },
+  { nome: 'Avenida Getúlio Vargas', bairro: 'Centro', coords: [-21.7621, -43.3478] },
+  { nome: 'Rua Halfeld', bairro: 'Centro', coords: [-21.7612, -43.3489] },
+  { nome: 'Avenida Presidente Costa e Silva', bairro: 'São Pedro', coords: [-21.7762, -43.3768] },
+  { nome: 'Avenida Juscelino Kubitschek', bairro: 'Benfica', coords: [-21.7015, -43.4182] },
 ];
 
 const normalizar = (txt) =>
@@ -99,8 +99,8 @@ export default function Relatar({ regiaoSelecionada, aoVoltar, aoEnviar }) {
     const iconePino = L.divIcon({
       className: 'custom-pin-ajuste',
       html: '<div style="width:26px;height:26px;border-radius:9999px;background:#E5484D;border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,0.35);"></div>',
-      iconSize: [26, 26],
-      iconAnchor: [13, 13],
+      iconSize:,
+      iconAnchor:,
     });
 
     const marker = L.marker(coords, { draggable: true, icon: iconePino }).addTo(map);
@@ -144,6 +144,7 @@ export default function Relatar({ regiaoSelecionada, aoVoltar, aoEnviar }) {
       .map((r) => ({
         label: `${r.nome} - ${r.bairro}`,
         bairro: r.bairro,
+        coords: r.coords,
       }));
     setSugestoes(filtradas);
   }, [endereco]);
@@ -152,33 +153,56 @@ export default function Relatar({ regiaoSelecionada, aoVoltar, aoEnviar }) {
     const limpo = String(textoBusca || '').trim();
     if (limpo.length < 3) return;
 
-    setBuscandoRua(true);
-    setStatusBusca('Buscando rua exata em Juiz de Fora...');
-    try {
-      const query = encodeURIComponent(`${limpo}, Juiz de Fora, MG, Brasil`);
-      const url = `https://arcgis.com{query}&searchExtent=-43.55,-21.90,-43.20,-21.60&maxLocations=3`;
-      const resp = await fetch(url);
-      const data = await resp.json();
-      const candidatos = Array.isArray(data?.candidates) ? data.candidates : [];
+    const q = normalizar(limpo.split(' - ')[0]);
+    const localMatch = RUAS_PRINCIPAIS_JF.find(
+      (r) => normalizar(r.nome).includes(q) || q.includes(normalizar(r.nome))
+    );
 
-      const emJF = candidatos.find((c) => {
-        const lat = c.location?.y;
-        const lon = c.location?.x;
-        return lat >= -21.90 && lat <= -21.60 && lon >= -43.55 && lon <= -43.20;
-      });
+    if (localMatch) {
+      setCoords(localMatch.coords);
+      setBairroDetectado(localMatch.bairro);
+      setStatusBusca(`Localizada: ${localMatch.nome} - ${localMatch.bairro}`);
+      return;
+    }
+
+    setBuscandoRua(true);
+    setStatusBusca('Buscando rua em Juiz de Fora...');
+    try {
+      const ruaSemBairro = limpo.split(' - ')[0].trim();
+      const query = encodeURIComponent(`${ruaSemBairro}, Juiz de Fora, Minas Gerais, Brasil`);
+      const url = `https://openstreetmap.org{query}`;
+      const resp = await fetch(url);
+      const lista = await resp.json();
+
+      const emJF = Array.isArray(lista)
+        ? lista.find((item) => {
+            const lat = Number(item.lat);
+            const lon = Number(item.lon);
+            return lat >= -21.90 && lat <= -21.60 && lon >= -43.55 && lon <= -43.20;
+          })
+        : null;
 
       if (emJF) {
-        const novoCoord = [emJF.location.y, emJF.location.x];
-        setCoords(novoCoord);
-        setStatusBusca(`Localizada: ${emJF.address}`);
+        setCoords([Number(emJF.lat), Number(emJF.lon)]);
+        setStatusBusca(`Localizada: ${emJF.display_name.split(',').slice(0, 2).join(',')}`);
       } else {
-        setStatusBusca('Rua não encontrada automaticamente — toque no ponto exato no mapa abaixo.');
+        setStatusBusca('Rua não encontrada — toque no ponto exato no mapa abaixo.');
       }
     } catch {
-      setStatusBusca('Sem conexão com o buscador — toque no ponto exato no mapa abaixo.');
+      setStatusBusca('Toque no ponto exato no mapa abaixo para marcar.');
     } finally {
       setBuscandoRua(false);
     }
+  };
+
+  const selecionarSugestao = (item) => {
+    setEndereco(item.label);
+    if (item.bairro) setBairroDetectado(item.bairro);
+    if (item.coords) {
+      setCoords(item.coords);
+      setStatusBusca(`Localizada: ${item.label}`);
+    }
+    setSugestoes([]);
   };
 
   const selecionarSugestao = (item) => {
