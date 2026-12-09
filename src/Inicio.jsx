@@ -136,24 +136,30 @@ export default function Inicio({
         </div>
 
         <div>
-          <button type="button" onClick={() => setAbrirRegioes(!abrirRegioes)} className="w-full min-h-[50px] flex items-center justify-between gap-2 bg-[#EAF3FF]/60 border border-blue-200/80 rounded-[14px] px-3.5 py-2.5 text-left cursor-pointer">
+                    <button type="button" onClick={() => setAbrirRegioes(!abrirRegioes)} className="w-full min-h-[50px] flex items-center justify-between gap-2 bg-[#EAF3FF]/60 border border-blue-200/80 rounded-[14px] px-3.5 py-2.5 text-left cursor-pointer">
             <div className="flex items-center gap-2.5 min-w-0">
               <MapPin size={18} className="text-[#155EEF] shrink-0" />
               <span className="text-sm font-extrabold text-[#17243B] truncate">{regiaoSelecionada}</span>
             </div>
+            <ChevronDown size={18} className={`text-[#66758A] shrink-0 transition-transform ${abrirRegioes ? 'rotate-180' : ''}`} />
+          </button>
+
+          {abrirRegioes && (
+            <div className="mt-1.5 bg-white border border-slate-200 rounded-[16px] shadow-lg overflow-hidden divide-y divide-slate-100">
+              {REGIOES_JF.map((reg) => (
+                <button key={reg.nome} type="button" onClick={() => { setRegiaoSelecionada(reg.nome); setAbrirRegioes(false); }} className={`w-full min-h-[48px] text-left px-4 py-3 text-xs font-bold flex items-center justify-between cursor-pointer ${regiaoSelecionada === reg.nome ? 'bg-[#EAF3FF] text-[#155EEF]' : 'text-[#17243B]'}`}>
+                  <span>{reg.nome}</span>
+                  {regiaoSelecionada === reg.nome && <span className="w-2 h-2 rounded-full bg-[#155EEF]" />}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <div className="bg-slate-50 border border-slate-200/70 rounded-[14px] p-3.5 space-y-1">
           <p className="text-xs font-medium text-[#17243B] leading-relaxed">{statusRegiao.msg}</p>
           <p className="text-[11px] text-[#66758A]"><strong className="text-[#17243B]">Pontos de atenção:</strong> {infoRegiao.pontos}</p>
-
-        <div className="pt-2 border-t border-slate-100 space-y-3">
-          <div className="flex items-center justify-between">
-            <h3 className="text-sm font-extrabold text-[#17243B]">Ocorrências na região</h3>
-            <span className="text-[11px] font-bold bg-[#EAF3FF] text-[#155EEF] px-2.5 py-1 rounded-full">{relatosFiltrados.length} {relatosFiltrados.length === 1 ? 'registro' : 'registros'}</span>
-          </div>
-          <div className="grid grid-cols-1 gap-2">
-            <div className="relative">
-              <Search size={16} className="absolute left-3.5 top-3.5 text-[#66758A]" />
-              <input type="text" value={buscaTexto} onChange={(e) => setBuscaTexto(e.target.value)} placeholder="Buscar rua, bairro ou tipo..." className="w-full h-[46px] pl-10 pr-3 rounded-[12px] border border-slate-200 bg-slate-50 text-sm text-[#17243B] focus:bg-white focus:border-[#155EEF] focus:outline-none" />
-            </div>
+        </div>
             <div className="relative">
               <Calendar size={16} className="absolute left-3.5 top-3.5 text-[#66758A]" />
               <input type="date" value={dataFiltro} onChange={(e) => setDataFiltro(e.target.value)} className="w-full h-[46px] pl-10 pr-3 rounded-[12px] border border-slate-200 bg-slate-50 text-sm text-[#17243B] focus:bg-white focus:border-[#155EEF] focus:outline-none" />
