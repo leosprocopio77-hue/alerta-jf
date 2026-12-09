@@ -165,8 +165,6 @@ export default function Inicio({
               <input type="date" value={dataFiltro} onChange={(e) => setDataFiltro(e.target.value)} className="w-full h-[46px] pl-10 pr-3 rounded-[12px] border border-slate-200 bg-slate-50 text-sm text-[#17243B] focus:bg-white focus:border-[#155EEF] focus:outline-none" />
             </div>
           </div>
-        </div>
-
         <div className="space-y-2.5">
           {relatosFiltrados.length === 0 ? (
             <div className="text-center py-6 px-4 bg-[#EAF3FF]/50 border border-dashed border-blue-200 rounded-[16px] space-y-2">
