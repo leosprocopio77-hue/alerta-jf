@@ -1,21 +1,20 @@
  import React, { useState, useEffect, useRef } from 'react';
+import L from 'leaflet';
 import {
+  ArrowLeft,
+  Navigation,
+  Search,
+  MapPin,
+  Camera,
+  CheckCircle2,
   Waves,
   Trees,
   Mountain,
   Ban,
-  Crosshair,
-  Search,
-  MapPin,
-  Camera,
-  ChevronLeft,
-  AlertTriangle,
-  CheckCircle2,
 } from 'lucide-react';
-import L from 'leaflet';
 
 const RUAS_PRINCIPAIS_JF = [
-  { nome: 'Rua Joaquim Marques Coimbra', bairro: 'Marumbi', coords: [-21.7478, -43.3142] },
+  { nome: 'Rua Joaquim Marques Coimbra', bairro: 'Marumbi', coords: [-21.7488, -43.3215] },
   { nome: 'Rua Antônio Ribeiro de Almeida', bairro: 'Linhares', coords: [-21.7495, -43.3182] },
   { nome: 'Rua Benjamin Constant', bairro: 'Centro', coords: [-21.7634, -43.3468] },
   { nome: 'Estrada Engenheiro Gentil Forn', bairro: 'Morro da Glória', coords: [-21.7518, -43.3662] },
@@ -30,19 +29,19 @@ const RUAS_PRINCIPAIS_JF = [
   { nome: 'Rua Antônio Hespanhol Celeste', bairro: 'Jardim Olímpia', coords: [-21.7785, -43.3392] },
   { nome: 'Rua Dr. Augusto Eckmann', bairro: 'Jardim Natal', coords: [-21.7248, -43.3765] },
   { nome: 'Rua Bernardo Mascarenhas', bairro: 'Fábrica', coords: [-21.7425, -43.3618] },
-  { nome: 'Estrada Athos Branco da Rosa', bairro: 'Parque Serra Verde', coords: [-21.7689, -43.3115] },
+  { nome: 'Estrada Athos Branco da Rosa', bairro: 'Parque Serra Verde', coords: [-21.7532, -43.3228] },
   { nome: 'Rua Jorge Angel Livraga', bairro: 'Solidariedade', coords: [-21.7312, -43.3412] },
   { nome: 'Rua José Claro Dia', bairro: 'Dom Bosco', coords: [-21.7782, -43.3621] },
   { nome: 'Rua Ouro Fino', bairro: 'Bonfim', coords: [-21.7542, -43.3275] },
   { nome: 'Rua Cosette de Alencar', bairro: 'Morro da Glória', coords: [-21.7538, -43.3612] },
-  { nome: 'Rua Maria Florice dos Santos', bairro: 'Três Moinhos', coords: [-21.7521, -43.3198] },
+  { nome: 'Rua Maria Florice dos Santos', bairro: 'Três Moinhos', coords: [-21.7521, -43.3255] },
   { nome: 'Rua Missões', bairro: 'Meggliolário', coords: [-21.7485, -43.3265] },
-  { nome: 'Rua João Luzia', bairro: 'Linhares', coords: [-21.7456, -43.3098] },
+  { nome: 'Rua João Luzia', bairro: 'Linhares', coords: [-21.7485, -43.3188] },
   { nome: 'Rua Tenente Lucas Drumond', bairro: 'Jardim Natal', coords: [-21.7265, -43.3742] },
   { nome: 'Rua Pretestato Silva', bairro: 'Santa Cecília', coords: [-21.7765, -43.3512] },
   { nome: 'Rua Artesão Antônio de Oliveira', bairro: 'Adolpho Vireque', coords: [-21.7845, -43.3685] },
   { nome: 'Rua Senador Feliciano Penna', bairro: 'Santa Terezinha', coords: [-21.7438, -43.3472] },
-  { nome: 'Rua José Sobreira', bairro: 'Linhares', coords: [-21.7441, -43.3062] },
+  { nome: 'Rua José Sobreira', bairro: 'Linhares', coords: [-21.7492, -43.3175] },
   { nome: 'Avenida Rio Branco', bairro: 'Centro', coords: [-21.7606, -43.3496] },
   { nome: 'Avenida Brasil', bairro: 'Centro', coords: [-21.7582, -43.3452] },
   { nome: 'Avenida Presidente Itamar Franco', bairro: 'São Mateus', coords: [-21.7718, -43.3585] },
@@ -87,7 +86,7 @@ export default function Relatar({ regiaoSelecionada, aoVoltar, aoEnviar }) {
 
     const map = L.map(miniMapContainerRef.current, {
       center: coords,
-      zoom: 16,
+      zoom: 15,
       zoomControl: true,
     });
 
@@ -99,8 +98,8 @@ export default function Relatar({ regiaoSelecionada, aoVoltar, aoEnviar }) {
     const iconePino = L.divIcon({
       className: 'custom-pin-ajuste',
       html: '<div style="width:26px;height:26px;border-radius:9999px;background:#E5484D;border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,0.35);"></div>',
-      iconSize:[26, 26],
-      iconAnchor:[13, 13],
+      iconSize:,
+      iconAnchor:,
     });
 
     const marker = L.marker(coords, { draggable: true, icon: iconePino }).addTo(map);
@@ -127,20 +126,20 @@ export default function Relatar({ regiaoSelecionada, aoVoltar, aoEnviar }) {
   useEffect(() => {
     if (miniMapRef.current && markerRef.current) {
       markerRef.current.setLatLng(coords);
-      miniMapRef.current.setView(coords, 17);
+      miniMapRef.current.setView(coords, 15);
     }
   }, [coords]);
 
   useEffect(() => {
     const q = normalizar(endereco);
-    if (q.length < 3) {
+    if (q.length < 2) {
       setSugestoes([]);
       return;
     }
     const filtradas = RUAS_PRINCIPAIS_JF.filter(
       (r) => normalizar(r.nome).includes(q) || normalizar(r.bairro).includes(q)
     )
-      .slice(0, 5)
+      .slice(0, 6)
       .map((r) => ({
         label: `${r.nome} - ${r.bairro}`,
         bairro: r.bairro,
@@ -148,8 +147,7 @@ export default function Relatar({ regiaoSelecionada, aoVoltar, aoEnviar }) {
       }));
     setSugestoes(filtradas);
   }, [endereco]);
-
-    const buscarRuaExata = async (textoBusca) => {
+  const buscarRuaExata = async (textoBusca) => {
     const limpo = String(textoBusca || endereco).trim();
     if (limpo.length < 3) {
       setStatusBusca('Digite o nome da rua ou bairro para localizar.');
@@ -163,52 +161,61 @@ export default function Relatar({ regiaoSelecionada, aoVoltar, aoEnviar }) {
     );
 
     setBuscandoRua(true);
-    setStatusBusca('Buscando ponto exato da rua em Juiz de Fora...');
-     try {
-           const photonUrl = 'https://komoot.io' + encodeURIComponent(ruaBusca + ', Juiz de Fora, MG') + '&lat=-21.7606&lon=-43.3496&limit=5';
-      const respPhoton = await fetch(photonUrl);  
-   const dataPhoton = await respPhoton.json();
-   const feat = Array.isArray(dataPhoton?.features)
-     ? dataPhoton.features.find((f) => {
-         const [lon, lat] = f.geometry?.coordinates || [];
-         return lat >= -21.95 && lat <= -21.55 && lon >= -43.6 && lon <= -43.15;
-       })
-     : null;
+    setStatusBusca('Buscando rua e bairro em Juiz de Fora...');
 
-   if (feat) {
-     const [lon, lat] = feat.geometry.coordinates;
-     setCoords([Number(lat), Number(lon)]);
-     setStatusBusca(`Localizada: ${ruaBusca} - Juiz de Fora`);
-     setSugestoes([]);
-     return;
-   }
+    try {
+      const ruaSemPrefixo = ruaBusca
+        .replace(/^(rua|avenida|av\.?|estrada|travessa|praça|praca)\s+/i, '')
+        .trim();
+      const viaCepUrl =
+        'https://viacep.com.br' +
+        encodeURIComponent(ruaSemPrefixo) +
+        '/json/';
+      const respCep = await fetch(viaCepUrl);
+      const listaCep = await respCep.json();
+      const primeiroCep = Array.isArray(listaCep) ? listaCep[0] : null;
+      const bairroOficial = primeiroCep?.bairro || localMatch?.bairro || '';
 
-      const consulta = localMatch
-        ? `${localMatch.nome}, ${localMatch.bairro}, Juiz de Fora, MG, Brasil`
+      const consultaOsm = bairroOficial
+        ? `${ruaBusca}, ${bairroOficial}, Juiz de Fora, MG, Brasil`
         : `${ruaBusca}, Juiz de Fora, MG, Brasil`;
 
-      const url = `https://openstreetmap.org{encodeURIComponent(
-        consulta
-      )}`;
-      const resp = await fetch(url);
-      const lista = await resp.json();
-
-      const emJF = Array.isArray(lista)
-        ? lista.find((it) => {
+      const nomUrl =
+        'https://openstreetmap.org' +
+        encodeURIComponent(consultaOsm);
+      const respNom = await fetch(nomUrl);
+      const listaNom = await respNom.json();
+      const emJF = Array.isArray(listaNom)
+        ? listaNom.find((it) => {
             const lat = Number(it.lat);
             const lon = Number(it.lon);
             return lat >= -21.95 && lat <= -21.55 && lon >= -43.6 && lon <= -43.15;
-          }) || lista[0]
+          })
         : null;
 
       if (emJF) {
         setCoords([Number(emJF.lat), Number(emJF.lon)]);
-        if (localMatch) setBairroDetectado(localMatch.bairro);
+        if (bairroOficial) setBairroDetectado(bairroOficial);
         setStatusBusca(
-          `Localizada: ${localMatch ? `${localMatch.nome} - ${localMatch.bairro}` : emJF.display_name.split(',').slice(0, 2).join(',')}`
+          `Localizada: ${primeiroCep?.logradouro || ruaBusca}${bairroOficial ? ` - ${bairroOficial}` : ''}`
         );
         setSugestoes([]);
         return;
+      }
+
+      if (bairroOficial) {
+        const respBairro = await fetch(
+          'https://openstreetmap.org' +
+            encodeURIComponent(`${bairroOficial}, Juiz de Fora, MG, Brasil`)
+        );
+        const listaBairro = await respBairro.json();
+        if (Array.isArray(listaBairro) && listaBairro[0]) {
+          setCoords([Number(listaBairro[0].lat), Number(listaBairro[0].lon)]);
+          setBairroDetectado(bairroOficial);
+          setStatusBusca(`Bairro localizado: ${bairroOficial} — toque na rua exata no mapa`);
+          setSugestoes([]);
+          return;
+        }
       }
     } catch {
       // usa fallback local abaixo
@@ -235,88 +242,73 @@ export default function Relatar({ regiaoSelecionada, aoVoltar, aoEnviar }) {
 
   const usarGps = () => {
     if (!navigator.geolocation) {
-      setStatusBusca('GPS indisponível neste navegador.');
+      setStatusBusca('GPS indisponível neste aparelho — toque no mapa abaixo.');
       return;
     }
-    setStatusBusca('Obtendo localização atual...');
+    setStatusBusca('Obtendo sua posição GPS...');
     navigator.geolocation.getCurrentPosition(
-      async (pos) => {
-        const lat = pos.coords.latitude;
-        const lon = pos.coords.longitude;
-        setCoords([lat, lon]);
-        setStatusBusca('Localização confirmada pelo GPS.');
-        try {
-          const resp = await fetch(
-            `https://arcgis.com{lon},${lat}`
-          );
-          const data = await resp.json();
-          const addr = data?.address;
-          if (addr) {
-            const rua = addr.Address || addr.ShortLabel || 'Localização via GPS';
-            const bairro = addr.Neighborhood || addr.District || '';
-            setEndereco(`${rua}${bairro ? ` - ${bairro}` : ''}`);
-            if (bairro) setBairroDetectado(bairro);
-          }
-        } catch {
-          if (!endereco) setEndereco(`GPS (${lat.toFixed(4)}, ${lon.toFixed(4)})`);
-        }
+      (pos) => {
+        setCoords([pos.coords.latitude, pos.coords.longitude]);
+        if (!endereco) setEndereco('Localização atual (GPS)');
+        setStatusBusca('Localização GPS capturada com sucesso!');
       },
-      () => setStatusBusca('Não foi possível acessar o GPS. Digite a rua abaixo.'),
-      { enableHighAccuracy: true, timeout: 8000 }
+      () => {
+        setStatusBusca('Permissão de GPS negada — digite a rua ou toque no mapa.');
+      },
+      { enableHighAccuracy: true, timeout: 10000 }
     );
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!endereco.trim()) {
-      alert('Informe a rua, ponto de referência ou use o botão de GPS.');
-      return;
-    }
-
+    if (enviando) return;
     setEnviando(true);
-    try {
-      await aoEnviar({
-        tipo,
-        titulo: tipo,
-        endereco: endereco.trim(),
-        local: endereco.trim(),
-        bairro: bairroDetectado,
-        regiao: regiaoSelecionada,
-        descricao: descricao.trim(),
-        coords,
-        fotoNome,
-      });
-    } finally {
-      setEnviando(false);
-    }
+
+    const agora = new Date();
+    const hora = agora.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    const regiaoLimpa = String(regiaoSelecionada || '').replace('Juiz de Fora • ', '');
+    const localFinal =
+      bairroDetectado || (regiaoLimpa && regiaoLimpa !== 'Toda a Cidade' ? regiaoLimpa : 'Juiz de Fora');
+
+    await aoEnviar({
+      tipo,
+      titulo: `${tipo} • ${endereco.trim() || localFinal}`,
+      local: localFinal,
+      endereco: endereco.trim() || localFinal,
+      descricao: descricao.trim(),
+      hora,
+      status: 'Ativo',
+      coords,
+    });
+
+    setEnviando(false);
   };
 
   return (
-    <div className="w-full max-w-3xl mx-auto px-3.5 sm:px-6 pt-3 pb-28 space-y-4 overflow-x-hidden">
-      <header className="bg-[#0B1F4D] text-white rounded-[20px] p-4 flex items-center justify-between gap-2 shadow-sm">
+    <div className="max-w-2xl mx-auto px-4 pt-5 pb-28 space-y-5">
+      <div className="flex items-center gap-3">
         <button
           type="button"
           onClick={aoVoltar}
-          className="h-11 px-3 rounded-[12px] bg-white/10 active:bg-white/20 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+          className="w-10 h-10 rounded-[14px] bg-white border border-slate-200 flex items-center justify-center text-[#0B1F4D] shadow-xs cursor-pointer"
         >
-          <ChevronLeft size={18} />
-          <span>Voltar</span>
+          <ArrowLeft size={18} />
         </button>
-        <div className="text-right">
-          <span className="text-[11px] font-semibold text-[#16C7E8] block">Comunidade Juiz de Fora</span>
-          <h1 className="text-base font-extrabold tracking-tight">Reportar Ocorrência</h1>
+        <div>
+          <h1 className="text-xl font-extrabold text-[#0B1F4D] leading-tight">Reportar Ocorrência</h1>
+          <p className="text-xs font-medium text-[#66758A]">Ajude moradores a evitarem áreas de risco agora</p>
         </div>
-      </header>
+      </div>
 
       <form onSubmit={handleSubmit} className="space-y-4">
         <section className="bg-white border border-slate-200/90 rounded-[20px] p-4 shadow-sm space-y-3">
-          <label className="text-xs font-extrabold uppercase tracking-wide text-[#0B1F4D] block">
+          <h2 className="text-xs font-extrabold uppercase tracking-wider text-[#0B1F4D]">
             1. Qual ocorrência você está vendo?
-          </label>
+          </h2>
           <div className="grid grid-cols-2 gap-2.5">
             {tipos.map((item) => {
               const ativo = tipo === item.nome;
-                   return (
+              return (
                 <button
                   key={item.nome}
                   type="button"
@@ -334,21 +326,21 @@ export default function Relatar({ regiaoSelecionada, aoVoltar, aoEnviar }) {
             })}
           </div>
         </section>
+
         <section className="bg-white border border-slate-200/90 rounded-[20px] p-4 shadow-sm space-y-3">
           <div className="flex items-center justify-between gap-2">
-            <label className="text-xs font-extrabold uppercase tracking-wide text-[#0B1F4D]">
+            <h2 className="text-xs font-extrabold uppercase tracking-wider text-[#0B1F4D]">
               2. Onde está acontecendo?
-            </label>
+            </h2>
             <span className="text-[11px] font-bold text-[#155EEF] truncate">{regiaoSelecionada}</span>
           </div>
 
           <button
             type="button"
             onClick={usarGps}
-            className="w-full h-[48px] rounded-[12px] bg-[#EAF3FF] active:bg-blue-100 border border-blue-200 text-[#155EEF] font-extrabold text-xs flex items-center justify-center gap-2 cursor-pointer"
+            className="w-full h-[46px] rounded-[14px] bg-[#EAF3FF] hover:bg-[#dcebff] border border-[#155EEF]/25 text-[#155EEF] font-extrabold text-xs flex items-center justify-center gap-2 transition cursor-pointer"
           >
-            <Crosshair size={17} />
-            <span>Usar minha localização (GPS)</span>
+            <Navigation size={15} /> Usar minha localização (GPS)
           </button>
 
           <div className="flex gap-2">
@@ -358,90 +350,92 @@ export default function Relatar({ regiaoSelecionada, aoVoltar, aoEnviar }) {
                 type="text"
                 value={endereco}
                 onChange={(e) => setEndereco(e.target.value)}
-                onBlur={() => buscarRuaExata(endereco)}
-                placeholder="Digite a rua, avenida ou bairro..."
-                className="w-full h-[48px] pl-10 pr-3 rounded-[12px] border border-slate-200 bg-slate-50 text-sm text-[#17243B] focus:bg-white focus:border-[#155EEF] focus:outline-none"
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    buscarRuaExata(endereco);
+                  }
+                }}
+                placeholder="Digite a rua, avenida ou bairro"
+                className="w-full h-[46px] pl-10 pr-3 rounded-[14px] border border-slate-300 text-sm text-[#17243B] focus:border-[#155EEF] focus:ring-2 focus:ring-[#155EEF]/20 focus:outline-none"
               />
             </div>
             <button
               type="button"
-              disabled={buscandoRua}
               onClick={() => buscarRuaExata(endereco)}
-              className="h-[48px] px-4 rounded-[12px] bg-[#0B1F4D] active:bg-[#155EEF] disabled:opacity-60 text-white font-extrabold text-xs shrink-0 cursor-pointer"
+              disabled={buscandoRua}
+              className="px-4 h-[46px] rounded-[14px] bg-[#0B1F4D] text-white font-bold text-xs shrink-0 cursor-pointer disabled:opacity-60"
             >
               {buscandoRua ? '...' : 'Localizar'}
             </button>
           </div>
 
           {statusBusca && (
-            <p className="text-[11px] font-semibold text-[#159B67] flex items-center gap-1.5">
-              <CheckCircle2 size={14} className="shrink-0" /> <span>{statusBusca}</span>
+            <p className="text-xs font-semibold text-[#159B67] flex items-center gap-1.5">
+              <CheckCircle2 size={14} className="shrink-0" /> {statusBusca}
             </p>
           )}
 
           {sugestoes.length > 0 && (
-            <div className="bg-white border border-slate-200 rounded-[14px] shadow-md divide-y divide-slate-100 overflow-hidden">
-              {sugestoes.map((s) => (
+            <div className="border border-slate-200 rounded-[14px] divide-y divide-slate-100 overflow-hidden bg-white shadow-sm">
+              {sugestoes.map((item) => (
                 <button
-                  key={s.label}
+                  key={item.label}
                   type="button"
-                  onClick={() => selecionarSugestao(s)}
-                  className="w-full min-h-[46px] px-3.5 py-2.5 text-left text-xs font-bold text-[#17243B] active:bg-[#EAF3FF] flex items-center gap-2 cursor-pointer"
+                  onClick={() => selecionarSugestao(item)}
+                  className="w-full px-3.5 py-2.5 text-left text-xs font-bold text-[#17243B] hover:bg-[#EAF3FF] flex items-center gap-2 cursor-pointer"
                 >
-                  <MapPin size={15} className="text-[#155EEF] shrink-0" />
-                  <span>{s.label}</span>
+                  <MapPin size={14} className="text-[#155EEF] shrink-0" />
+                  <span>{item.label}</span>
                 </button>
               ))}
             </div>
           )}
 
           <div className="space-y-1.5">
-            <p className="text-[11px] font-bold text-[#66758A]">
+            <p className="text-[11px] font-semibold text-[#66758A]">
               Confirmação automática no mapa (toque se precisar ajustar):
             </p>
             <div
               ref={miniMapContainerRef}
-              className="w-full h-48 rounded-[14px] border border-slate-200 overflow-hidden z-0"
+            <div
+              ref={miniMapContainerRef}
+              className="w-full h-48 rounded-[16px] overflow-hidden border border-slate-200 z-0"
             />
           </div>
         </section>
 
         <section className="bg-white border border-slate-200/90 rounded-[20px] p-4 shadow-sm space-y-3">
-          <label className="text-xs font-extrabold uppercase tracking-wide text-[#0B1F4D] block">
+          <h2 className="text-xs font-extrabold uppercase tracking-wider text-[#0B1F4D]">
             3. Detalhes adicionais (opcional)
-          </label>
+          </h2>
+
           <textarea
             rows={3}
             value={descricao}
             onChange={(e) => setDescricao(e.target.value)}
-            placeholder="Ex.: Trecho totalmente interditado por deslizamento. Desvio pela Rua Sebastião Rodrigues..."
-            className="w-full rounded-[12px] border border-slate-200 bg-slate-50 p-3 text-sm text-[#17243B] focus:bg-white focus:border-[#155EEF] focus:outline-none"
+            placeholder="Ex: Água subindo rápido perto da esquina, carros não estão passando..."
+            className="w-full p-3.5 rounded-[14px] border border-slate-300 text-sm text-[#17243B] focus:border-[#155EEF] focus:ring-2 focus:ring-[#155EEF]/20 focus:outline-none resize-none"
           />
 
-          <label className="w-full h-[46px] rounded-[12px] border border-dashed border-slate-300 bg-slate-50 active:bg-slate-100 px-3.5 flex items-center justify-center gap-2 text-xs font-bold text-[#66758A] cursor-pointer">
+          <label className="w-full h-12 rounded-[14px] border border-dashed border-slate-300 hover:border-[#155EEF] text-xs font-bold text-[#66758A] flex items-center justify-center gap-2 cursor-pointer">
             <Camera size={16} className="text-[#155EEF]" />
-            <span>{fotoNome ? `Foto anexada: ${fotoNome}` : 'Anexar foto do local (opcional)'}</span>
+            <span>{fotoNome ? `Foto selecionada: ${fotoNome}` : 'Anexar foto do local'}</span>
             <input
               type="file"
               accept="image/*"
-              capture="environment"
               className="hidden"
               onChange={(e) => setFotoNome(e.target.files?.[0]?.name || '')}
             />
           </label>
         </section>
 
-        <div className="bg-[#F28C28]/12 border border-[#F28C28]/35 rounded-[14px] p-3 flex items-start gap-2.5 text-[11px] text-[#17243B]">
-          <AlertTriangle size={16} className="text-[#C2650E] shrink-0 mt-0.5" />
-          <span>Em risco imediato de vida ou deslizamento, ligue <strong>199 (Defesa Civil)</strong> ou <strong>193 (Bombeiros)</strong>.</span>
-        </div>
-
         <button
           type="submit"
           disabled={enviando}
-          className="w-full h-[52px] rounded-[14px] bg-[#155EEF] active:bg-blue-700 disabled:opacity-60 text-white font-extrabold text-sm shadow-md cursor-pointer"
+          className="w-full h-12 rounded-[16px] bg-[#155EEF] hover:bg-[#124ec9] text-white font-extrabold text-sm shadow-lg shadow-[#155EEF]/25 transition cursor-pointer disabled:opacity-60"
         >
-          {enviando ? 'Publicando ocorrência...' : 'Reportar Ocorrência'}
+          {enviando ? 'Enviando ocorrência...' : 'Reportar Ocorrência'}
         </button>
       </form>
     </div>
