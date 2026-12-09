@@ -38,16 +38,18 @@ export default function App() {
 
   if (!usuario) return <Login aoEntrar={(dados) => setUsuario(dados)} />;
 
-  const adicionarRelato = async (novo) => {
+    const adicionarRelato = async (novo) => {
     const relatoComAutor = {
       ...novo,
+      id: novo.id || `local-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
       autorContato: usuario?.contato || '',
       autorNome: usuario?.nome || 'Morador',
     };
     try {
       const salvo = await salvarRelatoNuvem(relatoComAutor);
-      setRelatos((prev) => [salvo, ...prev]);
-      setRelatoAtivo(salvo);
+      const itemFinal = { ...relatoComAutor, ...(salvo || {}), id: salvo?.id || relatoComAutor.id };
+      setRelatos((prev) => [itemFinal, ...prev]);
+      setRelatoAtivo(itemFinal);
     } catch {
       setRelatos((prev) => [relatoComAutor, ...prev]);
       setRelatoAtivo(relatoComAutor);
@@ -55,32 +57,42 @@ export default function App() {
     setAba('ocorrencias');
   };
 
-  const alterarStatusRelato = async (id, novoStatus) => {
-    try {
-      await atualizarStatusRelatoNuvem(id, novoStatus);
-    } catch {}
-    const atualizados = relatos.map((r) => (r.id === id ? { ...r, status: novoStatus } : r));
+  const mesmoRelato = (r, alvo) => {
+    if (!alvo) return false;
+    if (typeof alvo === 'object') {
+      if (r.id && alvo.id) return r.id === alvo.id;
+      return r.titulo === alvo.titulo && r.hora === alvo.hora && r.endereco === alvo.endereco;
+    }
+    return r.id === alvo;
+  };
+
+  const alterarStatusRelato = async (alvo, novoStatus) => {
+    const idReal = typeof alvo === 'object' ? alvo?.id : alvo;
+    if (idReal && !String(idReal).startsWith('local-')) {
+      try {
+        await atualizarStatusRelatoNuvem(idReal, novoStatus);
+      } catch {}
+    }
+    const atualizados = relatos.map((r) => (mesmoRelato(r, alvo) ? { ...r, status: novoStatus } : r));
     setRelatos(atualizados);
-    if (relatoAtivo?.id === id) {
+    if (mesmoRelato(relatoAtivo, alvo)) {
       setRelatoAtivo({ ...relatoAtivo, status: novoStatus });
     }
   };
 
-  const excluirRelato = async (id) => {
+  const excluirRelato = async (alvo) => {
     if (!window.confirm('Tem certeza que deseja excluir esta ocorrência?')) return;
-    try {
-      await excluirRelatoNuvem(id);
-    } catch {}
-    const restantes = relatos.filter((r) => r.id !== id);
+    const idReal = typeof alvo === 'object' ? alvo?.id : alvo;
+    if (idReal && !String(idReal).startsWith('local-')) {
+      try {
+        await excluirRelatoNuvem(idReal);
+      } catch {}
+    }
+    const restantes = relatos.filter((r) => !mesmoRelato(r, alvo));
     setRelatos(restantes);
-    if (relatoAtivo?.id === id) {
+    if (mesmoRelato(relatoAtivo, alvo)) {
       setRelatoAtivo(restantes[0] || null);
     }
-  };
-
-  const sairDaConta = () => {
-    localStorage.removeItem('alertajf_usuario');
-    setUsuario(null);
   };
 
   const renderIcone = (tipo, size = 20) => {
