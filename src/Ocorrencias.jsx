@@ -6,7 +6,6 @@ import {
   Clock,
   CheckCircle2,
   Trash2,
-  Plus,
   UserCheck,
 } from 'lucide-react';
 
@@ -60,16 +59,6 @@ export default function Ocorrencias({
             {totalAtivas} em andamento • {totalFinalizadas} finalizada(s)
           </p>
         </div>
-
-        <button
-          type="button"
-          onClick={() => setAba('relatar')}
-          className="h-[42px] px-4 rounded-[14px] bg-[#155EEF] hover:bg-[#124ec9] text-white font-extrabold text-xs flex items-center gap-1.5 shadow-sm cursor-pointer shrink-0"
-        >
-          <Plus size={16} /> Nova ocorrência
-        </button>
-      </div>
-
       {/* Busca e Filtros */}
       <div className="bg-white border border-slate-200/90 rounded-[20px] p-3.5 shadow-xs space-y-3">
         <div className="relative">
