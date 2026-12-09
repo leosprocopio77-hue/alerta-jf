@@ -1,6 +1,13 @@
-import React, { useState } from 'react';
-import { PhoneCall, LogOut, KeyRound, Eye, EyeOff, CheckCircle2 } from 'lucide-react';
+ import React, { useState } from 'react';
+import { PhoneCall, LogOut, KeyRound, Eye, EyeOff, CheckCircle2, Shield, UserCheck } from 'lucide-react';
 import { redefinirSenhaNuvem } from './supabase';
+
+const EMERGENCIAS_JF = [
+  { nome: 'Defesa Civil JF', desc: 'Alagamentos, encostas e vistorias 24h', numero: '199' },
+  { nome: 'Corpo de Bombeiros', desc: 'Resgates e emergências graves', numero: '193' },
+  { nome: 'SAMU • Urgência Médica', desc: 'Atendimento pré-hospitalar 24h', numero: '192' },
+  { nome: 'Polícia Militar', desc: 'Bloqueios e segurança pública', numero: '190' },
+];
 
 export default function Perfil({ usuario, sairDaConta }) {
   const [novaSenha, setNovaSenha] = useState('');
@@ -29,65 +36,109 @@ export default function Perfil({ usuario, sairDaConta }) {
     }
   };
 
-  return (
-    <div className="flex-1 overflow-y-auto pb-24 p-4 md:p-8 max-w-2xl mx-auto w-full space-y-4">
-      <div className="bg-white p-5 rounded-2xl border border-slate-200 flex items-center justify-between">
-        <div>
-          <p className="text-xs text-slate-400 font-semibold">Conta conectada ({usuario.tipo})</p>
-          <h2 className="text-lg font-bold text-blue-950">{usuario.nome}</h2>
-          <p className="text-xs text-slate-500">{usuario.contato}</p>
-        </div>
-        <button onClick={sairDaConta} className="px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-bold text-red-600 hover:bg-red-50 flex items-center gap-1 cursor-pointer">
-          <LogOut size={14} /> Sair
-        </button>
-      </div>
+  const inicial = String(usuario?.nome || 'M').trim().charAt(0).toUpperCase();
 
-      {usuario.tipo !== 'Visitante' && (
-        <form onSubmit={alterarSenha} className="bg-white p-5 rounded-2xl border border-slate-200 space-y-3">
-          <div className="flex items-center justify-between">
-            <h3 className="text-sm font-bold text-blue-950 flex items-center gap-2">
-              <KeyRound size={16} className="text-blue-600" /> Alterar senha de acesso
-            </h3>
-            <span className={`text-[11px] font-semibold ${novaSenha.length >= 8 ? 'text-emerald-600' : 'text-slate-400'}`}>
+  return (
+    <div className="w-full max-w-3xl mx-auto px-3.5 sm:px-6 pt-3 pb-28 space-y-4 overflow-x-hidden">
+      <header className="bg-gradient-to-r from-[#0B1F4D] to-[#122D6E] text-white rounded-[20px] p-4 shadow-sm flex items-center justify-between gap-3">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="w-12 h-12 rounded-[14px] bg-[#155EEF] border border-white/15 flex items-center justify-center text-lg font-extrabold text-white shrink-0">
+            {inicial}
+          </div>
+          <div className="min-w-0">
+            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#16C7E8]">
+              <UserCheck size={12} /> {usuario?.tipo || 'Morador'}
+            </span>
+            <h1 className="text-base font-extrabold truncate">{usuario?.nome}</h1>
+            <p className="text-xs text-blue-100/80 truncate">{usuario?.contato}</p>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onClick={sairDaConta}
+          className="h-11 px-3.5 rounded-[12px] bg-[#E5484D]/20 active:bg-[#E5484D]/30 border border-[#E5484D]/40 text-white text-xs font-extrabold flex items-center gap-1.5 shrink-0 cursor-pointer"
+        >
+          <LogOut size={15} />
+          <span>Sair</span>
+        </button>
+      </header>
+
+      {usuario?.tipo !== 'Visitante' && (
+        <form onSubmit={alterarSenha} className="bg-white border border-slate-200/90 rounded-[20px] p-4 shadow-sm space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-xs font-extrabold uppercase tracking-wide text-[#0B1F4D] flex items-center gap-1.5">
+              <KeyRound size={15} className="text-[#155EEF]" /> Alterar senha de acesso
+            </h2>
+            <span className={`text-[11px] font-extrabold px-2 py-0.5 rounded-full ${
+              novaSenha.length >= 8 ? 'bg-[#159B67]/15 text-[#159B67]' : 'bg-slate-100 text-[#66758A]'
+            }`}>
               {novaSenha.length}/8 dígitos
             </span>
           </div>
 
-          <div className="flex gap-2">
-            <div className="relative flex-1">
+          <div className="space-y-2.5">
+            <div className="relative">
               <input
                 type={mostrar ? 'text' : 'password'}
-                placeholder="Digite a nova senha (mín. 8 dígitos)"
+                placeholder="Nova senha (mínimo 8 dígitos)"
                 value={novaSenha}
                 onChange={(e) => setNovaSenha(e.target.value)}
-                className="w-full px-3.5 py-2.5 pr-10 rounded-xl border border-slate-300 text-sm text-slate-800 focus:border-blue-600 focus:outline-none"
+                className="w-full h-[48px] px-3.5 pr-11 rounded-[12px] border border-slate-200 bg-slate-50 text-sm text-[#17243B] focus:bg-white focus:border-[#155EEF] focus:outline-none"
               />
-              <button type="button" onClick={() => setMostrar(!mostrar)} className="absolute right-3 top-2.5 text-slate-400 cursor-pointer">
+              <button
+                type="button"
+                aria-label="Mostrar ou ocultar senha"
+                onClick={() => setMostrar(!mostrar)}
+                className="absolute right-2 top-1 w-10 h-10 flex items-center justify-center text-[#66758A] cursor-pointer"
+              >
                 {mostrar ? <EyeOff size={18} /> : <Eye size={18} />}
               </button>
             </div>
-            <button type="submit" disabled={salvando} className="bg-blue-600 hover:bg-blue-700 text-white font-bold px-4 py-2.5 rounded-xl text-xs cursor-pointer disabled:opacity-60">
-              {salvando ? 'Salvando...' : 'Salvar'}
+
+            <button
+              type="submit"
+              disabled={salvando}
+              className="w-full h-[48px] rounded-[12px] bg-[#155EEF] active:bg-blue-700 disabled:opacity-60 text-white font-extrabold text-xs cursor-pointer"
+            >
+              {salvando ? 'Salvando nova senha...' : 'Salvar nova senha'}
             </button>
           </div>
 
           {mensagem.texto && (
-            <p className={`text-xs font-semibold flex items-center gap-1.5 ${mensagem.tipo === 'ok' ? 'text-emerald-600' : 'text-red-600'}`}>
+            <p className={`text-xs font-bold flex items-center gap-1.5 ${
+              mensagem.tipo === 'ok' ? 'text-[#159B67]' : 'text-[#E5484D]'
+            }`}>
               {mensagem.tipo === 'ok' && <CheckCircle2 size={14} />} {mensagem.texto}
             </p>
           )}
         </form>
       )}
 
-      <h3 className="text-base font-bold text-blue-950 pt-2">Emergência • Juiz de Fora</h3>
-      <div className="bg-white p-4 rounded-2xl border border-slate-200 flex items-center justify-between">
-        <div><p className="font-bold text-slate-900">Defesa Civil JF</p><p className="text-xs text-slate-500">Atendimento 24h</p></div>
-        <a href="tel:199" className="bg-red-600 text-white font-bold px-4 py-2 rounded-xl text-sm flex items-center gap-1"><PhoneCall size={15} /> 199</a>
-      </div>
-      <div className="bg-white p-4 rounded-2xl border border-slate-200 flex items-center justify-between">
-        <div><p className="font-bold text-slate-900">Corpo de Bombeiros</p><p className="text-xs text-slate-500">Resgates e emergências</p></div>
-        <a href="tel:193" className="bg-red-600 text-white font-bold px-4 py-2 rounded-xl text-sm flex items-center gap-1"><PhoneCall size={15} /> 193</a>
-      </div>
+      <section className="space-y-2.5">
+        <div className="flex items-center justify-between px-1">
+          <h2 className="text-xs font-extrabold uppercase tracking-wide text-[#0B1F4D] flex items-center gap-1.5">
+            <Shield size={15} className="text-[#E5484D]" /> Emergência • Juiz de Fora
+          </h2>
+          <span className="text-[11px] font-semibold text-[#66758A]">Toque para ligar</span>
+        </div>
+
+        {EMERGENCIAS_JF.map((item) => (
+          <div key={item.numero} className="bg-white border border-slate-200/90 rounded-[18px] p-3.5 shadow-xs flex items-center justify-between gap-3">
+            <div className="min-w-0">
+              <p className="text-sm font-extrabold text-[#17243B]">{item.nome}</p>
+              <p className="text-xs text-[#66758A]">{item.desc}</p>
+            </div>
+            <a
+              href={`tel:${item.numero}`}
+              className="h-[46px] px-4 rounded-[12px] bg-[#E5484D] active:bg-red-700 text-white font-extrabold text-sm flex items-center gap-1.5 shrink-0 shadow-xs"
+            >
+              <PhoneCall size={16} />
+              <span>{item.numero}</span>
+            </a>
+          </div>
+        ))}
+      </section>
     </div>
   );
 }
