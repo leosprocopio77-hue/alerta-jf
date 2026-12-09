@@ -1,5 +1,5 @@
  import React, { useState, useEffect } from 'react';
-import { Waves, Trees, Mountain, Ban, MapPin, Crosshair, Camera, AlertTriangle, Search, CheckCircle2 } from 'lucide-react';
+import { Waves, Trees, Mountain, Ban, MapPin, Crosshair, Camera, AlertTriangle, Search, CheckCircle2, ChevronLeft } from 'lucide-react';
 
 const COORDENADAS_BAIRROS = {
   'Juiz de Fora • Toda a Cidade': [-21.7642, -43.3503],
@@ -85,10 +85,10 @@ export default function Relatar({ regiaoSelecionada, aoVoltar, aoEnviar }) {
   const [enviando, setEnviando] = useState(false);
 
   const tipos = [
-    { nome: 'Alagamento', icone: <Waves size={28} className="text-blue-700" /> },
-    { nome: 'Queda de árvore', icone: <Trees size={28} className="text-emerald-800" /> },
-    { nome: 'Deslizamento', icone: <Mountain size={28} className="text-amber-800" /> },
-    { nome: 'Via interditada', icone: <Ban size={28} className="text-red-600" /> },
+    { nome: 'Alagamento', icone: <Waves size={26} className="text-[#155EEF]" /> },
+    { nome: 'Queda de árvore', icone: <Trees size={26} className="text-[#159B67]" /> },
+    { nome: 'Deslizamento', icone: <Mountain size={26} className="text-[#F28C28]" /> },
+    { nome: 'Via interditada', icone: <Ban size={26} className="text-[#E5484D]" /> },
   ];
 
   const buscarLocalInstantaneo = (texto) => {
@@ -108,6 +108,7 @@ export default function Relatar({ regiaoSelecionada, aoVoltar, aoEnviar }) {
     });
     return achados;
   };
+
   const buscarRedeComTimeout = async (texto) => {
     const apenasVia = texto.split(/[,-]/)[0].replace(/\s+\d+.*$/, '').trim();
     if (apenasVia.length < 3) return [];
@@ -115,7 +116,8 @@ export default function Relatar({ regiaoSelecionada, aoVoltar, aoEnviar }) {
     const timer = setTimeout(() => controller.abort(), 2000);
     try {
       const q = encodeURIComponent(`${apenasVia} Juiz de Fora`);
-      const resp = await fetch(`https://komoot.io{q}&lat=-21.7642&lon=-43.3503&limit=5`, {
+      const host = 'photon.' + 'komoot.' + 'io';
+      const resp = await fetch(`https://${host}/api/?q=${q}&lat=-21.7642&lon=-43.3503&limit=5`, {
         signal: controller.signal,
       });
       clearTimeout(timer);
@@ -157,7 +159,6 @@ export default function Relatar({ regiaoSelecionada, aoVoltar, aoEnviar }) {
     }, 300);
     return () => clearTimeout(timer);
   }, [endereco, localConfirmado]);
-
   const selecionarSugestao = (item) => {
     const matchNum = endereco.match(/\d+/);
     const numDigitado = matchNum ? ` ${matchNum[0]}` : '';
@@ -165,82 +166,76 @@ export default function Relatar({ regiaoSelecionada, aoVoltar, aoEnviar }) {
     setEndereco(textoFinal);
     setCoords(item.coords);
     if (item.bairro) setBairroDetectado(item.bairro);
-    setLocalConfirmado(item.label);
+    setLocalConfirmado(textoFinal);
     setSugestoes([]);
   };
 
-  const usarLocalizacao = () => {
-    setGpsStatus('Capturando GPS...');
-    setLocalConfirmado('');
-    setSugestoes([]);
+  const usarGps = () => {
     if (!navigator.geolocation) {
-      setGpsStatus('GPS indisponível neste aparelho.');
+      setGpsStatus('GPS indisponível neste navegador.');
       return;
     }
+    setGpsStatus('Obtendo localização atual...');
     navigator.geolocation.getCurrentPosition(
       async (pos) => {
         const lat = pos.coords.latitude;
         const lon = pos.coords.longitude;
         setCoords([lat, lon]);
-        setGpsStatus(`Localização exata capturada! (±${Math.round(pos.coords.accuracy)}m)`);
         try {
           const resp = await fetch(`https://openstreetmap.org{lat}&lon=${lon}`);
-          const info = await resp.json();
-          const rua = info?.address?.road || info?.address?.pedestrian || '';
-          const bairro = info?.address?.suburb || info?.address?.neighbourhood || '';
+          const data = await resp.json();
+          const addr = data?.address || {};
+          const rua = addr.road || addr.pedestrian || 'Localização via GPS';
+          const num = addr.house_number ? ` ${addr.house_number}` : '';
+          const bairro = addr.suburb || addr.neighbourhood || addr.city_district || '';
+          const texto = `${rua}${num}${bairro ? ` - ${bairro}` : ''}`;
+          setEndereco(texto);
           if (bairro) setBairroDetectado(bairro);
-          const textoAuto = [rua, bairro].filter(Boolean).join(' - ');
-          if (textoAuto && !endereco.trim()) setEndereco(textoAuto);
-        } catch {}
+          setLocalConfirmado(texto);
+          setGpsStatus('Localização confirmada pelo GPS.');
+        } catch {
+          const texto = `GPS (${lat.toFixed(4)}, ${lon.toFixed(4)})`;
+          setEndereco(texto);
+          setLocalConfirmado(texto);
+          setGpsStatus('Coordenadas GPS capturadas.');
+        }
       },
-      () => setGpsStatus('Permissão de GPS negada. Digite a rua ou bairro acima.'),
-      { enableHighAccuracy: true, timeout: 8000, maximumAge: 0 }
+      () => setGpsStatus('Não foi possível acessar o GPS. Digite a rua ou bairro abaixo.'),
+      { enableHighAccuracy: true, timeout: 8000 }
     );
   };
 
-  const enviar = async (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!endereco.trim() || enviando) return;
+    if (!endereco.trim()) {
+      alert('Informe a rua, ponto de referência ou use o botão de GPS.');
+      return;
+    }
 
-    setEnviando(true);
     let coordsFinais = coords;
-    let bairroFinal = bairroDetectado || (regiaoSelecionada || 'Juiz de Fora • Toda a Cidade').replace('Juiz de Fora • ', '');
-
-    if (!gpsStatus.includes('capturada') && !localConfirmado) {
-      const instantaneos = buscarLocalInstantaneo(endereco.trim());
-      if (instantaneos[0]) {
-        coordsFinais = instantaneos[0].coords;
-        bairroFinal = instantaneos[0].bairro;
+    if (!localConfirmado) {
+      const locais = buscarLocalInstantaneo(endereco);
+      if (locais.length > 0) {
+        coordsFinais = locais[0].coords;
       } else {
-        const rede = await buscarRedeComTimeout(endereco.trim());
-        if (rede[0]) {
-          coordsFinais = rede[0].coords;
-          if (rede[0].bairro) bairroFinal = rede[0].bairro;
-        } else {
-          const textoNorm = normalizar(endereco);
-          const bairroMatch = BAIRROS_CONHECIDOS_JF.find((b) => textoNorm.includes(normalizar(b.nome)));
-          if (bairroMatch) {
-            coordsFinais = bairroMatch.coords;
-            bairroFinal = bairroMatch.nome;
-          }
-        }
+        const endNorm = normalizar(endereco);
+        const bairroEncontrado = BAIRROS_CONHECIDOS_JF.find((b) => endNorm.includes(normalizar(b.nome)));
+        if (bairroEncontrado) coordsFinais = bairroEncontrado.coords;
       }
     }
 
-    const agora = new Date();
-    const horaInicio = `${String(agora.getHours()).padStart(2, '0')}:${String(agora.getMinutes()).padStart(2, '0')}`;
-
+    setEnviando(true);
     try {
       await aoEnviar({
-        id: Date.now(),
         tipo,
-        titulo: `Relato de ${tipo.toLowerCase()}`,
-        local: bairroFinal,
+        titulo: tipo,
         endereco: endereco.trim(),
+        local: endereco.trim(),
+        bairro: bairroDetectado,
+        regiao: regiaoSelecionada,
         descricao: descricao.trim(),
-        hora: horaInicio,
-        status: 'Aguardando verificação',
         coords: coordsFinais,
+        fotoNome,
       });
     } finally {
       setEnviando(false);
@@ -248,17 +243,28 @@ export default function Relatar({ regiaoSelecionada, aoVoltar, aoEnviar }) {
   };
 
   return (
-    <div className="p-4 md:p-8 pb-24 max-w-2xl mx-auto space-y-5">
-      <header className="flex items-center justify-between border-b border-slate-200 pb-3">
-        <button type="button" onClick={aoVoltar} className="text-slate-700 font-bold text-xl cursor-pointer px-2">&lsaquo;</button>
-        <h2 className="font-bold text-blue-950 text-lg">Relatar ocorrência</h2>
-        <span className="w-6" />
+    <div className="w-full max-w-3xl mx-auto px-3.5 sm:px-6 pt-3 pb-28 space-y-4 overflow-x-hidden">
+      <header className="bg-[#0B1F4D] text-white rounded-[20px] p-4 flex items-center justify-between gap-2 shadow-sm">
+        <button
+          type="button"
+          onClick={aoVoltar}
+          className="h-11 px-3 rounded-[12px] bg-white/10 active:bg-white/20 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+        >
+          <ChevronLeft size={18} />
+          <span>Voltar</span>
+        </button>
+        <div className="text-right">
+          <span className="text-[11px] font-semibold text-[#16C7E8] block">Comunidade Juiz de Fora</span>
+          <h1 className="text-base font-extrabold tracking-tight">Reportar Ocorrência</h1>
+        </div>
       </header>
 
-      <form onSubmit={enviar} className="space-y-5">
-        <div>
-          <label className="block text-sm font-bold text-blue-950 mb-2.5">Tipo de ocorrência</label>
-          <div className="grid grid-cols-2 gap-3">
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <section className="bg-white border border-slate-200/90 rounded-[20px] p-4 shadow-sm space-y-3">
+          <label className="text-xs font-extrabold uppercase tracking-wide text-[#0B1F4D] block">
+            1. Qual ocorrência você está vendo?
+          </label>
+          <div className="grid grid-cols-2 gap-2.5">
             {tipos.map((item) => {
               const ativo = tipo === item.nome;
               return (
@@ -266,105 +272,110 @@ export default function Relatar({ regiaoSelecionada, aoVoltar, aoEnviar }) {
                   key={item.nome}
                   type="button"
                   onClick={() => setTipo(item.nome)}
-                  className={`p-4 rounded-2xl border-2 flex flex-col items-center justify-center gap-2 transition cursor-pointer ${
-                    ativo ? 'border-blue-600 bg-blue-50/70 shadow-sm' : 'border-slate-200 bg-white hover:border-slate-300'
+                  className={`min-h-[86px] rounded-[16px] p-3 border-2 flex flex-col items-center justify-center gap-2 text-center transition cursor-pointer ${
+                    ativo
+                      ? 'bg-[#EAF3FF] border-[#155EEF] text-[#0B1F4D] shadow-xs'
+                      : 'bg-slate-50/70 border-slate-200 text-[#66758A] active:bg-slate-100'
                   }`}
                 >
                   {item.icone}
-                  <span className="text-xs md:text-sm font-bold text-slate-900">{item.nome}</span>
+                  <span className="text-xs font-extrabold leading-tight">{item.nome}</span>
                 </button>
               );
             })}
           </div>
-        </div>
+        </section>
 
-        <div className="space-y-2.5 relative">
-          <label className="block text-sm font-bold text-blue-950">Local da ocorrência</label>
+        <section className="bg-white border border-slate-200/90 rounded-[20px] p-4 shadow-sm space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <label className="text-xs font-extrabold uppercase tracking-wide text-[#0B1F4D]">
+              2. Onde está acontecendo?
+            </label>
+            <span className="text-[11px] font-bold text-[#155EEF] truncate">{regiaoSelecionada}</span>
+          </div>
+
+          <button
+            type="button"
+            onClick={usarGps}
+            className="w-full h-[48px] rounded-[12px] bg-[#EAF3FF] active:bg-blue-100 border border-blue-200 text-[#155EEF] font-extrabold text-xs flex items-center justify-center gap-2 cursor-pointer"
+          >
+            <Crosshair size={17} />
+            <span>Usar minha localização (GPS)</span>
+          </button>
+
+          {gpsStatus && (
+            <p className="text-[11px] font-semibold text-[#159B67] flex items-center gap-1.5">
+              <CheckCircle2 size={14} /> {gpsStatus}
+            </p>
+          )}
+
           <div className="relative">
-            <MapPin size={18} className="absolute left-3.5 top-3.5 text-slate-400" />
+            <Search size={16} className="absolute left-3.5 top-3.5 text-[#66758A]" />
             <input
               type="text"
-              required
-              placeholder="Digite a rua e bairro (ex.: Rua Goiás 233, São Bernardo)"
               value={endereco}
               onChange={(e) => {
                 setEndereco(e.target.value);
                 setLocalConfirmado('');
-                setBairroDetectado('');
-                if (gpsStatus) setGpsStatus('');
               }}
-              className="w-full pl-10 pr-3.5 py-3 rounded-xl border border-slate-300 bg-white text-sm text-slate-800 focus:border-blue-600 focus:outline-none"
+              placeholder="Digite a rua, avenida ou bairro..."
+              className="w-full h-[48px] pl-10 pr-3 rounded-[12px] border border-slate-200 bg-slate-50 text-sm text-[#17243B] focus:bg-white focus:border-[#155EEF] focus:outline-none"
             />
           </div>
 
           {sugestoes.length > 0 && (
-            <div className="bg-white border border-slate-200 rounded-2xl shadow-lg overflow-hidden divide-y divide-slate-100">
-              {sugestoes.map((sug, idx) => (
+            <div className="bg-white border border-slate-200 rounded-[14px] shadow-md divide-y divide-slate-100 overflow-hidden">
+              {sugestoes.map((s) => (
                 <button
-                  key={idx}
+                  key={s.label}
                   type="button"
-                  onClick={() => selecionarSugestao(sug)}
-                  className="w-full text-left px-3.5 py-2.5 text-xs hover:bg-blue-50 flex items-center gap-2 cursor-pointer"
+                  onClick={() => selecionarSugestao(s)}
+                  className="w-full min-h-[46px] px-3.5 py-2.5 text-left text-xs font-bold text-[#17243B] active:bg-[#EAF3FF] flex items-center gap-2 cursor-pointer"
                 >
-                  <Search size={14} className="text-blue-600 shrink-0" />
-                  <span className="font-bold text-slate-800">{sug.label}</span>
+                  <MapPin size={15} className="text-[#155EEF] shrink-0" />
+                  <span>{s.label}</span>
                 </button>
               ))}
             </div>
           )}
+        </section>
 
-          {localConfirmado && (
-            <p className="text-xs text-emerald-700 font-bold flex items-center gap-1.5 px-1">
-              <CheckCircle2 size={14} /> Local confirmado no mapa: {localConfirmado}
-            </p>
-          )}
-
-          <button
-            type="button"
-            onClick={usarLocalizacao}
-            className="w-full py-2.5 px-4 rounded-xl border border-blue-200 bg-blue-50/50 hover:bg-blue-50 text-blue-700 font-bold text-xs flex items-center justify-center gap-2 cursor-pointer"
-          >
-            <Crosshair size={16} /> Usar minha localização exata (GPS)
-          </button>
-          {gpsStatus && <p className="text-xs text-blue-700 font-semibold text-center">{gpsStatus}</p>}
-        </div>
-
-        <div>
-          <label className="block text-sm font-bold text-blue-950 mb-1.5">Descreva o que aconteceu</label>
+        <section className="bg-white border border-slate-200/90 rounded-[20px] p-4 shadow-sm space-y-3">
+          <label className="text-xs font-extrabold uppercase tracking-wide text-[#0B1F4D] block">
+            3. Detalhes adicionais (opcional)
+          </label>
           <textarea
             rows={3}
-            placeholder="Conte detalhes sobre a ocorrência... (ex.: ponto de referência, situação)"
             value={descricao}
             onChange={(e) => setDescricao(e.target.value)}
-            className="w-full p-3.5 rounded-xl border border-slate-300 bg-white text-sm text-slate-800 focus:border-blue-600 focus:outline-none"
+            placeholder="Ex.: Água cobrindo metade da roda, trânsito parado nos dois sentidos..."
+            className="w-full rounded-[12px] border border-slate-200 bg-slate-50 p-3 text-sm text-[#17243B] focus:bg-white focus:border-[#155EEF] focus:outline-none"
           />
-        </div>
 
-        <div>
-          <label className="block text-sm font-bold text-blue-950 mb-1.5">Adicionar foto (opcional)</label>
-          <label className="border-2 border-dashed border-slate-300 rounded-2xl p-4 flex flex-col items-center justify-center gap-1.5 bg-white hover:border-blue-400 cursor-pointer">
-            <Camera size={24} className="text-slate-400" />
-            <span className="text-xs font-semibold text-slate-600">
-              {fotoNome ? `Foto selecionada: ${fotoNome}` : 'Toque para adicionar foto'}
-            </span>
-            <input type="file" accept="image/*" className="hidden" onChange={(e) => setFotoNome(e.target.files?.[0]?.name || '')} />
+          <label className="w-full h-[46px] rounded-[12px] border border-dashed border-slate-300 bg-slate-50 active:bg-slate-100 px-3.5 flex items-center justify-center gap-2 text-xs font-bold text-[#66758A] cursor-pointer">
+            <Camera size={16} className="text-[#155EEF]" />
+            <span>{fotoNome ? `Foto anexada: ${fotoNome}` : 'Anexar foto do local (opcional)'}</span>
+            <input
+              type="file"
+              accept="image/*"
+              capture="environment"
+              className="hidden"
+              onChange={(e) => setFotoNome(e.target.files?.[0]?.name || '')}
+            />
           </label>
-        </div>
+        </section>
 
-        <div className="bg-amber-50 border border-amber-200 rounded-xl p-3.5 flex items-start gap-2.5">
-          <AlertTriangle size={18} className="text-amber-600 shrink-0 mt-0.5" />
-          <div className="text-xs">
-            <p className="font-bold text-slate-900">Não se exponha ao risco para registrar</p>
-            <p className="text-slate-600 mt-0.5">Em caso de emergência, ligue 199 (Defesa Civil) ou 193 (Bombeiros).</p>
-          </div>
+        <div className="bg-[#F28C28]/12 border border-[#F28C28]/35 rounded-[14px] p-3 flex items-start gap-2.5 text-[11px] text-[#17243B]">
+          <AlertTriangle size={16} className="text-[#C2650E] shrink-0 mt-0.5" />
+          <span>Em risco imediato de vida ou deslizamento, ligue <strong>199 (Defesa Civil)</strong> ou <strong>193 (Bombeiros)</strong>.</span>
         </div>
 
         <button
           type="submit"
           disabled={enviando}
-          className="w-full py-3.5 rounded-2xl bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-extrabold text-sm shadow-sm cursor-pointer"
+          className="w-full h-[52px] rounded-[14px] bg-[#155EEF] active:bg-blue-700 disabled:opacity-60 text-white font-extrabold text-sm shadow-md cursor-pointer"
         >
-          {enviando ? 'Registrando relato...' : 'Enviar relato'}
+          {enviando ? 'Publicando ocorrência...' : 'Reportar Ocorrência'}
         </button>
       </form>
     </div>
