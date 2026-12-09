@@ -1,5 +1,4 @@
- import React, { useState, useEffect, useRef } from 'react';
-import L from 'leaflet';
+ import React, { useState, useEffect } from 'react';
 import {
   ArrowLeft,
   Navigation,
@@ -70,65 +69,12 @@ export default function Relatar({ regiaoSelecionada, aoVoltar, aoEnviar }) {
   const [fotoNome, setFotoNome] = useState('');
   const [enviando, setEnviando] = useState(false);
 
-  const miniMapContainerRef = useRef(null);
-  const miniMapRef = useRef(null);
-  const markerRef = useRef(null);
-
   const tipos = [
     { nome: 'Alagamento', icone: <Waves size={22} className="text-[#155EEF]" /> },
     { nome: 'Queda de árvore', icone: <Trees size={22} className="text-[#159B67]" /> },
     { nome: 'Deslizamento', icone: <Mountain size={22} className="text-[#F28C28]" /> },
     { nome: 'Via interditada', icone: <Ban size={22} className="text-[#E5484D]" /> },
   ];
-
-  useEffect(() => {
-    if (!miniMapContainerRef.current || miniMapRef.current) return;
-
-    const map = L.map(miniMapContainerRef.current, {
-      center: coords,
-      zoom: 15,
-      zoomControl: true,
-    });
-
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '&copy; OpenStreetMap',
-      maxZoom: 19,
-    }).addTo(map);
-
-    const iconePino = L.divIcon({
-      className: 'custom-pin-ajuste',
-      html: '<div style="width:26px;height:26px;border-radius:9999px;background:#E5484D;border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,0.35);"></div>',
-      iconSize: [26, 26],
-      iconAnchor: [13, 13],
-    });
-
-    const marker = L.marker(coords, { draggable: true, icon: iconePino }).addTo(map);
-    marker.on('dragend', () => {
-      const pos = marker.getLatLng();
-      setCoords([pos.lat, pos.lng]);
-    });
-
-    map.on('click', (e) => {
-      marker.setLatLng(e.latlng);
-      setCoords([e.latlng.lat, e.latlng.lng]);
-    });
-
-    miniMapRef.current = map;
-    markerRef.current = marker;
-
-    return () => {
-      map.remove();
-      miniMapRef.current = null;
-      markerRef.current = null;
-    };
-  }, []);
-
-  useEffect(() => {
-    if (miniMapRef.current && markerRef.current) {
-      markerRef.current.setLatLng(coords);
-      miniMapRef.current.setView(coords, 15);
-    }
-  }, [coords]);
 
   useEffect(() => {
     const q = normalizar(endereco);
@@ -147,6 +93,7 @@ export default function Relatar({ regiaoSelecionada, aoVoltar, aoEnviar }) {
       }));
     setSugestoes(filtradas);
   }, [endereco]);
+
   const buscarRuaExata = async (textoBusca) => {
     const limpo = String(textoBusca || endereco).trim();
     if (limpo.length < 3) {
@@ -161,7 +108,7 @@ export default function Relatar({ regiaoSelecionada, aoVoltar, aoEnviar }) {
     );
 
     setBuscandoRua(true);
-    setStatusBusca('Buscando rua e bairro em Juiz de Fora...');
+    setStatusBusca('Confirmando rua e bairro em Juiz de Fora...');
 
     try {
       const ruaSemPrefixo = ruaBusca
@@ -176,49 +123,19 @@ export default function Relatar({ regiaoSelecionada, aoVoltar, aoEnviar }) {
       const primeiroCep = Array.isArray(listaCep) ? listaCep[0] : null;
       const bairroOficial = primeiroCep?.bairro || localMatch?.bairro || '';
 
-      const consultaOsm = bairroOficial
-        ? `${ruaBusca}, ${bairroOficial}, Juiz de Fora, MG, Brasil`
-        : `${ruaBusca}, Juiz de Fora, MG, Brasil`;
-
-      const nomUrl =
-        'https://openstreetmap.org' +
-        encodeURIComponent(consultaOsm);
-      const respNom = await fetch(nomUrl);
-      const listaNom = await respNom.json();
-      const emJF = Array.isArray(listaNom)
-        ? listaNom.find((it) => {
-            const lat = Number(it.lat);
-            const lon = Number(it.lon);
-            return lat >= -21.95 && lat <= -21.55 && lon >= -43.6 && lon <= -43.15;
-          })
-        : null;
-
-      if (emJF) {
-        setCoords([Number(emJF.lat), Number(emJF.lon)]);
+      if (primeiroCep || localMatch) {
+        if (localMatch) setCoords([...localMatch.coords]);
         if (bairroOficial) setBairroDetectado(bairroOficial);
         setStatusBusca(
-          `Localizada: ${primeiroCep?.logradouro || ruaBusca}${bairroOficial ? ` - ${bairroOficial}` : ''}`
+          `Endereço confirmado: ${primeiroCep?.logradouro || localMatch?.nome || ruaBusca}${
+            bairroOficial ? ` - ${bairroOficial}` : ''
+          }`
         );
         setSugestoes([]);
         return;
       }
-
-      if (bairroOficial) {
-        const respBairro = await fetch(
-          'https://openstreetmap.org' +
-            encodeURIComponent(`${bairroOficial}, Juiz de Fora, MG, Brasil`)
-        );
-        const listaBairro = await respBairro.json();
-        if (Array.isArray(listaBairro) && listaBairro[0]) {
-          setCoords([Number(listaBairro[0].lat), Number(listaBairro[0].lon)]);
-          setBairroDetectado(bairroOficial);
-          setStatusBusca(`Bairro localizado: ${bairroOficial} — toque na rua exata no mapa`);
-          setSugestoes([]);
-          return;
-        }
-      }
     } catch {
-      // usa fallback local abaixo
+      // usa fallback abaixo
     } finally {
       setBuscandoRua(false);
     }
@@ -226,23 +143,24 @@ export default function Relatar({ regiaoSelecionada, aoVoltar, aoEnviar }) {
     if (localMatch) {
       setCoords([...localMatch.coords]);
       setBairroDetectado(localMatch.bairro);
-      setStatusBusca(`Localizada: ${localMatch.nome} - ${localMatch.bairro}`);
-      setSugestoes([]);
+      setStatusBusca(`Endereço confirmado: ${localMatch.nome} - ${localMatch.bairro}`);
     } else {
-      setStatusBusca('Rua não encontrada — toque no ponto exato no mapa abaixo.');
+      setStatusBusca(`Endereço informado: ${limpo}`);
     }
+    setSugestoes([]);
   };
 
   const selecionarSugestao = (item) => {
     setEndereco(item.label);
     if (item.bairro) setBairroDetectado(item.bairro);
+    if (item.coords) setCoords([...item.coords]);
+    setStatusBusca(`Endereço confirmado: ${item.label}`);
     setSugestoes([]);
-    buscarRuaExata(item.label);
   };
 
   const usarGps = () => {
     if (!navigator.geolocation) {
-      setStatusBusca('GPS indisponível neste aparelho — toque no mapa abaixo.');
+      setStatusBusca('GPS indisponível neste aparelho — digite o endereço.');
       return;
     }
     setStatusBusca('Obtendo sua posição GPS...');
@@ -253,7 +171,7 @@ export default function Relatar({ regiaoSelecionada, aoVoltar, aoEnviar }) {
         setStatusBusca('Localização GPS capturada com sucesso!');
       },
       () => {
-        setStatusBusca('Permissão de GPS negada — digite a rua ou toque no mapa.');
+        setStatusBusca('Permissão de GPS negada — digite o nome da rua ou bairro.');
       },
       { enableHighAccuracy: true, timeout: 10000 }
     );
@@ -284,6 +202,37 @@ export default function Relatar({ regiaoSelecionada, aoVoltar, aoEnviar }) {
     setEnviando(false);
   };
 
+  return (
+    <div className="max-w-2xl mx-auto px-4 pt-5 pb-28 space-y-5">
+      <div className="flex items-center gap-3">
+        <button
+          type="button"
+          onClick={aoVoltar}
+          className="w-10 h-10 rounded-[14px] bg-white border border-slate-200 flex items-center justify-center text-[#0B1F4D] shadow-xs cursor-pointer"
+        >
+          <ArrowLeft size={18} />
+        </button>
+        <div>
+          <h1 className="text-xl font-extrabold text-[#0B1F4D] leading-tight">Reportar Ocorrência</h1>
+          <p className="text-xs font-medium text-[#66758A]">Ajude moradores a evitarem áreas de risco agora</p>
+        </div>
+      </div>
+
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <section className="bg-white border border-slate-200/90 rounded-[20px] p-4 shadow-sm space-y-3">
+          <h2 className="text-xs font-extrabold uppercase tracking-wider text-[#0B1F4D]">
+            1. Qual ocorrência você está vendo?
+          </h2>
+          <div className="grid grid-cols-2 gap-2.5">
+            {tipos.map((item) => {
+              const ativo = tipo === item.nome;
+              return (
+                <button
+                  key={item.nome}
+                  type="button"
+                  onClick={() => setTipo(item.nome)}
+                  className={`min-h-[86px] rounded-[16px] p-3 border-2 flex flex-col items-center justify-center gap-2 text-center transition cursor-pointer ${
+                    ativo
   return (
     <div className="max-w-2xl mx-auto px-4 pt-5 pb-28 space-y-5">
       <div className="flex items-center gap-3">
@@ -366,7 +315,7 @@ export default function Relatar({ regiaoSelecionada, aoVoltar, aoEnviar }) {
               disabled={buscandoRua}
               className="px-4 h-[46px] rounded-[14px] bg-[#0B1F4D] text-white font-bold text-xs shrink-0 cursor-pointer disabled:opacity-60"
             >
-              {buscandoRua ? '...' : 'Localizar'}
+              {buscandoRua ? '...' : 'Confirmar'}
             </button>
           </div>
 
@@ -391,16 +340,6 @@ export default function Relatar({ regiaoSelecionada, aoVoltar, aoEnviar }) {
               ))}
             </div>
           )}
-
-          <div className="space-y-1.5">
-            <p className="text-[11px] font-semibold text-[#66758A]">
-              Confirmação automática no mapa (toque se precisar ajustar):
-            </p>
-            <div
-              ref={miniMapContainerRef}
-              className="w-full h-48 rounded-[16px] overflow-hidden border border-slate-200 z-0"
-            />
-          </div>
         </section>
 
         <section className="bg-white border border-slate-200/90 rounded-[20px] p-4 shadow-sm space-y-3">
@@ -416,7 +355,7 @@ export default function Relatar({ regiaoSelecionada, aoVoltar, aoEnviar }) {
             className="w-full p-3.5 rounded-[14px] border border-slate-300 text-sm text-[#17243B] focus:border-[#155EEF] focus:ring-2 focus:ring-[#155EEF]/20 focus:outline-none resize-none"
           />
 
-          <label className="w-full h-12 rounded-[14px] border border-dashed border-slate-300 hover:border-[#155EEF] text-xs font-bold text-[#66758A] flex items-center justify-center gap-2 cursor-pointer">
+          <label className="w-full h-[46px] rounded-[14px] border border-dashed border-slate-300 hover:border-[#155EEF] text-xs font-bold text-[#66758A] flex items-center justify-center gap-2 cursor-pointer">
             <Camera size={16} className="text-[#155EEF]" />
             <span>{fotoNome ? `Foto selecionada: ${fotoNome}` : 'Anexar foto do local'}</span>
             <input
@@ -431,7 +370,7 @@ export default function Relatar({ regiaoSelecionada, aoVoltar, aoEnviar }) {
         <button
           type="submit"
           disabled={enviando}
-          className="w-full h-12 rounded-[16px] bg-[#155EEF] hover:bg-[#124ec9] text-white font-extrabold text-sm shadow-lg shadow-[#155EEF]/25 transition cursor-pointer disabled:opacity-60"
+          className="w-full h-[52px] rounded-[16px] bg-[#155EEF] hover:bg-[#124ec9] text-white font-extrabold text-sm shadow-lg shadow-[#155EEF]/25 transition cursor-pointer disabled:opacity-60"
         >
           {enviando ? 'Enviando ocorrência...' : 'Reportar Ocorrência'}
         </button>
