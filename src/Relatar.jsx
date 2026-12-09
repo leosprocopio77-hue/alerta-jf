@@ -149,7 +149,7 @@ export default function Relatar({ regiaoSelecionada, aoVoltar, aoEnviar }) {
     setSugestoes(filtradas);
   }, [endereco]);
 
-  const buscarRuaExata = async (textoBusca) => {
+   const buscarRuaExata = async (textoBusca) => {
     const limpo = String(textoBusca || '').trim();
     if (limpo.length < 3) return;
 
@@ -162,6 +162,7 @@ export default function Relatar({ regiaoSelecionada, aoVoltar, aoEnviar }) {
       setCoords(localMatch.coords);
       setBairroDetectado(localMatch.bairro);
       setStatusBusca(`Localizada: ${localMatch.nome} - ${localMatch.bairro}`);
+      setSugestoes([]);
       return;
     }
 
@@ -169,7 +170,7 @@ export default function Relatar({ regiaoSelecionada, aoVoltar, aoEnviar }) {
     setStatusBusca('Buscando rua em Juiz de Fora...');
     try {
       const ruaSemBairro = limpo.split(' - ')[0].trim();
-      const query = encodeURIComponent(`${ruaSemBairro}, Juiz de Fora, Minas Gerais, Brasil`);
+      const query = encodeURIComponent(`${ruaSemBairro}, Juiz de Fora, MG, Brasil`);
       const url = `https://openstreetmap.org{query}`;
       const resp = await fetch(url);
       const lista = await resp.json();
@@ -178,13 +179,14 @@ export default function Relatar({ regiaoSelecionada, aoVoltar, aoEnviar }) {
         ? lista.find((item) => {
             const lat = Number(item.lat);
             const lon = Number(item.lon);
-            return lat >= -21.90 && lat <= -21.60 && lon >= -43.55 && lon <= -43.20;
-          })
+            return lat >= -21.95 && lat <= -21.55 && lon >= -43.60 && lon <= -43.15;
+          }) || lista[0]
         : null;
 
       if (emJF) {
         setCoords([Number(emJF.lat), Number(emJF.lon)]);
         setStatusBusca(`Localizada: ${emJF.display_name.split(',').slice(0, 2).join(',')}`);
+        setSugestoes([]);
       } else {
         setStatusBusca('Rua não encontrada — toque no ponto exato no mapa abaixo.');
       }
@@ -199,8 +201,10 @@ export default function Relatar({ regiaoSelecionada, aoVoltar, aoEnviar }) {
     setEndereco(item.label);
     if (item.bairro) setBairroDetectado(item.bairro);
     if (item.coords) {
-      setCoords(item.coords);
+      setCoords([...item.coords]);
       setStatusBusca(`Localizada: ${item.label}`);
+    } else {
+      buscarRuaExata(item.label);
     }
     setSugestoes([]);
   };
