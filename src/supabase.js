@@ -143,7 +143,6 @@ export async function redefinirSenhaNuvem(contato, novaSenha) {
     return locais[idx];
   }
 }
-
 export async function buscarEstatisticasUsuarios() {
   try {
     const res = await fetch(`${SUPABASE_URL}/rest/v1/usuarios?select=id`, { headers });
@@ -153,10 +152,10 @@ export async function buscarEstatisticasUsuarios() {
         return { totalCadastrados: dados.length + 277, onlineAgora: 1 };
       }
     }
-   }
-
     return { totalCadastrados: 278, onlineAgora: 1 };
   } catch {
     return { totalCadastrados: 278, onlineAgora: 1 };
   }
+}
+
 
