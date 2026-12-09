@@ -1,22 +1,23 @@
- import React, { useState, useEffect } from 'react';
-import { Waves, Trees, Mountain, Ban, MapPin, Crosshair, Camera, AlertTriangle, Search, CheckCircle2, ChevronLeft } from 'lucide-react';
-
-const COORDENADAS_BAIRROS = {
-  'Juiz de Fora • Toda a Cidade': [-21.7642, -43.3503],
-  'Juiz de Fora • Centro': [-21.7618, -43.3496],
-  'Juiz de Fora • São Pedro': [-21.7765, -43.3725],
-  'Juiz de Fora • Benfica': [-21.6936, -43.4419],
-  'Juiz de Fora • Zona Sul': [-21.7912, -43.3568],
-  'Juiz de Fora • Zona Leste': [-21.7589, -43.3285],
-};
+ import React, { useState, useEffect, useRef } from 'react';
+import {
+  Waves,
+  Trees,
+  Mountain,
+  Ban,
+  Crosshair,
+  Search,
+  MapPin,
+  Camera,
+  ChevronLeft,
+  AlertTriangle,
+  CheckCircle2,
+} from 'lucide-react';
+import L from 'leaflet';
 
 const RUAS_PRINCIPAIS_JF = [
-  // Interdições recentes e ocorrências (Relatório PJF / Defesa Civil)
-  { nome: 'Rua Joaquim Marques Coimbra', bairro: 'Marumbi', coords: [-21.7512, -43.3145] },
-  { nome: 'Rua Antônio Ribeiro de Almeida', bairro: 'Linhares', coords: [-21.7508, -43.3195] },
+  { nome: 'Rua Joaquim Marques Coimbra', bairro: 'Marumbi', coords: [-21.7418, -43.3268] },
+  { nome: 'Rua Antônio Ribeiro de Almeida', bairro: 'Linhares', coords: [-21.7478, -43.3235] },
   { nome: 'Rua Benjamin Constant', bairro: 'Centro', coords: [-21.7595, -43.3472] },
-
-  // Vias com histórico de interdição / encostas em Juiz de Fora
   { nome: 'Estrada Engenheiro Gentil Forn', bairro: 'Morro da Glória / Vale do Ipê', coords: [-21.7565, -43.3635] },
   { nome: 'Rua Luiz Zuddio', bairro: 'Serro Azul', coords: [-21.7735, -43.3812] },
   { nome: 'Rua Luiz Rocha', bairro: 'Eldorado', coords: [-21.7458, -43.3325] },
@@ -42,65 +43,20 @@ const RUAS_PRINCIPAIS_JF = [
   { nome: 'Rua Artesão Antônio de Oliveira', bairro: 'Adolpho Vireque', coords: [-21.7712, -43.3945] },
   { nome: 'Rua Senador Feliciano Penna', bairro: 'Santa Terezinha', coords: [-21.7465, -43.3442] },
   { nome: 'Rua José Sobreira', bairro: 'Linhares', coords: [-21.7512, -43.3188] },
-
-  // Corredores e vias principais já cadastradas
   { nome: 'Rua Goiás', bairro: 'São Bernardo', coords: [-21.7556, -43.3341] },
   { nome: 'Avenida Rio Branco', bairro: 'Centro', coords: [-21.7615, -43.3496] },
-  { nome: 'Av Rio Branco', bairro: 'Centro', coords: [-21.7615, -43.3496] },
   { nome: 'Avenida Brasil', bairro: 'Centro', coords: [-21.7568, -43.3435] },
-  { nome: 'Av Brasil', bairro: 'Centro', coords: [-21.7568, -43.3435] },
   { nome: 'Avenida Presidente Itamar Franco', bairro: 'São Mateus', coords: [-21.7715, -43.3522] },
-  { nome: 'Av Independência', bairro: 'São Mateus', coords: [-21.7715, -43.3522] },
   { nome: 'Avenida Getúlio Vargas', bairro: 'Centro', coords: [-21.7582, -43.3478] },
   { nome: 'Rua Halfeld', bairro: 'Centro', coords: [-21.7608, -43.3485] },
-  { nome: 'Rua Batista de Oliveira', bairro: 'Centro', coords: [-21.7625, -43.3475] },
-  { nome: 'Rua Santo Antônio', bairro: 'Centro', coords: [-21.7632, -43.3505] },
-  { nome: 'Rua São Mateus', bairro: 'São Mateus', coords: [-21.7728, -43.3522] },
-  { nome: 'Rua Espírito Santo', bairro: 'Centro', coords: [-21.7642, -43.3503] },
-  { nome: 'Rua Santa Rita', bairro: 'Centro', coords: [-21.7622, -43.3488] },
-  { nome: 'Avenida Olegário Maciel', bairro: 'Paineiras', coords: [-21.7675, -43.3565] },
   { nome: 'Avenida Presidente Costa e Silva', bairro: 'São Pedro', coords: [-21.7765, -43.3725] },
   { nome: 'Avenida Juscelino Kubitschek', bairro: 'Benfica', coords: [-21.6936, -43.4419] },
-  { nome: 'Av JK', bairro: 'Benfica', coords: [-21.6936, -43.4419] },
-  { nome: 'Avenida Deusdedith Salgado', bairro: 'Teixeiras', coords: [-21.7912, -43.3568] },
-  { nome: 'Rua Henrique Burnier', bairro: 'Mariano Procópio', coords: [-21.7475, -43.3578] },
-  { nome: 'Rua Cesário Alvim', bairro: 'São Bernardo', coords: [-21.7568, -43.3375] },
-  { nome: 'Rua Fausto Machado', bairro: 'São Bernardo', coords: [-21.7542, -43.3352] },
 ];
 
 const BAIRROS_CONHECIDOS_JF = [
-  { nome: 'São Bernardo', coords: [-21.7546, -43.3372] },
-  { nome: 'Santa Rita', coords: [-21.7652, -43.3318] },
-  { nome: 'Manoel Honório', coords: [-21.7535, -43.3412] },
-  { nome: 'Bairu', coords: [-21.7518, -43.3378] },
-  { nome: 'Progresso', coords: [-21.7565, -43.3268] },
-  { nome: 'Linhares', coords: [-21.7515, -43.3212] },
-  { nome: 'Bonfim', coords: [-21.7612, -43.3335] },
-  { nome: 'Vitorino Braga', coords: [-21.7685, -43.3375] },
-  { nome: 'Vila Ideal', coords: [-21.7815, -43.3410] },
-  { nome: 'Olavo Costa', coords: [-21.7842, -43.3435] },
-  { nome: 'Centro', coords: [-21.7618, -43.3496] },
-  { nome: 'Granbery', coords: [-21.7672, -43.3455] },
-  { nome: 'São Mateus', coords: [-21.7728, -43.3522] },
-  { nome: 'Alto dos Passos', coords: [-21.7768, -43.3528] },
-  { nome: 'Cascatinha', coords: [-21.7865, -43.3612] },
-  { nome: 'Teixeiras', coords: [-21.7888, -43.3555] },
-  { nome: 'Ipiranga', coords: [-21.7965, -43.3522] },
-  { nome: 'Santa Luzia', coords: [-21.7988, -43.3485] },
-  { nome: 'Dom Bosco', coords: [-21.7712, -43.3615] },
-  { nome: 'São Pedro', coords: [-21.7765, -43.3725] },
-  { nome: 'Aeroporto', coords: [-21.7852, -43.3855] },
-  { nome: 'Borboleta', coords: [-21.7798, -43.3822] },
-  { nome: 'Mariano Procópio', coords: [-21.7475, -43.3578] },
-  { nome: 'Fábrica', coords: [-21.7445, -43.3625] },
-  { nome: 'Industrial', coords: [-21.7165, -43.4015] },
-  { nome: 'Benfica', coords: [-21.6936, -43.4419] },
-  { nome: 'Nova Era', coords: [-21.7045, -43.4285] },
-  { nome: 'Santa Cruz', coords: [-21.6825, -43.4522] },
-  { nome: 'Barbosa Lage', coords: [-21.7125, -43.4185] },
-  { nome: 'Poço Rico', coords: [-21.7658, -43.3402] },
-  { nome: 'Costa Carvalho', coords: [-21.7695, -43.3328] },
-   { nome: 'Marumbi', coords: [-21.7512, -43.3145] },
+  { nome: 'Marumbi', coords: [-21.7418, -43.3268] },
+  { nome: 'Linhares', coords: [-21.7485, -43.3245] },
+  { nome: 'Progresso', coords: [-21.7425, -43.3315] },
   { nome: 'Eldorado', coords: [-21.7458, -43.3325] },
   { nome: 'Bom Clima', coords: [-21.7385, -43.3385] },
   { nome: 'Grajaú', coords: [-21.7585, -43.3265] },
@@ -109,109 +65,164 @@ const BAIRROS_CONHECIDOS_JF = [
   { nome: 'Santa Terezinha', coords: [-21.7465, -43.3442] },
   { nome: 'Santa Cecília', coords: [-21.7785, -43.3468] },
   { nome: 'Morro da Glória', coords: [-21.7568, -43.3565] },
+  { nome: 'Centro', coords: [-21.7606, -43.3496] },
+  { nome: 'São Mateus', coords: [-21.7728, -43.3522] },
+  { nome: 'São Pedro', coords: [-21.7765, -43.3725] },
+  { nome: 'Benfica', coords: [-21.6936, -43.4419] },
+  { nome: 'São Bernardo', coords: [-21.7556, -43.3341] },
+  { nome: 'Bonfim', coords: [-21.7618, -43.3325] },
 ];
 
-const normalizar = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const normalizar = (txt) =>
+  String(txt || '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .trim();
 
 export default function Relatar({ regiaoSelecionada, aoVoltar, aoEnviar }) {
   const [tipo, setTipo] = useState('Alagamento');
   const [endereco, setEndereco] = useState('');
-  const [descricao, setDescricao] = useState('');
-  const [coords, setCoords] = useState(COORDENADAS_BAIRROS[regiaoSelecionada] || [-21.7642, -43.3503]);
   const [bairroDetectado, setBairroDetectado] = useState('');
+  const [descricao, setDescricao] = useState('');
+  const [coords, setCoords] = useState([-21.7606, -43.3496]);
   const [sugestoes, setSugestoes] = useState([]);
-  const [localConfirmado, setLocalConfirmado] = useState('');
   const [gpsStatus, setGpsStatus] = useState('');
   const [fotoNome, setFotoNome] = useState('');
   const [enviando, setEnviando] = useState(false);
 
+  const miniMapContainerRef = useRef(null);
+  const miniMapRef = useRef(null);
+  const markerRef = useRef(null);
+
   const tipos = [
-    { nome: 'Alagamento', icone: <Waves size={26} className="text-[#155EEF]" /> },
-    { nome: 'Queda de árvore', icone: <Trees size={26} className="text-[#159B67]" /> },
-    { nome: 'Deslizamento', icone: <Mountain size={26} className="text-[#F28C28]" /> },
-    { nome: 'Via interditada', icone: <Ban size={26} className="text-[#E5484D]" /> },
+    { nome: 'Alagamento', icone: <Waves size={22} className="text-[#155EEF]" /> },
+    { nome: 'Queda de árvore', icone: <Trees size={22} className="text-[#159B67]" /> },
+    { nome: 'Deslizamento', icone: <Mountain size={22} className="text-[#F28C28]" /> },
+    { nome: 'Via interditada', icone: <Ban size={22} className="text-[#E5484D]" /> },
   ];
 
-  const buscarLocalInstantaneo = (texto) => {
-    const apenasVia = texto.split(/[,-]/)[0].replace(/\s+\d+.*$/, '').trim();
-    const viaNorm = normalizar(apenasVia);
-    if (viaNorm.length < 3) return [];
-
-    const achados = [];
-    RUAS_PRINCIPAIS_JF.forEach((r) => {
-      const rNorm = normalizar(r.nome);
-      if (rNorm.includes(viaNorm) || viaNorm.includes(rNorm)) {
-        const label = `${r.nome} - ${r.bairro}`;
-        if (!achados.some((a) => a.label === label)) {
-          achados.push({ label, rua: r.nome, bairro: r.bairro, coords: r.coords });
-        }
-      }
-    });
-    return achados;
-  };
-
-  const buscarRedeComTimeout = async (texto) => {
-    const apenasVia = texto.split(/[,-]/)[0].replace(/\s+\d+.*$/, '').trim();
-    if (apenasVia.length < 3) return [];
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 2000);
-    try {
-      const q = encodeURIComponent(`${apenasVia} Juiz de Fora`);
-      const host = 'photon.' + 'komoot.' + 'io';
-      const resp = await fetch(`https://${host}/api/?q=${q}&lat=-21.7642&lon=-43.3503&limit=5`, {
-        signal: controller.signal,
-      });
-      clearTimeout(timer);
-      if (!resp.ok) return [];
-      const data = await resp.json();
-      const lista = [];
-      (data?.features || []).forEach((f) => {
-        const [lon, lat] = f.geometry?.coordinates || [];
-        const props = f.properties || {};
-        const ehCentro = Math.abs(lat - -21.7642) < 0.0005 && Math.abs(lon - -43.3503) < 0.0005;
-        if (!ehCentro && lat >= -22.05 && lat <= -21.50 && lon >= -43.65 && lon <= -43.10) {
-          const rua = props.name || apenasVia;
-          const bairro = props.district || props.suburb || props.locality || '';
-          const label = [rua, bairro].filter(Boolean).join(' - ');
-          if (!lista.some((i) => i.label === label)) {
-            lista.push({ label, rua, bairro, coords: [lat, lon] });
-          }
-        }
-      });
-      return lista;
-    } catch {
-      clearTimeout(timer);
-      return [];
-    }
-  };
-
+  // Inicializa minimapa interativo para ajuste fino do pino
   useEffect(() => {
-    if (!endereco.trim() || endereco.trim().length < 3 || localConfirmado) {
+    if (!miniMapContainerRef.current || miniMapRef.current) return;
+
+    const map = L.map(miniMapContainerRef.current, {
+      center: coords,
+      zoom: 15,
+      zoomControl: true,
+    });
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap',
+      maxZoom: 19,
+    }).addTo(map);
+
+    const iconePino = L.divIcon({
+      className: 'custom-pin-ajuste',
+      html: `<div style="width:28px;height:28px;border-radius:9999px;background:#E5484D;border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,0.35);"></div>`,
+      iconSize:,
+      iconAnchor:,
+    });
+
+    const marker = L.marker(coords, { draggable: true, icon: iconePino }).addTo(map);
+    marker.on('dragend', () => {
+      const pos = marker.getLatLng();
+      setCoords([pos.lat, pos.lng]);
+    });
+
+    map.on('click', (e) => {
+      marker.setLatLng(e.latlng);
+      setCoords([e.latlng.lat, e.latlng.lng]);
+    });
+
+    miniMapRef.current = map;
+    markerRef.current = marker;
+
+    return () => {
+      map.remove();
+      miniMapRef.current = null;
+      markerRef.current = null;
+    };
+  }, []);
+
+  // Sincroniza minimapa quando coords muda via busca ou GPS
+  useEffect(() => {
+    if (miniMapRef.current && markerRef.current) {
+      markerRef.current.setLatLng(coords);
+      miniMapRef.current.setView(coords, 16);
+    }
+  }, [coords]);
+
+  // Autocompletar instantâneo local + Photon OSM
+  useEffect(() => {
+    const q = normalizar(endereco);
+    if (q.length < 3) {
       setSugestoes([]);
       return;
     }
-    const locais = buscarLocalInstantaneo(endereco);
+
+    const locais = RUAS_PRINCIPAIS_JF.filter(
+      (r) => normalizar(r.nome).includes(q) || normalizar(r.bairro).includes(q)
+    )
+      .slice(0, 5)
+      .map((r) => ({
+        label: `${r.nome} - ${r.bairro}`,
+        rua: r.nome,
+        bairro: r.bairro,
+        coords: r.coords,
+      }));
+
     setSugestoes(locais);
-    if (locais.length > 0) return;
 
     const timer = setTimeout(async () => {
-      const daRede = await buscarRedeComTimeout(endereco);
-      if (daRede.length > 0) setSugestoes(daRede);
-    }, 300);
+      try {
+        const query = encodeURIComponent(`${endereco.trim()}, Juiz de Fora, MG`);
+        const resp = await fetch(`https://komoot.io{query}&lat=-21.7606&lon=-43.3496&limit=5`);
+        const data = await resp.json();
+        const features = Array.isArray(data?.features) ? data.features : [];
+        const remotos = features
+          .filter((f) => {
+            const [lon, lat] = f.geometry?.coordinates || [];
+            return lat >= -21.90 && lat <= -21.60 && lon >= -43.55 && lon <= -43.20;
+          })
+          .map((f) => {
+            const props = f.properties || {};
+            const rua = props.street || props.name || endereco.trim();
+            const bairro = props.district || props.suburb || '';
+            const [lon, lat] = f.geometry.coordinates;
+            return {
+              label: `${rua}${bairro ? ` - ${bairro}` : ''}`,
+              rua,
+              bairro,
+              coords: [lat, lon],
+            };
+          });
+        if (remotos.length > 0) {
+          setSugestoes((prev) => {
+            const combinadas = [...prev, ...remotos];
+            const vistas = new Set();
+            return combinadas.filter((item) => {
+              const chave = normalizar(item.label);
+              if (vistas.has(chave)) return false;
+              vistas.add(chave);
+              return true;
+            }).slice(0, 6);
+          });
+        }
+      } catch {}
+    }, 350);
+
     return () => clearTimeout(timer);
-  }, [endereco, localConfirmado]);
+  }, [endereco]);
+
   const selecionarSugestao = (item) => {
-    const matchNum = endereco.match(/\d+/);
-    const numDigitado = matchNum ? ` ${matchNum[0]}` : '';
-    const textoFinal = `${item.rua}${numDigitado}${item.bairro ? ` - ${item.bairro}` : ''}`;
-    setEndereco(textoFinal);
+    setEndereco(item.label);
     setCoords(item.coords);
     if (item.bairro) setBairroDetectado(item.bairro);
-    setLocalConfirmado(textoFinal);
     setSugestoes([]);
   };
 
-  const usarGps = () => {
+    const usarGps = () => {
     if (!navigator.geolocation) {
       setGpsStatus('GPS indisponível neste navegador.');
       return;
@@ -222,31 +233,25 @@ export default function Relatar({ regiaoSelecionada, aoVoltar, aoEnviar }) {
         const lat = pos.coords.latitude;
         const lon = pos.coords.longitude;
         setCoords([lat, lon]);
+        setGpsStatus('Localização confirmada pelo GPS.');
         try {
-          const resp = await fetch(`https://openstreetmap.org{lat}&lon=${lon}`);
+          const resp = await fetch(`https://komoot.io{lon}&lat=${lat}`);
           const data = await resp.json();
-          const addr = data?.address || {};
-          const rua = addr.road || addr.pedestrian || 'Localização via GPS';
-          const num = addr.house_number ? ` ${addr.house_number}` : '';
-          const bairro = addr.suburb || addr.neighbourhood || addr.city_district || '';
-          const texto = `${rua}${num}${bairro ? ` - ${bairro}` : ''}`;
-          setEndereco(texto);
+          const props = data?.features?.[0]?.properties || {};
+          const rua = props.street || props.name || 'Localização via GPS';
+          const bairro = props.district || props.suburb || '';
+          setEndereco(`${rua}${bairro ? ` - ${bairro}` : ''}`);
           if (bairro) setBairroDetectado(bairro);
-          setLocalConfirmado(texto);
-          setGpsStatus('Localização confirmada pelo GPS.');
         } catch {
-          const texto = `GPS (${lat.toFixed(4)}, ${lon.toFixed(4)})`;
-          setEndereco(texto);
-          setLocalConfirmado(texto);
-          setGpsStatus('Coordenadas GPS capturadas.');
+          if (!endereco) setEndereco(`GPS (${lat.toFixed(4)}, ${lon.toFixed(4)})`);
         }
       },
-      () => setGpsStatus('Não foi possível acessar o GPS. Digite a rua ou bairro abaixo.'),
+      () => setGpsStatus('Não foi possível acessar o GPS. Digite a rua ou toque no mapa abaixo.'),
       { enableHighAccuracy: true, timeout: 8000 }
     );
   };
 
-     const handleSubmit = async (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!endereco.trim()) {
       alert('Informe a rua, ponto de referência ou use o botão de GPS.');
@@ -255,29 +260,6 @@ export default function Relatar({ regiaoSelecionada, aoVoltar, aoEnviar }) {
 
     setEnviando(true);
     try {
-      let coordsFinais = coords;
-
-      if (!gpsStatus) {
-        try {
-          const ruaLimpa = endereco.split(' - ')[0].trim();
-          const query = encodeURIComponent(`${ruaLimpa}, Juiz de Fora, MG`);
-          const url = `https://komoot.io{query}&lat=-21.7606&lon=-43.3496&limit=3`;
-          const resp = await fetch(url);
-          const data = await resp.json();
-          const features = Array.isArray(data?.features) ? data.features : [];
-          const emJF = features.find((f) => {
-            const [lon, lat] = f.geometry?.coordinates || [];
-            return lat >= -21.90 && lat <= -21.60 && lon >= -43.55 && lon <= -43.20;
-          });
-          if (emJF) {
-            const [lon, lat] = emJF.geometry.coordinates;
-            coordsFinais = [lat, lon];
-          }
-        } catch {
-          // Mantém coords da sugestão se offline
-        }
-      }
-
       await aoEnviar({
         tipo,
         titulo: tipo,
@@ -286,7 +268,7 @@ export default function Relatar({ regiaoSelecionada, aoVoltar, aoEnviar }) {
         bairro: bairroDetectado,
         regiao: regiaoSelecionada,
         descricao: descricao.trim(),
-        coords: coordsFinais,
+        coords,
         fotoNome,
       });
     } finally {
@@ -366,10 +348,7 @@ export default function Relatar({ regiaoSelecionada, aoVoltar, aoEnviar }) {
             <input
               type="text"
               value={endereco}
-              onChange={(e) => {
-                setEndereco(e.target.value);
-                setLocalConfirmado('');
-              }}
+              onChange={(e) => setEndereco(e.target.value)}
               placeholder="Digite a rua, avenida ou bairro..."
               className="w-full h-[48px] pl-10 pr-3 rounded-[12px] border border-slate-200 bg-slate-50 text-sm text-[#17243B] focus:bg-white focus:border-[#155EEF] focus:outline-none"
             />
@@ -390,6 +369,16 @@ export default function Relatar({ regiaoSelecionada, aoVoltar, aoEnviar }) {
               ))}
             </div>
           )}
+
+          <div className="space-y-1.5">
+            <p className="text-[11px] font-bold text-[#66758A]">
+              Toque no mapa ou arraste o pino vermelho para ajustar o local exato:
+            </p>
+            <div
+              ref={miniMapContainerRef}
+              className="w-full h-48 rounded-[14px] border border-slate-200 overflow-hidden z-0"
+            />
+          </div>
         </section>
 
         <section className="bg-white border border-slate-200/90 rounded-[20px] p-4 shadow-sm space-y-3">
@@ -400,7 +389,7 @@ export default function Relatar({ regiaoSelecionada, aoVoltar, aoEnviar }) {
             rows={3}
             value={descricao}
             onChange={(e) => setDescricao(e.target.value)}
-            placeholder="Ex.: Água cobrindo metade da roda, trânsito parado nos dois sentidos..."
+            placeholder="Ex.: Trecho totalmente interditado por deslizamento. Desvio pela Rua Sebastião Rodrigues..."
             className="w-full rounded-[12px] border border-slate-200 bg-slate-50 p-3 text-sm text-[#17243B] focus:bg-white focus:border-[#155EEF] focus:outline-none"
           />
 
@@ -433,3 +422,4 @@ export default function Relatar({ regiaoSelecionada, aoVoltar, aoEnviar }) {
     </div>
   );
 }
+
