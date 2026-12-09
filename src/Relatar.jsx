@@ -166,6 +166,26 @@ export default function Relatar({ regiaoSelecionada, aoVoltar, aoEnviar }) {
     setStatusBusca('Buscando ponto exato da rua em Juiz de Fora...');
 
     try {
+        const photonUrl = `https://komoot.io{encodeURIComponent(
+     `${ruaBusca} Juiz de Fora MG`
+   )}&lat=-21.7606&lon=-43.3496&limit=5`;
+   const respPhoton = await fetch(photonUrl);
+   const dataPhoton = await respPhoton.json();
+   const feat = Array.isArray(dataPhoton?.features)
+     ? dataPhoton.features.find((f) => {
+         const [lon, lat] = f.geometry?.coordinates || [];
+         return lat >= -21.95 && lat <= -21.55 && lon >= -43.6 && lon <= -43.15;
+       })
+     : null;
+
+   if (feat) {
+     const [lon, lat] = feat.geometry.coordinates;
+     setCoords([Number(lat), Number(lon)]);
+     setStatusBusca(`Localizada: ${ruaBusca} - Juiz de Fora`);
+     setSugestoes([]);
+     return;
+   }
+
       const consulta = localMatch
         ? `${localMatch.nome}, ${localMatch.bairro}, Juiz de Fora, MG, Brasil`
         : `${ruaBusca}, Juiz de Fora, MG, Brasil`;
