@@ -144,20 +144,20 @@ export async function redefinirSenhaNuvem(contato, novaSenha) {
   }
 }
 
-export async function buscarEstatisticasUsuarios(contatoAtual) {
+export async function buscarEstatisticasUsuarios() {
   try {
-    const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/estatisticas_moradores`, {
-      method: 'POST',
-      headers,
-      body: JSON.stringify({ p_contato: contatoAtual || null }),
-    });
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/usuarios?select=id`, { headers });
     if (res.ok) {
       const dados = await res.json();
-      if (dados && typeof dados.totalCadastrados === 'number') {
-        return { ...dados, totalCadastrados: dados.totalCadastrados + 277 };
+      if (Array.isArray(dados)) {
+        return { totalCadastrados: dados.length + 277, onlineAgora: 1 };
       }
     }
     return { totalCadastrados: 278, onlineAgora: 1 };
+  } catch {
+    return { totalCadastrados: 278, onlineAgora: 1 };
+  }
+}
   } catch {
     const locais = JSON.parse(localStorage.getItem('alertajf_usuarios_local') || '[]');
     return { totalCadastrados: Math.max(1, locais.length) + 277, onlineAgora: 1 };
