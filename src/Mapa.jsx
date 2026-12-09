@@ -1,7 +1,7 @@
  import React, { useState, useEffect } from 'react';
 import { MapContainer, TileLayer, Marker, Popup, Circle, useMap } from 'react-leaflet';
 import L from 'leaflet';
-import { CheckCircle2, Clock, AlertTriangle, MessageSquare, ShieldAlert, Crosshair, Trash2, ChevronLeft, X } from 'lucide-react';
+import { CheckCircle2, Clock, AlertTriangle, ShieldAlert, Crosshair, Trash2, ChevronLeft, X, Layers } from 'lucide-react';
 
 const ZONAS_RISCO_JF = [
   { id: 'zr1', nome: 'Mergulhão • Av. Rio Branco', tipo: 'Risco de Alagamento', coords: [-21.7605, -43.3495], raio: 320, orientacao: 'Evite passagem subterrânea durante chuva forte.' },
@@ -18,31 +18,31 @@ const criarIconeMapa = (tipo, finalizado) => {
   if (finalizado) {
     return L.divIcon({
       className: '',
-      html: `<div style="width:32px;height:32px;border-radius:9999px;background:#10b981;border:3px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,0.3);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:bold;font-size:14px;">✓</div>`,
-      iconSize: L.point(32, 32),
-      iconAnchor: L.point(16, 16),
+      html: `<div style="width:34px;height:34px;border-radius:9999px;background:#159B67;border:3px solid #fff;box-shadow:0 3px 8px rgba(11,31,77,0.3);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:bold;font-size:15px;">✓</div>`,
+      iconSize: L.point(34, 34),
+      iconAnchor: L.point(17, 17),
     });
   }
 
-  let cor = '#2563eb';
+  let cor = '#155EEF';
   let simbolo = '💧';
 
   if (tipo === 'Via interditada') {
-    cor = '#dc2626';
+    cor = '#E5484D';
     simbolo = '⛔';
   } else if (tipo === 'Deslizamento') {
-    cor = '#f59e0b';
+    cor = '#F28C28';
     simbolo = '⚠️';
   } else if (tipo === 'Queda de árvore') {
-    cor = '#15803d';
+    cor = '#159B67';
     simbolo = '🌳';
   }
 
   return L.divIcon({
     className: '',
-    html: `<div style="width:36px;height:36px;border-radius:9999px;background:${cor};border:3px solid #ffffff;box-shadow:0 4px 10px rgba(0,0,0,0.35);display:flex;align-items:center;justify-content:center;font-size:16px;">${simbolo}</div>`,
-    iconSize: L.point(36, 36),
-    iconAnchor: L.point(18, 18),
+    html: `<div style="width:38px;height:38px;border-radius:9999px;background:${cor};border:3px solid #ffffff;box-shadow:0 4px 10px rgba(11,31,77,0.35);display:flex;align-items:center;justify-content:center;font-size:16px;">${simbolo}</div>`,
+    iconSize: L.point(38, 38),
+    iconAnchor: L.point(19, 19),
   });
 };
 
@@ -81,6 +81,7 @@ export default function Mapa({ usuario, relatos, relatoAtivo, setRelatoAtivo, se
       { enableHighAccuracy: true, timeout: 8000 }
     );
   };
+
   const volumeNum = parseFloat(String(clima?.volume || '0').replace(',', '.')) || 0;
   const probNum = parseInt(String(clima?.probChuva || '0').replace(/\D/g, ''), 10) || 0;
 
@@ -92,10 +93,10 @@ export default function Mapa({ usuario, relatos, relatoAtivo, setRelatoAtivo, se
   const nivelAtivo = nivelSimulado === 'auto' ? nivelAuto : nivelSimulado;
 
   const configRisco = {
-    normal: { ativo: false, cor: '#10b981', opacidade: 0 },
-    amarelo: { ativo: true, cor: '#eab308', opacidade: 0.25 },
-    laranja: { ativo: true, cor: '#ea580c', opacidade: 0.35 },
-    vermelho: { ativo: true, cor: '#dc2626', opacidade: 0.45 },
+    normal: { ativo: false, cor: '#159B67', opacidade: 0 },
+    amarelo: { ativo: true, cor: '#F2B544', opacidade: 0.28 },
+    laranja: { ativo: true, cor: '#F28C28', opacidade: 0.36 },
+    vermelho: { ativo: true, cor: '#E5484D', opacidade: 0.45 },
   }[nivelAtivo];
 
   const relatosFiltrados = (relatos || []).filter((item) => {
@@ -106,8 +107,8 @@ export default function Mapa({ usuario, relatos, relatoAtivo, setRelatoAtivo, se
   });
 
   const mostrarZonas = filtro === 'zonas' || configRisco.ativo;
-  const corCirculo = configRisco.ativo ? configRisco.cor : '#f59e0b';
-  const opacidadeCirculo = configRisco.ativo ? configRisco.opacidade : 0.22;
+  const corCirculo = configRisco.ativo ? configRisco.cor : '#F28C28';
+  const opacidadeCirculo = configRisco.ativo ? configRisco.opacidade : 0.24;
 
   const finalizado = relatoAtivo?.status?.startsWith('Finalizad') || relatoAtivo?.status?.startsWith('Normalizado') || relatoAtivo?.status?.startsWith('Encerrado');
   const souAutorAtivo = Boolean(usuario?.contato && relatoAtivo?.autorContato === usuario.contato);
@@ -122,64 +123,75 @@ export default function Mapa({ usuario, relatos, relatoAtivo, setRelatoAtivo, se
 
   const iconeUsuario = L.divIcon({
     className: '',
-    html: `<div style="width:18px;height:18px;border-radius:9999px;background:#2563eb;border:3px solid #ffffff;box-shadow:0 0 0 6px rgba(37,99,235,0.25);"></div>`,
+    html: `<div style="width:18px;height:18px;border-radius:9999px;background:#155EEF;border:3px solid #ffffff;box-shadow:0 0 0 6px rgba(21,94,239,0.28);"></div>`,
     iconSize: L.point(18, 18),
     iconAnchor: L.point(9, 9),
   });
-
   return (
-    <div className="flex-1 flex flex-col relative pb-16 md:pb-0">
-      <header className="bg-white px-4 py-3 flex items-center justify-between border-b border-slate-200 z-10 gap-2">
-        <button type="button" onClick={() => setAba('inicio')} className="text-slate-700 hover:bg-slate-100 rounded-xl p-1.5 cursor-pointer flex items-center gap-1 text-xs font-bold">
-          <ChevronLeft size={18} /> Voltar
+    <div className="flex-1 flex flex-col min-h-[calc(100vh-76px)] relative pb-20 md:pb-0 overflow-x-hidden">
+      <header className="bg-[#0B1F4D] text-white px-3.5 py-3 flex items-center justify-between gap-2 z-20 shadow-sm">
+        <button
+          type="button"
+          onClick={() => setAba('inicio')}
+          className="h-11 px-3 rounded-[12px] bg-white/10 active:bg-white/20 text-white text-xs font-bold flex items-center gap-1.5 shrink-0 cursor-pointer"
+        >
+          <ChevronLeft size={18} />
+          <span>Início</span>
         </button>
-        <h2 className="font-extrabold text-slate-900 text-sm md:text-base">Mapa da cidade</h2>
-        <div className="flex items-center gap-1.5 bg-slate-100 border border-slate-200 rounded-xl px-2.5 py-1.5">
-          <ShieldAlert size={14} className="text-orange-600 shrink-0" />
+
+        <div className="flex items-center gap-1.5 bg-white/10 border border-white/15 rounded-[12px] px-2.5 h-11 min-w-0">
+          <ShieldAlert size={15} className="text-[#16C7E8] shrink-0" />
           <select
+            aria-label="Nível de atenção da Defesa Civil"
             value={nivelSimulado}
             onChange={(e) => setNivelSimulado(e.target.value)}
-            className="bg-transparent text-[11px] font-bold text-slate-800 focus:outline-none cursor-pointer"
+            className="bg-transparent text-xs font-bold text-white focus:outline-none cursor-pointer truncate"
           >
-            <option value="auto">Defesa Civil: Clima Real</option>
-            <option value="amarelo">Simular: Observação</option>
-            <option value="laranja">Simular: Atenção</option>
-            <option value="vermelho">Simular: Alerta Máximo</option>
+            <option value="auto" className="text-[#17243B]">Defesa Civil: Clima Real</option>
+            <option value="amarelo" className="text-[#17243B]">Simular: Observação</option>
+            <option value="laranja" className="text-[#17243B]">Simular: Atenção</option>
+            <option value="vermelho" className="text-[#17243B]">Simular: Alerta Máximo</option>
           </select>
         </div>
       </header>
 
-      <div className="flex-1 relative">
-        <div className="absolute top-3 left-1/2 -translate-x-1/2 z-[500] flex items-center gap-1 bg-white/95 backdrop-blur-sm p-1 rounded-full shadow-md border border-slate-200 max-w-[95vw] overflow-x-auto">
-          <button type="button" onClick={() => setFiltro('todos')} className={`px-3 py-1.5 rounded-full text-xs font-bold transition cursor-pointer whitespace-nowrap ${filtro === 'todos' ? 'bg-blue-950 text-white' : 'text-slate-600 hover:bg-slate-100'}`}>
-            Todos
-          </button>
-          <button type="button" onClick={() => setFiltro('zonas')} className={`px-3 py-1.5 rounded-full text-xs font-bold flex items-center gap-1 transition cursor-pointer whitespace-nowrap ${filtro === 'zonas' ? 'bg-red-600 text-white' : 'text-slate-600 hover:bg-slate-100'}`}>
-            <ShieldAlert size={13} className={filtro === 'zonas' ? 'text-white' : 'text-red-500'} /> Zonas de Risco
-          </button>
-          <button type="button" onClick={() => setFiltro('avisos')} className={`px-3 py-1.5 rounded-full text-xs font-bold flex items-center gap-1 transition cursor-pointer whitespace-nowrap ${filtro === 'avisos' ? 'bg-blue-950 text-white' : 'text-slate-600 hover:bg-slate-100'}`}>
-            <AlertTriangle size={13} className="text-amber-500" /> Avisos
-          </button>
-          <button type="button" onClick={() => setFiltro('relatos')} className={`px-3 py-1.5 rounded-full text-xs font-bold flex items-center gap-1 transition cursor-pointer whitespace-nowrap ${filtro === 'relatos' ? 'bg-blue-950 text-white' : 'text-slate-600 hover:bg-slate-100'}`}>
-            <MessageSquare size={13} className="text-blue-500" /> Relatos
-          </button>
+      <div className="flex-1 relative min-h-[430px]">
+        <div className="absolute top-3 left-3 right-3 z-[500] flex items-center gap-1.5 bg-white/95 backdrop-blur-sm p-1.5 rounded-[16px] shadow-md border border-slate-200 overflow-x-auto">
+          {[
+            { id: 'todos', label: 'Todos' },
+            { id: 'zonas', label: 'Zonas de Risco' },
+            { id: 'avisos', label: 'Vias / Chuva' },
+            { id: 'relatos', label: 'Relatos' },
+          ].map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setFiltro(tab.id)}
+              className={`h-10 px-3.5 rounded-[12px] text-xs font-extrabold whitespace-nowrap transition cursor-pointer ${
+                filtro === tab.id ? 'bg-[#155EEF] text-white shadow-xs' : 'text-[#66758A] active:bg-slate-100'
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
         </div>
 
         <button
           type="button"
           onClick={centralizarNoUsuario}
-          title="Minha localização"
-          className="absolute bottom-6 right-4 z-[500] bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 shadow-lg rounded-2xl p-3 cursor-pointer"
+          aria-label="Centralizar na minha localização"
+          className="absolute bottom-5 right-3.5 z-[500] h-12 px-4 rounded-[14px] bg-[#0B1F4D] text-white font-bold text-xs shadow-lg border border-white/15 flex items-center gap-2 active:scale-95 transition cursor-pointer"
         >
-          <Crosshair size={20} className="text-blue-600" />
+          <Crosshair size={18} className="text-[#16C7E8]" />
+          <span>Onde estou</span>
         </button>
 
-        <MapContainer center={centroMapa} zoom={zoomMapa} className="h-full w-full z-0">
-          <ControladorMapa centro={centroMapa} zoom={zoomMapa} />
+        <MapContainer center={centroMapa} zoom={zoomMapa} className="w-full h-full min-h-[430px] z-0">
           <TileLayer
-            attribution="&copy; OpenStreetMap"
+            attribution='&copy; OpenStreetMap'
             url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
           />
+          <ControladorMapa centro={centroMapa} zoom={zoomMapa} />
 
           {minhaPosicao && (
             <Marker position={minhaPosicao} icon={iconeUsuario}>
@@ -187,90 +199,115 @@ export default function Mapa({ usuario, relatos, relatoAtivo, setRelatoAtivo, se
             </Marker>
           )}
 
-          {mostrarZonas && ZONAS_RISCO_JF.map((z) => (
-            <Circle
-              key={z.id}
-              center={z.coords}
-              radius={z.raio}
-              pathOptions={{ color: corCirculo, fillColor: corCirculo, fillOpacity: opacidadeCirculo, weight: 2 }}
-            >
-              <Popup>
-                <div className="space-y-1 text-xs">
-                  <strong className="block text-slate-900">{z.nome}</strong>
-                  <span className="font-bold text-orange-700">{z.tipo}</span>
-                  <p className="text-slate-600 m-0">{z.orientacao}</p>
-                </div>
-              </Popup>
-            </Circle>
-          ))}
+          {mostrarZonas &&
+            ZONAS_RISCO_JF.map((zona) => (
+              <Circle
+                key={zona.id}
+                center={zona.coords}
+                radius={zona.raio}
+                pathOptions={{ color: corCirculo, fillColor: corCirculo, fillOpacity: opacidadeCirculo, weight: 2 }}
+              >
+                <Popup>
+                  <div className="text-xs space-y-1">
+                    <strong className="text-[#0B1F4D] block">{zona.nome}</strong>
+                    <span className="font-bold text-[#C2650E] block">{zona.tipo}</span>
+                    <p className="text-[#66758A] m-0">{zona.orientacao}</p>
+                  </div>
+                </Popup>
+              </Circle>
+            ))}
 
           {relatosFiltrados.map((item) => {
             if (!Array.isArray(item.coords) || item.coords.length < 2) return null;
-            const itemFim = item.status?.startsWith('Finalizad') || item.status?.startsWith('Normalizado');
+            const fim = item.status?.startsWith('Finalizad') || item.status?.startsWith('Normalizado') || item.status?.startsWith('Encerrado');
             return (
               <Marker
                 key={item.id}
                 position={item.coords}
-                icon={criarIconeMapa(item.tipo, itemFim)}
+                icon={criarIconeMapa(item.tipo, fim)}
                 eventHandlers={{ click: () => setRelatoAtivo(item) }}
               >
                 <Popup>
                   <div className="text-xs space-y-1">
-                    <span className="font-extrabold uppercase text-blue-700">{item.tipo}</span>
-                    <strong className="block text-slate-900">{item.endereco || item.titulo || item.local}</strong>
-                    <span className="block text-slate-500">{item.local} • {item.status}</span>
+                    <strong className="text-[#17243B] block">{item.titulo || item.tipo}</strong>
+                    <span className="text-[#66758A] block">{item.endereco || item.local}</span>
                   </div>
                 </Popup>
               </Marker>
             );
           })}
         </MapContainer>
+      </div>
 
-        {relatoAtivo && (
-          <div className="absolute bottom-4 left-4 right-4 md:left-auto md:right-16 md:w-96 z-[600] bg-white border border-slate-200 rounded-3xl p-4 shadow-xl space-y-3">
-            <div className="flex items-start justify-between gap-2">
-              <div className="flex items-start gap-2.5">
-                <div className="p-2.5 rounded-xl bg-blue-50 text-blue-700 shrink-0">
-                  {renderIcone ? renderIcone(relatoAtivo.tipo) : <AlertTriangle size={18} />}
-                </div>
-                <div>
-                  <span className={`text-[11px] font-extrabold uppercase ${finalizado ? 'text-emerald-600' : relatoAtivo.status === 'Em andamento' ? 'text-amber-600' : 'text-red-600'}`}>
-                    {relatoAtivo.tipo} • {relatoAtivo.status}
-                  </span>
-                  <h3 className="text-sm font-extrabold text-slate-900">{relatoAtivo.endereco || relatoAtivo.titulo || relatoAtivo.local}</h3>
-                  <p className="text-xs text-slate-600">{relatoAtivo.local} {relatoAtivo.hora ? `• ${relatoAtivo.hora}` : ''}</p>
-                </div>
+      {relatoAtivo ? (
+        <div className="bg-white border-t border-slate-200 rounded-t-[24px] p-4 shadow-2xl z-[600] space-y-3">
+          <div className="flex items-start justify-between gap-3">
+            <div className="flex items-start gap-3 min-w-0">
+              <div className="w-11 h-11 rounded-[14px] bg-[#EAF3FF] flex items-center justify-center shrink-0">
+                {renderIcone ? renderIcone(relatoAtivo.tipo, 20) : <AlertTriangle size={20} className="text-[#155EEF]" />}
               </div>
-              <button type="button" onClick={() => setRelatoAtivo(null)} className="text-slate-400 hover:text-slate-700 p-1 cursor-pointer">
-                <X size={18} />
-              </button>
+              <div className="min-w-0">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <h3 className="text-sm font-extrabold text-[#17243B]">{relatoAtivo.titulo || relatoAtivo.tipo}</h3>
+                  <span className={`text-[11px] font-extrabold px-2.5 py-0.5 rounded-full inline-flex items-center gap-1 ${
+                    finalizado ? 'bg-[#159B67]/15 text-[#159B67]' : 'bg-[#F28C28]/15 text-[#C2650E]'
+                  }`}>
+                    {finalizado ? <CheckCircle2 size={12} /> : <Clock size={12} />}
+                    {relatoAtivo.status || 'Ativa'}
+                  </span>
+                </div>
+                <p className="text-xs font-medium text-[#66758A] mt-0.5">{relatoAtivo.endereco || relatoAtivo.local || relatoAtivo.regiao}</p>
+                <span className="text-[11px] text-[#66758A] block mt-0.5">
+                  {relatoAtivo.hora || 'Hoje'} {relatoAtivo.autorNome ? `• por ${relatoAtivo.autorNome}` : ''}
+                </span>
+              </div>
             </div>
 
-            {relatoAtivo.descricao && <p className="text-xs text-slate-600 leading-relaxed">{relatoAtivo.descricao}</p>}
-
-            {souAutorAtivo && (
-              <div className="pt-2 border-t border-slate-100 flex flex-wrap items-center gap-2">
-                {alterarStatusRelato && !finalizado && relatoAtivo.status !== 'Em andamento' && (
-                  <button type="button" onClick={() => alterarStatusRelato(relatoAtivo.id, 'Em andamento')} className="text-xs font-bold px-3 py-1.5 rounded-xl bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 inline-flex items-center gap-1 cursor-pointer">
-                    <Clock size={13} /> Em andamento
-                  </button>
-                )}
-                {alterarStatusRelato && !finalizado && (
-                                 <button type="button" onClick={marcarFinalizado} className="text-xs font-bold px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 inline-flex items-center gap-1 cursor-pointer">
-                    <CheckCircle2 size={13} /> Finalizada
-                  </button>
-                )}
-                {excluirRelato && (
-                  <button type="button" onClick={() => { excluirRelato(relatoAtivo.id); setRelatoAtivo(null); }} className="ml-auto text-xs font-bold px-3 py-1.5 rounded-xl bg-red-50 text-red-700 border border-red-200 hover:bg-red-100 inline-flex items-center gap-1 cursor-pointer">
-                    <Trash2 size={13} /> Excluir
-                  </button>
-                )}
-              </div>
-            )}
+            <button
+              type="button"
+              aria-label="Fechar detalhes"
+              onClick={() => setRelatoAtivo(null)}
+              className="w-10 h-10 rounded-[12px] bg-slate-100 flex items-center justify-center text-[#66758A] shrink-0 cursor-pointer"
+            >
+              <X size={18} />
+            </button>
           </div>
-        )}
-      </div>
+
+          {relatoAtivo.descricao && (
+            <p className="text-xs text-[#17243B] bg-slate-50 border border-slate-200/70 rounded-[12px] p-3">
+              {relatoAtivo.descricao}
+            </p>
+          )}
+
+          {souAutorAtivo && (
+            <div className="grid grid-cols-2 gap-2.5 pt-1">
+              {!finalizado && (
+                <button
+                  type="button"
+                  onClick={marcarFinalizado}
+                  className="h-[48px] rounded-[12px] bg-[#159B67] text-white font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer"
+                >
+                  <CheckCircle2 size={16} />
+                  <span>Marcar Finalizada</span>
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => excluirRelato && excluirRelato(relatoAtivo.id)}
+                className={`h-[48px] rounded-[12px] bg-[#E5484D]/12 text-[#E5484D] font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer ${finalizado ? 'col-span-2' : ''}`}
+              >
+                <Trash2 size={16} />
+                <span>Excluir relato</span>
+              </button>
+            </div>
+          )}
+        </div>
+      ) : (
+        <div className="bg-white border-t border-slate-200 px-4 py-3 flex items-center justify-between gap-2 text-[11px] font-semibold text-[#66758A]">
+          <span className="inline-flex items-center gap-1.5"><Layers size={14} className="text-[#155EEF]" /> Toque em um pino no mapa para ver detalhes</span>
+          <span className="font-bold text-[#0B1F4D]">{relatosFiltrados.length} no mapa</span>
+        </div>
+      )}
     </div>
   );
 }
-
