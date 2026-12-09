@@ -246,7 +246,7 @@ export default function Relatar({ regiaoSelecionada, aoVoltar, aoEnviar }) {
     );
   };
 
-    const handleSubmit = async (e) => {
+     const handleSubmit = async (e) => {
     e.preventDefault();
     if (!endereco.trim()) {
       alert('Informe a rua, ponto de referência ou use o botão de GPS.');
@@ -260,12 +260,18 @@ export default function Relatar({ regiaoSelecionada, aoVoltar, aoEnviar }) {
       if (!gpsStatus) {
         try {
           const ruaLimpa = endereco.split(' - ')[0].trim();
-          const query = encodeURIComponent(`${ruaLimpa}, Juiz de Fora, MG, Brasil`);
-          const url = `https://openstreetmap.org{query}`;
+          const query = encodeURIComponent(`${ruaLimpa}, Juiz de Fora, MG`);
+          const url = `https://komoot.io{query}&lat=-21.7606&lon=-43.3496&limit=3`;
           const resp = await fetch(url);
-          const resultados = await resp.json();
-          if (Array.isArray(resultados) && resultados.length > 0) {
-            coordsFinais = [parseFloat(resultados[0].lat), parseFloat(resultados[0].lon)];
+          const data = await resp.json();
+          const features = Array.isArray(data?.features) ? data.features : [];
+          const emJF = features.find((f) => {
+            const [lon, lat] = f.geometry?.coordinates || [];
+            return lat >= -21.90 && lat <= -21.60 && lon >= -43.55 && lon <= -43.20;
+          });
+          if (emJF) {
+            const [lon, lat] = emJF.geometry.coordinates;
+            coordsFinais = [lat, lon];
           }
         } catch {
           // Mantém coords da sugestão se offline
