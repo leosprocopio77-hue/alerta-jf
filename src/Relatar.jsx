@@ -187,8 +187,7 @@ export default function Relatar({ regiaoSelecionada, aoVoltar, aoEnviar }) {
     const regiaoLimpa = String(regiaoSelecionada || '').replace('Juiz de Fora • ', '');
     const localFinal =
       bairroDetectado || (regiaoLimpa && regiaoLimpa !== 'Toda a Cidade' ? regiaoLimpa : 'Juiz de Fora');
-
-    await aoEnviar({
+        await aoEnviar({
       tipo,
       titulo: `${tipo} • ${endereco.trim() || localFinal}`,
       local: localFinal,
@@ -198,7 +197,8 @@ export default function Relatar({ regiaoSelecionada, aoVoltar, aoEnviar }) {
       status: 'Ativo',
       coords,
     });
-
+    setEnviando(false);
+  };
     setEnviando(false);
   };
 
