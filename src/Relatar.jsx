@@ -165,7 +165,7 @@ export default function Relatar({ regiaoSelecionada, aoVoltar, aoEnviar }) {
     setBuscandoRua(true);
     setStatusBusca('Buscando ponto exato da rua em Juiz de Fora...');
      try {
-   const photonUrl = `https://komoot.io{encodeURIComponent(`${ruaBusca}, Juiz de Fora, MG`)}&lat=-21.7606&lon=-43.3496&limit=5`;
+      const photonUrl = 'https://komoot.io' + encodeURIComponent(ruaBusca + ', Juiz de Fora, MG') + '&lat=-21.7606&lon=-43.3496&limit=5';
      `${ruaBusca} Juiz de Fora MG`
    )}&lat=-21.7606&lon=-43.3496&limit=5`;
    const respPhoton = await fetch(photonUrl);
