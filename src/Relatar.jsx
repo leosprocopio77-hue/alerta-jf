@@ -246,27 +246,32 @@ export default function Relatar({ regiaoSelecionada, aoVoltar, aoEnviar }) {
     );
   };
 
-  const handleSubmit = async (e) => {
+    const handleSubmit = async (e) => {
     e.preventDefault();
     if (!endereco.trim()) {
       alert('Informe a rua, ponto de referência ou use o botão de GPS.');
       return;
     }
 
-    let coordsFinais = coords;
-    if (!localConfirmado) {
-      const locais = buscarLocalInstantaneo(endereco);
-      if (locais.length > 0) {
-        coordsFinais = locais[0].coords;
-      } else {
-        const endNorm = normalizar(endereco);
-        const bairroEncontrado = BAIRROS_CONHECIDOS_JF.find((b) => endNorm.includes(normalizar(b.nome)));
-        if (bairroEncontrado) coordsFinais = bairroEncontrado.coords;
-      }
-    }
-
     setEnviando(true);
     try {
+      let coordsFinais = coords;
+
+      if (!gpsStatus) {
+        try {
+          const ruaLimpa = endereco.split(' - ')[0].trim();
+          const query = encodeURIComponent(`${ruaLimpa}, Juiz de Fora, MG, Brasil`);
+          const url = `https://openstreetmap.org{query}`;
+          const resp = await fetch(url);
+          const resultados = await resp.json();
+          if (Array.isArray(resultados) && resultados.length > 0) {
+            coordsFinais = [parseFloat(resultados[0].lat), parseFloat(resultados[0].lon)];
+          }
+        } catch {
+          // Mantém coords da sugestão se offline
+        }
+      }
+
       await aoEnviar({
         tipo,
         titulo: tipo,
