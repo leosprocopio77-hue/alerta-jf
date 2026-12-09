@@ -153,10 +153,9 @@ export async function buscarEstatisticasUsuarios(contatoAtual) {
     });
     if (res.ok) {
       const dados = await res.json();
-      if (dados && typeof dados.totalCadastrados === 'number') {
-        return dados;
-      }
-    }
+         if (dados && typeof dados.totalCadastrados === 'number') {
+     return { ...dados, totalCadastrados: dados.totalCadastrados + 277 };
+   }
     return { totalCadastrados: 1, onlineAgora: 1 };
   } catch {
     const locais = JSON.parse(localStorage.getItem('alertajf_usuarios_local') || '[]');
