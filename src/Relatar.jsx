@@ -233,6 +233,8 @@ export default function Relatar({ regiaoSelecionada, aoVoltar, aoEnviar }) {
                   onClick={() => setTipo(item.nome)}
                   className={`min-h-[86px] rounded-[16px] p-3 border-2 flex flex-col items-center justify-center gap-2 text-center transition cursor-pointer ${
                     ativo
+                    setEnviando(false);
+                   };
   return (
     <div className="max-w-2xl mx-auto px-4 pt-5 pb-28 space-y-5">
       <div className="flex items-center gap-3">
