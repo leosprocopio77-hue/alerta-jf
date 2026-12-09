@@ -99,7 +99,7 @@ export default function App() {
   ];
 
   return (
-    <div className="h-screen w-full bg-[#F4F7FB] flex flex-col md:flex-row font-sans overflow-hidden">
+        <div className="min-h-[100dvh] md:h-screen w-full bg-[#F4F7FB] flex flex-col md:flex-row font-sans md:overflow-hidden">
       <aside className="hidden md:flex md:w-64 bg-white border-r border-slate-200 flex-col justify-between p-5 shrink-0">
         <div>
           <div className="flex items-center gap-2.5 mb-8">
@@ -185,8 +185,7 @@ export default function App() {
             <Perfil usuario={usuario} sairDaConta={sairDaConta} />
           </div>
         )}
-
-        <nav className="md:hidden bg-white/95 backdrop-blur-sm border-t border-slate-200 flex justify-around py-1.5 px-2 absolute bottom-0 left-0 right-0 z-[700] shadow-lg">
+                <nav className="md:hidden fixed bottom-0 left-0 right-0 z-[999] bg-white/95 backdrop-blur-md border-t border-slate-200 flex justify-around items-center pt-1.5 pb-[calc(0.375rem+env(safe-area-inset-bottom))] px-2 shadow-[0_-4px_16px_rgba(11,31,77,0.08)]">
           {menus.map((m) => (
             <button
               key={m.id}
