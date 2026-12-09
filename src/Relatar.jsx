@@ -16,7 +16,7 @@ import L from 'leaflet';
 
 const RUAS_PRINCIPAIS_JF = [
   { nome: 'Rua Joaquim Marques Coimbra', bairro: 'Marumbi', coords: [-21.7478, -43.3142] },
-  { nome: 'Rua Antônio Ribeiro de Almeida', bairro: 'Linhares', coords: [-21.7429, -43.3075] },
+  { nome: 'Rua Antônio Ribeiro de Almeida', bairro: 'Linhares', coords: [-21.7498, -43.3186] },
   { nome: 'Rua Benjamin Constant', bairro: 'Centro', coords: [-21.7634, -43.3468] },
   { nome: 'Estrada Engenheiro Gentil Forn', bairro: 'Morro da Glória', coords: [-21.7518, -43.3662] },
   { nome: 'Rua Luiz Zuddio', bairro: 'Serro Azul', coords: [-21.7412, -43.3845] },
