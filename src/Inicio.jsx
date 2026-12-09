@@ -154,8 +154,6 @@ export default function Inicio({
               ))}
             </div>
           )}
-        </div>
-
         <div className="bg-slate-50 border border-slate-200/70 rounded-[14px] p-3.5 space-y-1">
           <p className="text-xs font-medium text-[#17243B] leading-relaxed">{statusRegiao.msg}</p>
           <p className="text-[11px] text-[#66758A]"><strong className="text-[#17243B]">Pontos de atenção:</strong> {infoRegiao.pontos}</p>
