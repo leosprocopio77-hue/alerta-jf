@@ -1,6 +1,8 @@
  import React, { useState } from 'react';
-import { PhoneCall, LogOut, KeyRound, Eye, EyeOff, CheckCircle2, Shield, UserCheck } from 'lucide-react';
+import { PhoneCall, LogOut, KeyRound, Eye, EyeOff, CheckCircle2, Shield, UserCheck, ShoppingBag, ExternalLink } from 'lucide-react';
 import { redefinirSenhaNuvem } from './supabase';
+
+const LINK_GRUPO_OFERTAS = 'https://whatsapp.com/channel/0029Vb9DLv3Lo4hbdf5LeL0G';
 
 const EMERGENCIAS_JF = [
   { nome: 'Defesa Civil JF', desc: 'Alagamentos, encostas e vistorias 24h', numero: '199' },
@@ -63,6 +65,30 @@ export default function Perfil({ usuario, sairDaConta }) {
           <span>Sair</span>
         </button>
       </header>
+
+      <section className="bg-gradient-to-br from-[#0B1F4D] to-[#155EEF] text-white rounded-[20px] p-4 shadow-sm space-y-3">
+        <div className="flex items-start justify-between gap-2">
+          <div className="space-y-1">
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wide text-[#16C7E8]">
+              <ShoppingBag size={13} /> Apoie o AlertaJF • 100% Gratuito
+            </span>
+            <h2 className="text-base font-extrabold leading-snug">Grupo de Ofertas e Achadinhos no WhatsApp</h2>
+            <p className="text-xs text-blue-100/90 leading-relaxed">
+              O acesso ao AlertaJF é totalmente gratuito para toda Juiz de Fora. Entre no nosso grupo oficial de ofertas selecionadas para economizar e ajudar a manter o projeto no ar!
+            </p>
+          </div>
+        </div>
+
+        <a
+          href={LINK_GRUPO_OFERTAS}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="w-full h-[50px] rounded-[14px] bg-[#159B67] active:bg-emerald-700 text-white font-extrabold text-sm flex items-center justify-center gap-2 shadow-md transition"
+        >
+          <span>Entrar no Grupo de Ofertas (WhatsApp)</span>
+          <ExternalLink size={16} />
+        </a>
+      </section>
 
       {usuario?.tipo !== 'Visitante' && (
         <form onSubmit={alterarSenha} className="bg-white border border-slate-200/90 rounded-[20px] p-4 shadow-sm space-y-3">
