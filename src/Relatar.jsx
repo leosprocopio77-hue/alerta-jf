@@ -215,14 +215,46 @@ export default function Relatar({ regiaoSelecionada, aoVoltar, aoEnviar }) {
     return () => clearTimeout(timer);
   }, [endereco]);
 
+    const buscarRuaExata = async (textoBusca) => {
+    const q = normalizar(textoBusca);
+    if (q.length < 3) return;
+
+    const localMatch = RUAS_PRINCIPAIS_JF.find(
+      (r) => normalizar(r.nome) === q || normalizar(`${r.nome} - ${r.bairro}`) === q
+    );
+    if (localMatch) {
+      setCoords(localMatch.coords);
+      setBairroDetectado(localMatch.bairro);
+    }
+
+    try {
+      const ruaLimpa = textoBusca.split(' - ')[0].trim();
+      const query = encodeURIComponent(`${ruaLimpa}, Juiz de Fora, MG, Brasil`);
+      const resp = await fetch(`https://komoot.io{query}&lat=-21.7606&lon=-43.3496&limit=3`);
+      const data = await resp.json();
+      const features = Array.isArray(data?.features) ? data.features : [];
+      const emJF = features.find((f) => {
+        const [lon, lat] = f.geometry?.coordinates || [];
+        return lat >= -21.90 && lat <= -21.60 && lon >= -43.55 && lon <= -43.20;
+      });
+      if (emJF) {
+        const [lon, lat] = emJF.geometry.coordinates;
+        setCoords([lat, lon]);
+        const bairro = emJF.properties?.district || emJF.properties?.suburb || '';
+        if (bairro) setBairroDetectado(bairro);
+      }
+    } catch {}
+  };
+
   const selecionarSugestao = (item) => {
     setEndereco(item.label);
     setCoords(item.coords);
     if (item.bairro) setBairroDetectado(item.bairro);
     setSugestoes([]);
+    buscarRuaExata(item.label);
   };
 
-    const usarGps = () => {
+  const usarGps = () => {
     if (!navigator.geolocation) {
       setGpsStatus('GPS indisponível neste navegador.');
       return;
@@ -246,7 +278,7 @@ export default function Relatar({ regiaoSelecionada, aoVoltar, aoEnviar }) {
           if (!endereco) setEndereco(`GPS (${lat.toFixed(4)}, ${lon.toFixed(4)})`);
         }
       },
-      () => setGpsStatus('Não foi possível acessar o GPS. Digite a rua ou toque no mapa abaixo.'),
+      () => setGpsStatus('Não foi possível acessar o GPS. Digite a rua abaixo.'),
       { enableHighAccuracy: true, timeout: 8000 }
     );
   };
@@ -317,6 +349,77 @@ export default function Relatar({ regiaoSelecionada, aoVoltar, aoEnviar }) {
                 </button>
               );
             })}
+          </div>
+        </section>
+
+        <section className="bg-white border border-slate-200/90 rounded-[20px] p-4 shadow-sm space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <label className="text-xs font-extrabold uppercase tracking-wide text-[#0B1F4D]">
+              2. Onde está acontecendo?
+            </label>
+            <span className="text-[11px] font-bold text-[#155EEF] truncate">{regiaoSelecionada}</span>
+          </div>
+
+          <button
+            type="button"
+            onClick={usarGps}
+            className="w-full h-[48px] rounded-[12px] bg-[#EAF3FF] active:bg-blue-100 border border-blue-200 text-[#155EEF] font-extrabold text-xs flex items-center justify-center gap-2 cursor-pointer"
+          >
+            <Crosshair size={17} />
+            <span>Usar minha localização (GPS)</span>
+          </button>
+
+          {gpsStatus && (
+            <p className="text-[11px] font-semibold text-[#159B67] flex items-center gap-1.5">
+              <CheckCircle2 size={14} /> {gpsStatus}
+            </p>
+          )}
+
+          <div className="flex gap-2">
+            <div className="relative flex-1">
+              <Search size={16} className="absolute left-3.5 top-3.5 text-[#66758A]" />
+              <input
+                type="text"
+                value={endereco}
+                onChange={(e) => setEndereco(e.target.value)}
+                onBlur={() => buscarRuaExata(endereco)}
+                placeholder="Digite a rua, avenida ou bairro..."
+                className="w-full h-[48px] pl-10 pr-3 rounded-[12px] border border-slate-200 bg-slate-50 text-sm text-[#17243B] focus:bg-white focus:border-[#155EEF] focus:outline-none"
+              />
+            </div>
+            <button
+              type="button"
+              onClick={() => buscarRuaExata(endereco)}
+              className="h-[48px] px-4 rounded-[12px] bg-[#0B1F4D] active:bg-[#155EEF] text-white font-extrabold text-xs shrink-0 cursor-pointer"
+            >
+              Localizar
+            </button>
+          </div>
+
+          {sugestoes.length > 0 && (
+            <div className="bg-white border border-slate-200 rounded-[14px] shadow-md divide-y divide-slate-100 overflow-hidden">
+              {sugestoes.map((s) => (
+                <button
+                  key={s.label}
+                  type="button"
+                  onClick={() => selecionarSugestao(s)}
+                  className="w-full min-h-[46px] px-3.5 py-2.5 text-left text-xs font-bold text-[#17243B] active:bg-[#EAF3FF] flex items-center gap-2 cursor-pointer"
+                >
+                  <MapPin size={15} className="text-[#155EEF] shrink-0" />
+                  <span>{s.label}</span>
+                </button>
+              ))}
+            </div>
+          )}
+
+          <div className="space-y-1.5">
+            <p className="text-[11px] font-bold text-[#66758A]">
+              Confirmação automática no mapa (toque se precisar ajustar):
+            </p>
+            <div
+              ref={miniMapContainerRef}
+              className="w-full h-44 rounded-[14px] border border-slate-200 overflow-hidden z-0"
+            />
           </div>
         </section>
 
