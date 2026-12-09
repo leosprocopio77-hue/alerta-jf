@@ -1,26 +1,17 @@
  {
-  "id": "/",
-  "name": "AlertaJF",
+  "name": "AlertaJF • Juiz de Fora",
   "short_name": "AlertaJF",
-  "description": "Monitoramento climático e alertas comunitários em Juiz de Fora",
+  "description": "Monitoramento climático, zonas de atenção e ocorrências em Juiz de Fora",
   "start_url": "/",
-  "scope": "/",
   "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#ffffff",
-  "theme_color": "#ffffff",
+  "background_color": "#0B1F4D",
+  "theme_color": "#0B1F4D",
   "icons": [
     {
-      "src": "/icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "/icon-512.png",
+      "src": "/icon-alertajf.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any"
+      "purpose": "any maskable"
     }
   ]
 }
