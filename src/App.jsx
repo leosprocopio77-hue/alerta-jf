@@ -38,10 +38,20 @@ export default function App() {
 
   if (!usuario) return <Login aoEntrar={(dados) => setUsuario(dados)} />;
 
-    const adicionarRelato = async (novo) => {
+  const mesmoRelato = (r, alvo) => {
+    if (!r || !alvo) return false;
+    if (typeof alvo === 'object') {
+      if (r.id != null && alvo.id != null) return r.id === alvo.id;
+      return r.titulo === alvo.titulo && r.hora === alvo.hora && r.endereco === alvo.endereco;
+    }
+    return r.id != null && r.id === alvo;
+  };
+
+  const adicionarRelato = async (novo) => {
+    const idLocal = `local-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
     const relatoComAutor = {
       ...novo,
-      id: novo.id || `local-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      id: novo.id || idLocal,
       autorContato: usuario?.contato || '',
       autorNome: usuario?.nome || 'Morador',
     };
@@ -55,15 +65,6 @@ export default function App() {
       setRelatoAtivo(relatoComAutor);
     }
     setAba('ocorrencias');
-  };
-
-  const mesmoRelato = (r, alvo) => {
-    if (!alvo) return false;
-    if (typeof alvo === 'object') {
-      if (r.id && alvo.id) return r.id === alvo.id;
-      return r.titulo === alvo.titulo && r.hora === alvo.hora && r.endereco === alvo.endereco;
-    }
-    return r.id === alvo;
   };
 
   const alterarStatusRelato = async (alvo, novoStatus) => {
@@ -93,6 +94,11 @@ export default function App() {
     if (mesmoRelato(relatoAtivo, alvo)) {
       setRelatoAtivo(restantes[0] || null);
     }
+  };
+
+  const sairDaConta = () => {
+    localStorage.removeItem('alertajf_usuario');
+    setUsuario(null);
   };
 
   const renderIcone = (tipo, size = 20) => {
@@ -183,7 +189,6 @@ export default function App() {
               relatos={relatos}
               relatoAtivo={relatoAtivo}
               setRelatoAtivo={setRelatoAtivo}
-              setAba={setAba}
               renderIcone={renderIcone}
               alterarStatusRelato={alterarStatusRelato}
               excluirRelato={excluirRelato}
