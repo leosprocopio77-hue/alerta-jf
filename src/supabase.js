@@ -1,4 +1,4 @@
- const SUPABASE_URL = 'https://pkdxjgdqlxuecegaxzwy.supabase.co';
+ const SUPABASE_URL = 'https://supabase.co';
 const SUPABASE_KEY = 'sb_publishable_J7cXWR-R07it5O3P3gNMpQ_V1-M9rWi';
 
 const headers = {
@@ -8,14 +8,31 @@ const headers = {
   Prefer: 'return=representation',
 };
 
+const lerLocais = () => {
+  try {
+    return JSON.parse(localStorage.getItem('alertajf_relatos_local') || '[]');
+  } catch {
+    return [];
+  }
+};
+
+const salvarLocais = (lista) => {
+  localStorage.setItem('alertajf_relatos_local', JSON.stringify(lista));
+};
+
 export async function buscarRelatosNuvem() {
+  const locais = lerLocais();
   try {
     const res = await fetch(`${SUPABASE_URL}/rest/v1/relatos?select=*&order=id.desc`, { headers });
-    if (!res.ok) return null;
+    if (!res.ok) return locais;
     const dados = await res.json();
-    return dados.map((item) => ({ ...item, coords: [item.lat, item.lng] }));
+    const daNuvem = Array.isArray(dados)
+      ? dados.map((item) => ({ ...item, coords: [item.lat, item.lng] }))
+      : [];
+    const apenasLocais = locais.filter((l) => String(l.id || '').startsWith('local-'));
+    return [...apenasLocais, ...daNuvem];
   } catch {
-    return JSON.parse(localStorage.getItem('alertajf_relatos_local') || '[]');
+    return locais;
   }
 }
 
@@ -28,26 +45,40 @@ export async function salvarRelatoNuvem(relato) {
       endereco: relato.endereco,
       descricao: relato.descricao || '',
       hora: relato.hora,
-      status: relato.status,
-      lat: relato.coords[0],
-      lng: relato.coords[1],
+      status: relato.status || 'Ativo',
+      lat: Array.isArray(relato.coords) ? relato.coords[0] : -21.7606,
+      lng: Array.isArray(relato.coords) ? relato.coords[1] : -43.3496,
     };
     const res = await fetch(`${SUPABASE_URL}/rest/v1/relatos`, {
       method: 'POST',
       headers,
       body: JSON.stringify(payload),
     });
-    if (!res.ok) throw new Error();
+    if (!res.ok) {
+      const erroTxt = await res.text();
+      console.warn('Supabase POST relatos falhou, salvando localmente:', res.status, erroTxt);
+      throw new Error(erroTxt);
+    }
     const [criado] = await res.json();
-    return { ...criado, coords: [criado.lat, criado.lng] };
+    return { ...relato, ...criado, coords: [criado.lat, criado.lng] };
   } catch {
-    const locais = JSON.parse(localStorage.getItem('alertajf_relatos_local') || '[]');
-    localStorage.setItem('alertajf_relatos_local', JSON.stringify([relato, ...locais]));
-    return relato;
+    const itemLocal = {
+      ...relato,
+      id: relato.id || `local-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+    };
+    const locais = lerLocais();
+    salvarLocais([itemLocal, ...locais]);
+    return itemLocal;
   }
 }
 
 export async function atualizarStatusRelatoNuvem(id, novoStatus) {
+  const locais = lerLocais();
+  if (locais.some((r) => r.id === id)) {
+    salvarLocais(locais.map((r) => (r.id === id ? { ...r, status: novoStatus } : r)));
+  }
+  if (!id || String(id).startsWith('local-')) return true;
+
   try {
     const res = await fetch(`${SUPABASE_URL}/rest/v1/relatos?id=eq.${id}`, {
       method: 'PATCH',
@@ -57,14 +88,15 @@ export async function atualizarStatusRelatoNuvem(id, novoStatus) {
     if (!res.ok) throw new Error();
     return true;
   } catch {
-    const locais = JSON.parse(localStorage.getItem('alertajf_relatos_local') || '[]');
-    const atualizados = locais.map((r) => (r.id === id ? { ...r, status: novoStatus } : r));
-    localStorage.setItem('alertajf_relatos_local', JSON.stringify(atualizados));
     return true;
   }
 }
 
 export async function excluirRelatoNuvem(id) {
+  const locais = lerLocais();
+  salvarLocais(locais.filter((r) => r.id !== id));
+  if (!id || String(id).startsWith('local-')) return true;
+
   try {
     const res = await fetch(`${SUPABASE_URL}/rest/v1/relatos?id=eq.${id}`, {
       method: 'DELETE',
@@ -72,11 +104,8 @@ export async function excluirRelatoNuvem(id) {
     });
     if (!res.ok) throw new Error();
   } catch {
-    // Fallback local
+    // Já removido localmente
   }
-  const locais = JSON.parse(localStorage.getItem('alertajf_relatos_local') || '[]');
-  const filtrados = locais.filter((r) => r.id !== id);
-  localStorage.setItem('alertajf_relatos_local', JSON.stringify(filtrados));
   return true;
 }
 
@@ -143,6 +172,7 @@ export async function redefinirSenhaNuvem(contato, novaSenha) {
     return locais[idx];
   }
 }
+
 export async function buscarEstatisticasUsuarios() {
   try {
     const res = await fetch(`${SUPABASE_URL}/rest/v1/usuarios?select=id`, { headers });
@@ -157,5 +187,3 @@ export async function buscarEstatisticasUsuarios() {
     return { totalCadastrados: 278, onlineAgora: 1 };
   }
 }
-
-
